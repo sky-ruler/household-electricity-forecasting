@@ -44,3 +44,18 @@ Plain-language explanations and viva talking points for core machine learning co
 - **Plain-Language Explanation:** A virtual environment (`.venv`) is an isolated, self-contained folder inside your project that holds its own copy of Python and its own installed libraries (`pandas`, `scikit-learn`, etc.). It is completely separate from the global Python installed on your computer.
 - **Why We Isolate Project Packages:** Different projects often need different versions of Python or libraries (for example, our project uses Python `3.11.9` in `.venv` instead of the system's newer `3.14.3` so all ML libraries install smoothly from prebuilt wheels). Keeping packages inside `.venv` prevents one project's updates from breaking another project and ensures anyone running our code gets the exact same environment.
 - **Viva Talking Point:** *"We created a local `.venv` with Python 3.11.9 so all our data science libraries are isolated, stable, and reproducible without conflicting with other Python versions or projects on the machine."*
+
+## 8. Resampling Time Series
+- **Plain-Language Explanation:** Resampling changes the time step of a time series—for example, combining 60 one-minute readings into 1 hourly reading (downsampling).
+- **In Our Project:** We downsampled 1-minute readings to `1h` using the **mean** for power/voltage/current and the **sum** for sub-meterings (Watt-hours), requiring at least 30 valid minutes (`min_count=30`) so half-empty hours are not distorted.
+- **Viva Talking Point:** *"Hourly resampling reduces minute-level noise and frames a practical 1-hour-ahead forecasting problem, while requiring at least 30 valid minutes per hour prevents partial outages from skewing hourly totals."*
+
+## 9. Lagged & Rolling Features
+- **Plain-Language Explanation:** A **lag feature** is a past value (like electricity usage 1 hour ago or 24 hours ago) used to predict the future. A **rolling feature** summarizes a recent window of time (like the average or standard deviation over the last 3 hours).
+- **In Our Project:** We compute lags (`1h`, `2h`, `3h`, `24h`, `168h`) and rolling stats (`3h` mean/std, `24h` mean) on a **strictly contiguous hourly clock grid** so a lag never accidentally jumps across a multi-day outage.
+- **Viva Talking Point:** *"Lags give the model memory of recent usage, yesterday's same hour, and last week's same hour—and computing them on a continuous hourly grid guarantees outages never corrupt the time offset."*
+
+## 10. Cyclical Encoding with Sin/Cos
+- **Plain-Language Explanation:** Hours of the day (0 to 23) wrap around in a circle: 23:00 (11 PM) is only 1 hour away from 00:00 (midnight), even though the numbers 23 and 0 look far apart to a linear model. By converting `hour` into `sin(2π·hour/24)` and `cos(2π·hour/24)`, 23:00 and 00:00 sit right next to each other.
+- **In Our Project:** We apply `sin`/`cos` encoding to `hour` (24h cycle), `day_of_week` (7d cycle), and `month` (12m cycle) for the target timestamp `t + 1h`.
+- **Viva Talking Point:** *"Sine and cosine encoding preserves the circular continuity of time—so linear models understand that 11 PM is right next to midnight and December is right next to January."*

@@ -83,3 +83,33 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 - **Negative Values:** `0` across all 7 numeric columns.
 - **`Global_active_power`:** `min = 0.076`, `median = 0.602`, `mean = 1.091615`, `max = 11.122`, `std = 1.057294` kW (right-skewed).
 - **Pearson Correlations with `Global_active_power`:** `Global_intensity = 0.998889` (physics-formula leakage confirmed), `Sub_metering_3 = 0.638555`, `Sub_metering_1 = 0.484401`, `Sub_metering_2 = 0.434569`, `Voltage = -0.399762`, `Global_reactive_power = 0.247017`.
+
+---
+
+## Stage 4: Chronological Splitting, Cleaning, Resampling & Feature Engineering (2026-12-04)
+
+### Script & Outputs
+- **Script:** `notebooks/01_preprocess_and_features.py`
+- **Summary Table:** `outputs/tables/02_split_and_feature_summary.csv`
+- **Processed Datasets (ignored by Git via `.gitignore`):**
+  - Primary 1h-ahead forecasting: `data/processed/train_1h.csv`, `val_1h.csv`, `test_1h.csv` (`23` input features + `target_next_1h`)
+  - Secondary same-hour leakage demo: `data/processed/train_same_hour.csv`, `val_same_hour.csv`, `test_same_hour.csv`
+
+### Exact Split Boundaries & Row Counts
+- **Raw Memory Optimization:** Casting the 7 numeric columns to `float32` reduced RAM footprint from `369.99 MB` to **`71.25 MB`**.
+- **Train (70%):**
+  - Raw 1-min: `1,452,681` rows (`2006-12-16 17:24:00` to `2009-09-20 12:44:00`) | Dropped `?`: `8,344` mins | Valid mins: `1,444,337`
+  - Hourly grid: `24,212` hrs | Valid (`>=30` mins): `24,074` hrs | Incomplete/outage: `138` hrs
+  - Final `train_1h.csv`: **`23,576`** rows (`498` valid hours dropped at split/outage boundaries) | Target range: `2006-12-23 17:00:00` to `2009-09-20 12:00:00`
+- **Validation (15%):**
+  - Raw 1-min: `311,289` rows (`2009-09-20 12:45:00` to `2010-04-24 16:53:00`) | Dropped `?`: `5,167` mins | Valid mins: `306,122`
+  - Hourly grid: `5,189` hrs | Valid (`>=30` mins): `5,102` hrs | Incomplete/outage: `87` hrs
+  - Final `val_1h.csv`: **`4,800`** rows (`302` valid hours dropped at boundaries) | Target range: `2009-09-27 13:00:00` to `2010-04-24 16:00:00`
+- **Test (15%):**
+  - Raw 1-min: `311,289` rows (`2010-04-24 16:54:00` to `2010-11-26 21:02:00`) | Dropped `?`: `12,468` mins | Valid mins: `298,821`
+  - Hourly grid: `5,190` hrs | Valid (`>=30` mins): `4,981` hrs | Incomplete/outage: `209` hrs
+  - Final `test_1h.csv`: **`4,558`** rows (`423` valid hours dropped at boundaries) | Target range: `2010-05-01 17:00:00` to `2010-11-26 20:00:00`
+
+### Subtle Notes & Warnings
+- `pandas 3.1.2` emitted `Pandas4Warning: DatetimeIndex.dayofweek is deprecated... Use DatetimeIndex.day_of_week instead`.
+- Notice how `lag_168h` (7 days) causes each outage block to also invalidate the 168 hours *following* the outage (e.g., `423` valid hours dropped in Test around the Aug/Sep 2010 outages), which is the exact expected cost of strictly preventing lag leakage across gaps.
