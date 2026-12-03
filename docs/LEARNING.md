@@ -1,0 +1,41 @@
+# Learning & Viva Preparation Guide — Group G.N-9
+
+Plain-language explanations and viva talking points for core machine learning concepts used in **Project 9: Household Electricity Consumption Prediction**.
+
+---
+
+## 1. Regression
+- **Plain-Language Explanation:** Regression is a type of supervised machine learning where the computer learns to predict a **continuous number** (like `1.45 kW` of electricity, house price, or temperature) rather than a category/label (like "spam" or "not spam", which is classification).
+- **In Our Project:** Our target `Global_active_power` is a continuous measurement in kilowatts, so predicting it is a regression problem.
+- **Viva Talking Point:** *"We use regression because our target variable, `Global_active_power`, is a continuous numerical quantity measured in kilowatts, not a discrete category."*
+
+## 2. Time Series Data
+- **Plain-Language Explanation:** Time series data is a sequence of measurements recorded in **chronological order** over time (for example, every minute, hour, or day). Unlike a normal spreadsheet where rows are independent people or houses, in time series data **each row depends on what happened just before it** (e.g., electricity usage at 7:01 PM is closely related to 7:00 PM).
+- **In Our Project:** The dataset records household electricity usage minute-by-minute over nearly four years, so order matters and patterns repeat daily and seasonally.
+- **Viva Talking Point:** *"Our dataset is a time series where observations are ordered by timestamp. Because consecutive rows are correlated in time, we cannot treat rows as independent samples."*
+
+## 3. Chronological vs. Random Split
+- **Plain-Language Explanation:** A **random split** shuffles all rows like a deck of cards and puts 80% in training and 20% in testing. A **chronological split** keeps time in order: the earlier 80% of dates go into training, and the later 20% go into testing.
+- **Why It Matters:** If you shuffle time series data randomly, the model can "peek" at 7:02 PM in training to guess 7:01 PM in testing—that is cheating! In real life, we only have past data to predict the future.
+- **Viva Talking Point:** *"We use a chronological train-test split—training on earlier dates and testing on later dates—because a random split would let the model learn from future timestamps and give unrealistically high accuracy."*
+
+## 4. Data Leakage
+- **Plain-Language Explanation:** Data leakage happens when information from outside the training data—especially from the **future** or from **variables that directly give away the answer**—accidentally sneaks into the model during training. This makes test scores look amazing in the lab, but the model fails in the real world.
+- **In Our Project (Two Types of Leakage to Avoid):**
+  1. **Preprocessing leakage:** Computing averages, missing-value fills, or scaling parameters on the whole dataset before splitting (must fit only on the training set!).
+  2. **Feature / physical-formula leakage:** `Global_intensity` (current in amps) and `Voltage` at the exact same timestamp are linked to `Global_active_power` by the electrical power formula ($P \approx V \times I / 1000$). Using same-time `Global_intensity` to predict `Global_active_power` is trivial leakage, which is why our primary model uses **lagged (past) features** to forecast future consumption.
+- **Viva Talking Point:** *"We prevent both preprocessing leakage—by splitting chronologically before fitting any imputer or scaler—and feature leakage—by forecasting future power from lagged past values instead of same-timestamp `Global_intensity`."*
+
+## 5. Evaluation Metrics: MAE, MSE, RMSE, $R^2$, and Adjusted $R^2$
+- **MAE (Mean Absolute Error):** The average of $|y_{\text{actual}} - y_{\text{predicted}}|$. Easy to interpret because it is in the same unit as the target (kilowatts) and treats all errors equally.
+- **MSE (Mean Squared Error):** The average of $(y_{\text{actual}} - y_{\text{predicted}})^2$. Squaring punishes large errors much more heavily than small ones, though its unit is $\text{kW}^2$.
+- **RMSE (Root Mean Squared Error):** $\sqrt{\text{MSE}}$. Brings the unit back to kilowatts (like MAE) while still penalizing big mistakes more than MAE does.
+- **$R^2$ (Coefficient of Determination):** Measures what fraction of the variance in actual electricity usage our model explains (1.0 is perfect, 0.0 is no better than always guessing the average).
+- **Adjusted $R^2$:** A modified version of $R^2$ that **penalizes adding extra features that do not actually help**. While normal $R^2$ never decreases when you add more columns, Adjusted $R^2$ only goes up if the new feature improves the model more than expected by chance.
+- **Viva Talking Point:** *"MAE and RMSE tell us the average error in kilowatts (with RMSE penalizing large spikes more), while $R^2$ and Adjusted $R^2$ tell us how much variance we explain—with Adjusted $R^2$ ensuring we don't artificially inflate scores by adding useless features."*
+
+## 6. Feature Scaling (Linear Regression vs. Decision Trees / Random Forests)
+- **Plain-Language Explanation:** Feature scaling puts different numerical columns (for example, `Voltage` around 240 V vs. `Sub_metering_1` around 0–40 Wh) onto a similar numerical range (such as mean 0, standard deviation 1).
+- **Why Linear Regression Needs It:** Linear Regression (especially with regularization or gradient-based solvers) multiplies each feature by a weight. Features with huge numbers can dominate or distort weight updates and make interpretation/optimization unstable unless scaled.
+- **Why Decision Trees & Random Forests Do NOT Need It:** Trees split data using yes/no threshold questions like `"Is Voltage > 238.5?"`. Multiplying or shifting a column's scale does not change the order of values, so the tree makes the exact same splits!
+- **Viva Talking Point:** *"Linear models are sensitive to feature magnitudes because they combine weighted sums, so we fit a scaler on the training set for them. Tree-based models like Decision Trees and Random Forests only care about threshold ordering, so they are scale-invariant."*
