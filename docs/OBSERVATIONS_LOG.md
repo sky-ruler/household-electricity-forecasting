@@ -32,3 +32,27 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 - **Size:** 132,960,755 bytes (126.80 MB)
 - **Other Workspace File:** `ML_Project_Catalogue_for_Students.pdf` (458,236 bytes) is also present in the workspace root.
 - **Handling Note:** The raw `.txt` file is currently in the workspace root and has NOT been modified, renamed, or moved.
+
+---
+
+## Stage 2: Stable Virtual Environment on Python 3.11.9 (2026-12-04)
+
+### Virtual Environment & Package Installation
+- **Virtual Environment:** `C:\Users\skyru\Desktop\Projects\MLC Project IX\.venv` created using Python `3.11.9` (`C:\Users\skyru\AppData\Local\Programs\Python\Python311\python.exe`).
+- **Pip Upgrade:** Upgraded `pip` from `24.0` to `26.3` inside `.venv`.
+- **Installed Core Package Versions (all verified via import inside `.venv`):**
+  - `pandas`: `3.1.2`
+  - `numpy`: `2.4.6`
+  - `matplotlib`: `3.11.2`
+  - `seaborn`: `0.13.2`
+  - `scikit-learn`: `1.9.1` (plus `scipy 1.17.1`, `joblib 1.6.0`, `threadpoolctl 3.8.0`)
+  - `ipykernel`: `7.4.0`
+  - `jupyter`: `1.1.1` (`jupyterlab 4.6.7`, `nbconvert 7.17.2`)
+  - `notebook`: `7.6.5`
+- **Pip Warnings / Notices:** No dependency conflicts or build errors occurred; all packages installed cleanly from prebuilt `win_amd64` / `py3-none-any` wheels. Download speeds were modest (~25 KB/s to ~717 KB/s), so the full install took several minutes.
+- **Jupyter Kernel:** Registered `mlc-p9` (`"Python 3.11 (MLC Project 9)"`) in `C:\Users\skyru\AppData\Roaming\jupyter\kernels\mlc-p9`.
+
+### Disk & Memory Notes
+- **`.venv` Size:** `613.90 MB` on disk.
+- **Disk Space:** `C:` free disk space went from `63.34 GB` (Stage 1) to `58.29 GB` (Stage 2) due to `.venv` and pip's download cache.
+- **Memory:** `7.99 GB` available RAM out of `23.71 GB` total. Keep memory usage in mind when loading the 2M+ row dataset into `pandas` (using `float32` or explicit dtypes if needed).

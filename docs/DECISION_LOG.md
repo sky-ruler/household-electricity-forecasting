@@ -16,3 +16,9 @@
 - **Group:** G.N-9
 - **Decision:** Include Adjusted $R^2$ alongside MAE, MSE, RMSE, and $R^2$.
 - **Rationale:** Explicitly listed in Group G.N-9's handwritten project brief. Adjusted $R^2$ also penalizes adding unhelpful features, making model comparisons fairer when comparing feature sets of different sizes.
+
+## Decision #3
+- **Date:** 2026-12-04
+- **Group:** G.N-9
+- **Decision:** Use Python 3.11.9 inside a local `.venv` virtual environment for all project work.
+- **Rationale:** Maximizes package stability and avoids compatibility issues on newer Python 3.14.3. All required ML and Jupyter packages installed cleanly from prebuilt wheels without needing C/C++ compilers.

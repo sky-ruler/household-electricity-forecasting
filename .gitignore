@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Large raw data files (do not commit to Git)
+household_power_consumption.txt
+data/raw/*
+!data/raw/.gitkeep
+*.zip
