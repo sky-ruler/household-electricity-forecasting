@@ -93,3 +93,8 @@ Plain-language explanations and viva talking points for core machine learning co
 - **Plain-Language Explanation:** **Test set discipline** means locking the test set away until every modeling decision is final, then evaluating **once**—so you never tune hyperparameters to the test set. **Leakage proof** means showing experimentally what happens if a leaky variable sneaks in.
 - **In Our Project:** Same-hour estimation *with* `Global_intensity` gives `R² = 0.9991` (`RMSE = 0.021 kW`) because of $P \approx V \times I / 1000$, whereas removing it drops same-hour `R²` to `0.8395`, and honest 1h-ahead forecasting scores `R² = 0.6087` (`RMSE = 0.444 kW`).
 - **Viva Talking Point:** *"We evaluated on `test_1h.csv` exactly once after locking hyperparameters on validation, and proved that excluding same-hour `Global_intensity` prevents trivial `0.999` physics-law leakage."*
+
+## 18. Reproducible Notebooks & Top-to-Bottom Execution
+- **Plain-Language Explanation:** Running cells out of order in Jupyter can hide bugs if variables from deleted cells stay in memory. **Top-to-bottom execution from a clean start** (using `jupyter nbconvert --execute`) restarts Python from scratch and runs cell 1 through the last cell in order, with a fixed `RANDOM_STATE = 42`.
+- **In Our Project:** `notebooks/Project_9_Household_Electricity_Prediction.ipynb` runs cleanly from start to finish on our `mlc-p9` kernel (`1,331,595` bytes with embedded outputs and all 6 plots).
+- **Viva Talking Point:** *"We verified our notebook by executing it top-to-bottom in a fresh kernel via `nbconvert` with fixed random seeds (`RANDOM_STATE = 42`), guaranteeing anyone can reproduce our exact numbers."*

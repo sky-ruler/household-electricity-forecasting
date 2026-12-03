@@ -31,5 +31,5 @@
 - [x] 6. Model comparison bar chart (`outputs/figures/06_model_comparison_bar.png`)
 
 ## 5. Reproducibility & Report Deliverables
-- [ ] Reproducible code (clean notebooks/scripts with fixed random seeds where applicable and clear execution order).
+- [x] Reproducible code (`notebooks/Project_9_Household_Electricity_Prediction.ipynb` executed top-to-bottom via `jupyter nbconvert` with `mlc-p9` kernel & `RANDOM_STATE=42`, backed by modular scripts `notebooks/00–04*.py`).
 - [ ] Complete report sections (Problem Statement, Dataset & EDA, Preprocessing & Leakage Prevention, Modeling, Evaluation & Plots, Conclusion & Viva Readiness).
