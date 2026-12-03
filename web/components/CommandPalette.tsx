@@ -125,6 +125,28 @@ export function CommandPalette({ viva }: CommandPaletteProps) {
           </button>
         </div>
 
+        <div
+          style={{
+            padding: "0.45rem var(--space-4)",
+            borderBottom: "1px solid var(--border)",
+            backgroundColor: "var(--bg-sunken)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            fontSize: "var(--text-xs)",
+          }}
+        >
+          <span style={{ color: "var(--ink-muted)" }}>Want priority-ordered What / Why / How answers?</span>
+          <a
+            href="/faqs"
+            onClick={() => setOpen(false)}
+            className="mono-tabular"
+            style={{ color: "var(--accent-cool)", fontWeight: 600, textDecoration: "none" }}
+          >
+            Open FAQs (/faqs) →
+          </a>
+        </div>
+
         <div style={{ maxHeight: "58vh", overflowY: "auto" }}>
           {results.map((item) => {
             const href = topicToHref(item.topic);

@@ -10,6 +10,7 @@ const NAV_ROUTES = [
   { href: "/data", label: "Data & Split" },
   { href: "/models", label: "Model Benchmark" },
   { href: "/forecast", label: "Forecast & Viva" },
+  { href: "/faqs", label: "FAQs" },
 ];
 
 export function InstrumentShell({ children }: { children: React.ReactNode }) {
