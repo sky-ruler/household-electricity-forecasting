@@ -1,0 +1,21 @@
+{
+  "project": "Project 9: Household Electricity Consumption Prediction",
+  "group": "G.N-9",
+  "dataset": "UCI Individual Household Electric Power Consumption (ID 235)",
+  "target": "Global_active_power (target_next_1h, kW)",
+  "raw_rows": 2075259,
+  "raw_columns": 9,
+  "raw_start": "2006-12-16 17:24:00",
+  "raw_end": "2010-11-26 21:02:00",
+  "missing_rows": 25979,
+  "missing_pct": 1.2518,
+  "outage_blocks": 71,
+  "global_intensity_corr": 0.998889,
+  "num_features": 23,
+  "val_runs_count": 120,
+  "winner_model": "HistGradientBoosting (winner)",
+  "winner_test_mae": 0.30583,
+  "winner_test_rmse": 0.444121,
+  "winner_test_r2": 0.608668,
+  "winner_test_adj_r2": 0.606682
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "filename": "01_consumption_over_time.png",
+    "src": "/figures/01_consumption_over_time.png",
+    "title": "Consumption Over Time",
+    "caption": "Hourly active power fluctuates around a ~1.10 kW average with clear winter peaks and summer dips across 2006\u20132009."
+  },
+  {
+    "filename": "02_hourly_monthly_profile.png",
+    "src": "/figures/02_hourly_monthly_profile.png",
+    "title": "Hourly & Monthly Consumption Profile",
+    "caption": "Household demand dips overnight (03:00 at 0.44 kW), peaks in the evening (21:00 at 1.92 kW), and is highest in winter (Dec 1.52 kW vs Aug 0.57 kW)."
+  },
+  {
+    "filename": "03_actual_vs_predicted.png",
+    "src": "/figures/03_actual_vs_predicted.png",
+    "title": "Actual vs. Predicted Scatter",
+    "caption": "Predictions cluster tightly around the diagonal at low-to-medium loads (RMSE 0.4441 kW, R\u00b2 0.6087), with slight under-prediction on rare spikes."
+  },
+  {
+    "filename": "04_correlation_heatmap.png",
+    "src": "/figures/04_correlation_heatmap.png",
+    "title": "Feature Correlation Heatmap",
+    "caption": "Recent lags (lag_1h r=0.72, rolling_mean_3h r=0.57) and water-heater/AC sub-metering (r=0.45) correlate most strongly with next-hour power."
+  },
+  {
+    "filename": "05_residual_distribution.png",
+    "src": "/figures/05_residual_distribution.png",
+    "title": "Residual Distribution",
+    "caption": "Test residuals center sharply near 0 kW (mean -0.0237 kW, std 0.4435 kW), with a light positive tail from sudden appliance turn-ons."
+  },
+  {
+    "filename": "06_model_comparison_bar.png",
+    "src": "/figures/06_model_comparison_bar.png",
+    "title": "Model Comparison Bar Chart",
+    "caption": "HistGradientBoosting achieves the lowest error (RMSE 0.444 kW, MAE 0.306 kW) and highest R\u00b2 (0.609), beating Random Forest, Decision Tree, Ridge, and Linear Regression."
+  }
+]

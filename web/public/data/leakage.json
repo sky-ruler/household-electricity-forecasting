@@ -1,0 +1,45 @@
+{
+  "raw_pearson_global_intensity": 0.998889,
+  "experiments": [
+    {
+      "experiment": "Same-Hour WITH Global_intensity (LEAKY - Linear)",
+      "n_features": 8,
+      "test_rows": 4981,
+      "MAE": 0.013251,
+      "MSE": 0.00045,
+      "RMSE": 0.021206,
+      "R2": 0.999113,
+      "Adjusted_R2": 0.999112
+    },
+    {
+      "experiment": "Same-Hour WITH Global_intensity (LEAKY - HGB)",
+      "n_features": 8,
+      "test_rows": 4981,
+      "MAE": 0.012424,
+      "MSE": 0.000455,
+      "RMSE": 0.021335,
+      "R2": 0.999103,
+      "Adjusted_R2": 0.999101
+    },
+    {
+      "experiment": "Same-Hour WITHOUT Global_intensity (Honest Same-Hour - HGB)",
+      "n_features": 7,
+      "test_rows": 4981,
+      "MAE": 0.199397,
+      "MSE": 0.081408,
+      "RMSE": 0.285321,
+      "R2": 0.8395,
+      "Adjusted_R2": 0.839274
+    },
+    {
+      "experiment": "1h-Ahead Forecasting (PRIMARY HONEST - HGB)",
+      "n_features": 23,
+      "test_rows": 4558,
+      "MAE": 0.30583,
+      "MSE": 0.197243,
+      "RMSE": 0.444121,
+      "R2": 0.608668,
+      "Adjusted_R2": 0.606682
+    }
+  ]
+}

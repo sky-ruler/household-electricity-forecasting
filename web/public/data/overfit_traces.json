@@ -1,0 +1,2026 @@
+{
+  "unpruned_train_rmse": 0.0,
+  "unpruned_val_rmse": 0.820847,
+  "pruned_train_rmse": 0.551431,
+  "pruned_val_rmse": 0.565029,
+  "train_window": [
+    {
+      "target_datetime": "2007-02-03 09:00:00",
+      "actual": 1.4623,
+      "unpruned_pred": 1.4623,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2007-02-03 10:00:00",
+      "actual": 1.5396,
+      "unpruned_pred": 1.5396,
+      "pruned_pred": 1.214
+    },
+    {
+      "target_datetime": "2007-02-03 11:00:00",
+      "actual": 1.6489,
+      "unpruned_pred": 1.6489,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2007-02-03 12:00:00",
+      "actual": 1.5795,
+      "unpruned_pred": 1.5795,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2007-02-03 13:00:00",
+      "actual": 1.6698,
+      "unpruned_pred": 1.6698,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2007-02-03 14:00:00",
+      "actual": 3.9272,
+      "unpruned_pred": 3.9272,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2007-02-03 15:00:00",
+      "actual": 2.3386,
+      "unpruned_pred": 2.3386,
+      "pruned_pred": 2.8819
+    },
+    {
+      "target_datetime": "2007-02-03 16:00:00",
+      "actual": 2.5464,
+      "unpruned_pred": 2.5464,
+      "pruned_pred": 2.6183
+    },
+    {
+      "target_datetime": "2007-02-03 17:00:00",
+      "actual": 2.4434,
+      "unpruned_pred": 2.4434,
+      "pruned_pred": 3.0054
+    },
+    {
+      "target_datetime": "2007-02-03 18:00:00",
+      "actual": 5.0211,
+      "unpruned_pred": 5.0211,
+      "pruned_pred": 3.0054
+    },
+    {
+      "target_datetime": "2007-02-03 19:00:00",
+      "actual": 5.8147,
+      "unpruned_pred": 5.8147,
+      "pruned_pred": 3.9242
+    },
+    {
+      "target_datetime": "2007-02-03 20:00:00",
+      "actual": 3.4914,
+      "unpruned_pred": 3.4914,
+      "pruned_pred": 3.4771
+    },
+    {
+      "target_datetime": "2007-02-03 21:00:00",
+      "actual": 3.7007,
+      "unpruned_pred": 3.7007,
+      "pruned_pred": 2.8819
+    },
+    {
+      "target_datetime": "2007-02-03 22:00:00",
+      "actual": 3.3509,
+      "unpruned_pred": 3.3509,
+      "pruned_pred": 2.8345
+    },
+    {
+      "target_datetime": "2007-02-03 23:00:00",
+      "actual": 2.7341,
+      "unpruned_pred": 2.7341,
+      "pruned_pred": 2.9253
+    },
+    {
+      "target_datetime": "2007-02-04 00:00:00",
+      "actual": 5.0733,
+      "unpruned_pred": 5.0733,
+      "pruned_pred": 2.5758
+    },
+    {
+      "target_datetime": "2007-02-04 01:00:00",
+      "actual": 4.1593,
+      "unpruned_pred": 4.1593,
+      "pruned_pred": 3.2838
+    },
+    {
+      "target_datetime": "2007-02-04 02:00:00",
+      "actual": 2.3561,
+      "unpruned_pred": 2.3561,
+      "pruned_pred": 3.2838
+    },
+    {
+      "target_datetime": "2007-02-04 03:00:00",
+      "actual": 1.9492,
+      "unpruned_pred": 1.9492,
+      "pruned_pred": 2.4575
+    },
+    {
+      "target_datetime": "2007-02-04 04:00:00",
+      "actual": 1.962,
+      "unpruned_pred": 1.962,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2007-02-04 05:00:00",
+      "actual": 2.0102,
+      "unpruned_pred": 2.0102,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2007-02-04 06:00:00",
+      "actual": 2.9278,
+      "unpruned_pred": 2.9278,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2007-02-04 07:00:00",
+      "actual": 1.9216,
+      "unpruned_pred": 1.9216,
+      "pruned_pred": 2.4575
+    },
+    {
+      "target_datetime": "2007-02-04 08:00:00",
+      "actual": 2.2655,
+      "unpruned_pred": 2.2655,
+      "pruned_pred": 2.0557
+    },
+    {
+      "target_datetime": "2007-02-04 09:00:00",
+      "actual": 2.7268,
+      "unpruned_pred": 2.7268,
+      "pruned_pred": 2.0557
+    },
+    {
+      "target_datetime": "2007-02-04 10:00:00",
+      "actual": 2.4113,
+      "unpruned_pred": 2.4113,
+      "pruned_pred": 2.4575
+    },
+    {
+      "target_datetime": "2007-02-04 11:00:00",
+      "actual": 1.1804,
+      "unpruned_pred": 1.1804,
+      "pruned_pred": 2.1239
+    },
+    {
+      "target_datetime": "2007-02-04 12:00:00",
+      "actual": 2.1461,
+      "unpruned_pred": 2.1461,
+      "pruned_pred": 0.8453
+    },
+    {
+      "target_datetime": "2007-02-04 13:00:00",
+      "actual": 1.955,
+      "unpruned_pred": 1.955,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2007-02-04 14:00:00",
+      "actual": 1.4865,
+      "unpruned_pred": 1.4865,
+      "pruned_pred": 1.7166
+    },
+    {
+      "target_datetime": "2007-02-04 15:00:00",
+      "actual": 2.4749,
+      "unpruned_pred": 2.4749,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2007-02-04 16:00:00",
+      "actual": 3.5664,
+      "unpruned_pred": 3.5664,
+      "pruned_pred": 2.6183
+    },
+    {
+      "target_datetime": "2007-02-04 17:00:00",
+      "actual": 2.2997,
+      "unpruned_pred": 2.2997,
+      "pruned_pred": 2.3635
+    },
+    {
+      "target_datetime": "2007-02-04 18:00:00",
+      "actual": 2.6762,
+      "unpruned_pred": 2.6762,
+      "pruned_pred": 3.0054
+    },
+    {
+      "target_datetime": "2007-02-04 19:00:00",
+      "actual": 3.1263,
+      "unpruned_pred": 3.1263,
+      "pruned_pred": 3.0054
+    },
+    {
+      "target_datetime": "2007-02-04 20:00:00",
+      "actual": 3.1421,
+      "unpruned_pred": 3.1421,
+      "pruned_pred": 2.6183
+    },
+    {
+      "target_datetime": "2007-02-04 21:00:00",
+      "actual": 2.398,
+      "unpruned_pred": 2.398,
+      "pruned_pred": 2.2459
+    },
+    {
+      "target_datetime": "2007-02-04 22:00:00",
+      "actual": 1.5812,
+      "unpruned_pred": 1.5812,
+      "pruned_pred": 2.1727
+    },
+    {
+      "target_datetime": "2007-02-04 23:00:00",
+      "actual": 2.1364,
+      "unpruned_pred": 2.1364,
+      "pruned_pred": 1.0992
+    },
+    {
+      "target_datetime": "2007-02-05 00:00:00",
+      "actual": 0.4075,
+      "unpruned_pred": 0.4075,
+      "pruned_pred": 1.6257
+    },
+    {
+      "target_datetime": "2007-02-05 01:00:00",
+      "actual": 0.3452,
+      "unpruned_pred": 0.3452,
+      "pruned_pred": 0.3772
+    },
+    {
+      "target_datetime": "2007-02-05 02:00:00",
+      "actual": 0.3671,
+      "unpruned_pred": 0.3671,
+      "pruned_pred": 0.3714
+    },
+    {
+      "target_datetime": "2007-02-05 03:00:00",
+      "actual": 0.3757,
+      "unpruned_pred": 0.3757,
+      "pruned_pred": 0.3701
+    },
+    {
+      "target_datetime": "2007-02-05 04:00:00",
+      "actual": 0.3485,
+      "unpruned_pred": 0.3485,
+      "pruned_pred": 0.3701
+    },
+    {
+      "target_datetime": "2007-02-05 05:00:00",
+      "actual": 1.1525,
+      "unpruned_pred": 1.1525,
+      "pruned_pred": 0.4587
+    },
+    {
+      "target_datetime": "2007-02-05 06:00:00",
+      "actual": 0.6109,
+      "unpruned_pred": 0.6109,
+      "pruned_pred": 1.0267
+    },
+    {
+      "target_datetime": "2007-02-05 07:00:00",
+      "actual": 1.6595,
+      "unpruned_pred": 1.6595,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2007-02-05 08:00:00",
+      "actual": 2.9853,
+      "unpruned_pred": 2.9853,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2007-02-05 09:00:00",
+      "actual": 1.36,
+      "unpruned_pred": 1.36,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2007-02-05 10:00:00",
+      "actual": 1.3587,
+      "unpruned_pred": 1.3587,
+      "pruned_pred": 1.3061
+    },
+    {
+      "target_datetime": "2007-02-05 11:00:00",
+      "actual": 0.3018,
+      "unpruned_pred": 0.3018,
+      "pruned_pred": 1.3061
+    },
+    {
+      "target_datetime": "2007-02-05 12:00:00",
+      "actual": 0.7607,
+      "unpruned_pred": 0.7607,
+      "pruned_pred": 0.4602
+    },
+    {
+      "target_datetime": "2007-02-05 13:00:00",
+      "actual": 0.6322,
+      "unpruned_pred": 0.6322,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2007-02-05 14:00:00",
+      "actual": 1.0875,
+      "unpruned_pred": 1.0875,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2007-02-05 15:00:00",
+      "actual": 1.6096,
+      "unpruned_pred": 1.6096,
+      "pruned_pred": 1.0267
+    },
+    {
+      "target_datetime": "2007-02-05 16:00:00",
+      "actual": 0.833,
+      "unpruned_pred": 0.833,
+      "pruned_pred": 1.7166
+    },
+    {
+      "target_datetime": "2007-02-05 17:00:00",
+      "actual": 0.7617,
+      "unpruned_pred": 0.7617,
+      "pruned_pred": 1.5308
+    },
+    {
+      "target_datetime": "2007-02-05 18:00:00",
+      "actual": 0.9984,
+      "unpruned_pred": 0.9984,
+      "pruned_pred": 1.2493
+    },
+    {
+      "target_datetime": "2007-02-05 19:00:00",
+      "actual": 2.2244,
+      "unpruned_pred": 2.2244,
+      "pruned_pred": 1.9195
+    },
+    {
+      "target_datetime": "2007-02-05 20:00:00",
+      "actual": 3.4424,
+      "unpruned_pred": 3.4424,
+      "pruned_pred": 2.7914
+    },
+    {
+      "target_datetime": "2007-02-05 21:00:00",
+      "actual": 2.335,
+      "unpruned_pred": 2.335,
+      "pruned_pred": 2.8819
+    },
+    {
+      "target_datetime": "2007-02-05 22:00:00",
+      "actual": 1.0439,
+      "unpruned_pred": 1.0439,
+      "pruned_pred": 1.5078
+    },
+    {
+      "target_datetime": "2007-02-05 23:00:00",
+      "actual": 0.4198,
+      "unpruned_pred": 0.4198,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2007-02-06 00:00:00",
+      "actual": 0.4016,
+      "unpruned_pred": 0.4016,
+      "pruned_pred": 0.4363
+    },
+    {
+      "target_datetime": "2007-02-06 01:00:00",
+      "actual": 0.7742,
+      "unpruned_pred": 0.7742,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2007-02-06 02:00:00",
+      "actual": 0.3249,
+      "unpruned_pred": 0.3249,
+      "pruned_pred": 0.3819
+    },
+    {
+      "target_datetime": "2007-02-06 03:00:00",
+      "actual": 0.2961,
+      "unpruned_pred": 0.2961,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2007-02-06 04:00:00",
+      "actual": 0.2711,
+      "unpruned_pred": 0.2711,
+      "pruned_pred": 0.3116
+    },
+    {
+      "target_datetime": "2007-02-06 05:00:00",
+      "actual": 0.3188,
+      "unpruned_pred": 0.3188,
+      "pruned_pred": 0.4587
+    },
+    {
+      "target_datetime": "2007-02-06 06:00:00",
+      "actual": 0.5966,
+      "unpruned_pred": 0.5966,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2007-02-06 07:00:00",
+      "actual": 1.3882,
+      "unpruned_pred": 1.3882,
+      "pruned_pred": 1.5443
+    },
+    {
+      "target_datetime": "2007-02-06 08:00:00",
+      "actual": 1.8561,
+      "unpruned_pred": 1.8561,
+      "pruned_pred": 1.9323
+    },
+    {
+      "target_datetime": "2007-02-06 09:00:00",
+      "actual": 0.9078,
+      "unpruned_pred": 0.9078,
+      "pruned_pred": 1.4768
+    },
+    {
+      "target_datetime": "2007-02-06 10:00:00",
+      "actual": 0.6847,
+      "unpruned_pred": 0.6847,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2007-02-06 11:00:00",
+      "actual": 0.7385,
+      "unpruned_pred": 0.7385,
+      "pruned_pred": 0.8324
+    },
+    {
+      "target_datetime": "2007-02-06 12:00:00",
+      "actual": 0.5483,
+      "unpruned_pred": 0.5483,
+      "pruned_pred": 0.8324
+    },
+    {
+      "target_datetime": "2007-02-06 13:00:00",
+      "actual": 0.8508,
+      "unpruned_pred": 0.8508,
+      "pruned_pred": 0.8324
+    },
+    {
+      "target_datetime": "2007-02-06 14:00:00",
+      "actual": 1.1567,
+      "unpruned_pred": 1.1567,
+      "pruned_pred": 1.5308
+    },
+    {
+      "target_datetime": "2007-02-06 15:00:00",
+      "actual": 1.5821,
+      "unpruned_pred": 1.5821,
+      "pruned_pred": 1.5308
+    },
+    {
+      "target_datetime": "2007-02-06 16:00:00",
+      "actual": 0.6899,
+      "unpruned_pred": 0.6899,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2007-02-06 17:00:00",
+      "actual": 0.6789,
+      "unpruned_pred": 0.6789,
+      "pruned_pred": 1.2137
+    },
+    {
+      "target_datetime": "2007-02-06 18:00:00",
+      "actual": 0.6693,
+      "unpruned_pred": 0.6693,
+      "pruned_pred": 1.2493
+    },
+    {
+      "target_datetime": "2007-02-06 19:00:00",
+      "actual": 0.631,
+      "unpruned_pred": 0.631,
+      "pruned_pred": 1.2493
+    },
+    {
+      "target_datetime": "2007-02-06 20:00:00",
+      "actual": 1.8967,
+      "unpruned_pred": 1.8967,
+      "pruned_pred": 1.9195
+    },
+    {
+      "target_datetime": "2007-02-06 21:00:00",
+      "actual": 2.7791,
+      "unpruned_pred": 2.7791,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2007-02-06 22:00:00",
+      "actual": 0.8889,
+      "unpruned_pred": 0.8889,
+      "pruned_pred": 1.8722
+    },
+    {
+      "target_datetime": "2007-02-06 23:00:00",
+      "actual": 0.2942,
+      "unpruned_pred": 0.2942,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2007-02-07 00:00:00",
+      "actual": 0.3101,
+      "unpruned_pred": 0.3101,
+      "pruned_pred": 0.3116
+    },
+    {
+      "target_datetime": "2007-02-07 01:00:00",
+      "actual": 0.2681,
+      "unpruned_pred": 0.2681,
+      "pruned_pred": 0.3197
+    },
+    {
+      "target_datetime": "2007-02-07 02:00:00",
+      "actual": 0.3268,
+      "unpruned_pred": 0.3268,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2007-02-07 03:00:00",
+      "actual": 0.2739,
+      "unpruned_pred": 0.2739,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2007-02-07 04:00:00",
+      "actual": 0.2795,
+      "unpruned_pred": 0.2795,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2007-02-07 05:00:00",
+      "actual": 0.3346,
+      "unpruned_pred": 0.3346,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2007-02-07 06:00:00",
+      "actual": 2.2319,
+      "unpruned_pred": 2.2319,
+      "pruned_pred": 0.8794
+    },
+    {
+      "target_datetime": "2007-02-07 07:00:00",
+      "actual": 2.7698,
+      "unpruned_pred": 2.7698,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2007-02-07 08:00:00",
+      "actual": 2.1904,
+      "unpruned_pred": 2.1904,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2007-02-07 09:00:00",
+      "actual": 1.8933,
+      "unpruned_pred": 1.8933,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2007-02-07 10:00:00",
+      "actual": 1.3503,
+      "unpruned_pred": 1.3503,
+      "pruned_pred": 1.4768
+    },
+    {
+      "target_datetime": "2007-02-07 11:00:00",
+      "actual": 2.2818,
+      "unpruned_pred": 2.2818,
+      "pruned_pred": 1.3061
+    },
+    {
+      "target_datetime": "2007-02-07 12:00:00",
+      "actual": 2.0786,
+      "unpruned_pred": 2.0786,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2007-02-07 13:00:00",
+      "actual": 1.6674,
+      "unpruned_pred": 1.6674,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2007-02-07 14:00:00",
+      "actual": 1.6462,
+      "unpruned_pred": 1.6462,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2007-02-07 15:00:00",
+      "actual": 2.6188,
+      "unpruned_pred": 2.6188,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2007-02-07 16:00:00",
+      "actual": 1.9567,
+      "unpruned_pred": 1.9567,
+      "pruned_pred": 1.8913
+    },
+    {
+      "target_datetime": "2007-02-07 17:00:00",
+      "actual": 1.2212,
+      "unpruned_pred": 1.2212,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2007-02-07 18:00:00",
+      "actual": 1.7721,
+      "unpruned_pred": 1.7721,
+      "pruned_pred": 1.2137
+    },
+    {
+      "target_datetime": "2007-02-07 19:00:00",
+      "actual": 2.4503,
+      "unpruned_pred": 2.4503,
+      "pruned_pred": 2.7914
+    },
+    {
+      "target_datetime": "2007-02-07 20:00:00",
+      "actual": 1.7852,
+      "unpruned_pred": 1.7852,
+      "pruned_pred": 3.3171
+    },
+    {
+      "target_datetime": "2007-02-07 21:00:00",
+      "actual": 3.7329,
+      "unpruned_pred": 3.7329,
+      "pruned_pred": 2.3288
+    },
+    {
+      "target_datetime": "2007-02-07 22:00:00",
+      "actual": 2.5022,
+      "unpruned_pred": 2.5022,
+      "pruned_pred": 2.1474
+    },
+    {
+      "target_datetime": "2007-02-07 23:00:00",
+      "actual": 0.8581,
+      "unpruned_pred": 0.8581,
+      "pruned_pred": 1.2247
+    },
+    {
+      "target_datetime": "2007-02-08 00:00:00",
+      "actual": 0.3036,
+      "unpruned_pred": 0.3036,
+      "pruned_pred": 0.5533
+    },
+    {
+      "target_datetime": "2007-02-08 01:00:00",
+      "actual": 0.2927,
+      "unpruned_pred": 0.2927,
+      "pruned_pred": 0.2806
+    },
+    {
+      "target_datetime": "2007-02-08 02:00:00",
+      "actual": 0.2671,
+      "unpruned_pred": 0.2671,
+      "pruned_pred": 0.3116
+    },
+    {
+      "target_datetime": "2007-02-08 03:00:00",
+      "actual": 0.3409,
+      "unpruned_pred": 0.3409,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2007-02-08 04:00:00",
+      "actual": 0.328,
+      "unpruned_pred": 0.328,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2007-02-08 05:00:00",
+      "actual": 0.7444,
+      "unpruned_pred": 0.7444,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2007-02-08 06:00:00",
+      "actual": 1.1699,
+      "unpruned_pred": 1.1699,
+      "pruned_pred": 2.068
+    },
+    {
+      "target_datetime": "2007-02-08 07:00:00",
+      "actual": 1.9156,
+      "unpruned_pred": 1.9156,
+      "pruned_pred": 2.3617
+    },
+    {
+      "target_datetime": "2007-02-08 08:00:00",
+      "actual": 1.7388,
+      "unpruned_pred": 1.7388,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2007-02-08 09:00:00",
+      "actual": 1.4494,
+      "unpruned_pred": 1.4494,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2007-02-08 10:00:00",
+      "actual": 1.3388,
+      "unpruned_pred": 1.3388,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2007-02-08 11:00:00",
+      "actual": 1.3215,
+      "unpruned_pred": 1.3215,
+      "pruned_pred": 1.3061
+    },
+    {
+      "target_datetime": "2007-02-08 12:00:00",
+      "actual": 1.3882,
+      "unpruned_pred": 1.3882,
+      "pruned_pred": 1.2205
+    },
+    {
+      "target_datetime": "2007-02-08 13:00:00",
+      "actual": 0.4029,
+      "unpruned_pred": 0.4029,
+      "pruned_pred": 1.2205
+    },
+    {
+      "target_datetime": "2007-02-08 14:00:00",
+      "actual": 0.3354,
+      "unpruned_pred": 0.3354,
+      "pruned_pred": 0.5274
+    },
+    {
+      "target_datetime": "2007-02-08 15:00:00",
+      "actual": 0.6013,
+      "unpruned_pred": 0.6013,
+      "pruned_pred": 0.4602
+    },
+    {
+      "target_datetime": "2007-02-08 16:00:00",
+      "actual": 0.65,
+      "unpruned_pred": 0.65,
+      "pruned_pred": 0.8561
+    },
+    {
+      "target_datetime": "2007-02-08 17:00:00",
+      "actual": 1.7689,
+      "unpruned_pred": 1.7689,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2007-02-08 18:00:00",
+      "actual": 1.7722,
+      "unpruned_pred": 1.7722,
+      "pruned_pred": 2.4256
+    },
+    {
+      "target_datetime": "2007-02-08 19:00:00",
+      "actual": 3.3625,
+      "unpruned_pred": 3.3625,
+      "pruned_pred": 2.4256
+    },
+    {
+      "target_datetime": "2007-02-08 20:00:00",
+      "actual": 2.9786,
+      "unpruned_pred": 2.9786,
+      "pruned_pred": 3.1455
+    },
+    {
+      "target_datetime": "2007-02-08 21:00:00",
+      "actual": 2.7301,
+      "unpruned_pred": 2.7301,
+      "pruned_pred": 2.2459
+    },
+    {
+      "target_datetime": "2007-02-08 22:00:00",
+      "actual": 2.0262,
+      "unpruned_pred": 2.0262,
+      "pruned_pred": 1.5989
+    },
+    {
+      "target_datetime": "2007-02-08 23:00:00",
+      "actual": 0.7965,
+      "unpruned_pred": 0.7965,
+      "pruned_pred": 0.8544
+    },
+    {
+      "target_datetime": "2007-02-09 00:00:00",
+      "actual": 0.3206,
+      "unpruned_pred": 0.3206,
+      "pruned_pred": 0.3333
+    },
+    {
+      "target_datetime": "2007-02-09 01:00:00",
+      "actual": 0.2913,
+      "unpruned_pred": 0.2913,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2007-02-09 02:00:00",
+      "actual": 0.3427,
+      "unpruned_pred": 0.3427,
+      "pruned_pred": 0.3116
+    },
+    {
+      "target_datetime": "2007-02-09 03:00:00",
+      "actual": 0.2745,
+      "unpruned_pred": 0.2745,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2007-02-09 04:00:00",
+      "actual": 0.2797,
+      "unpruned_pred": 0.2797,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2007-02-09 05:00:00",
+      "actual": 0.3046,
+      "unpruned_pred": 0.3046,
+      "pruned_pred": 0.4587
+    },
+    {
+      "target_datetime": "2007-02-09 06:00:00",
+      "actual": 1.0863,
+      "unpruned_pred": 1.0863,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2007-02-09 07:00:00",
+      "actual": 2.3823,
+      "unpruned_pred": 2.3823,
+      "pruned_pred": 2.3617
+    },
+    {
+      "target_datetime": "2007-02-09 08:00:00",
+      "actual": 1.6581,
+      "unpruned_pred": 1.6581,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2007-02-09 09:00:00",
+      "actual": 1.3389,
+      "unpruned_pred": 1.3389,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2007-02-09 10:00:00",
+      "actual": 1.3302,
+      "unpruned_pred": 1.3302,
+      "pruned_pred": 1.3061
+    },
+    {
+      "target_datetime": "2007-02-09 11:00:00",
+      "actual": 1.3874,
+      "unpruned_pred": 1.3874,
+      "pruned_pred": 1.3061
+    },
+    {
+      "target_datetime": "2007-02-09 12:00:00",
+      "actual": 0.9892,
+      "unpruned_pred": 0.9892,
+      "pruned_pred": 1.2205
+    },
+    {
+      "target_datetime": "2007-02-09 13:00:00",
+      "actual": 1.0277,
+      "unpruned_pred": 1.0277,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2007-02-09 14:00:00",
+      "actual": 1.418,
+      "unpruned_pred": 1.418,
+      "pruned_pred": 1.1212
+    },
+    {
+      "target_datetime": "2007-02-09 15:00:00",
+      "actual": 0.6847,
+      "unpruned_pred": 0.6847,
+      "pruned_pred": 1.2205
+    },
+    {
+      "target_datetime": "2007-02-09 16:00:00",
+      "actual": 0.3514,
+      "unpruned_pred": 0.3514,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2007-02-09 17:00:00",
+      "actual": 0.3255,
+      "unpruned_pred": 0.3255,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2007-02-09 18:00:00",
+      "actual": 0.5458,
+      "unpruned_pred": 0.5458,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2007-02-09 19:00:00",
+      "actual": 1.5726,
+      "unpruned_pred": 1.5726,
+      "pruned_pred": 1.9195
+    },
+    {
+      "target_datetime": "2007-02-09 20:00:00",
+      "actual": 2.3845,
+      "unpruned_pred": 2.3845,
+      "pruned_pred": 1.9323
+    },
+    {
+      "target_datetime": "2007-02-09 21:00:00",
+      "actual": 2.251,
+      "unpruned_pred": 2.251,
+      "pruned_pred": 2.7998
+    },
+    {
+      "target_datetime": "2007-02-09 22:00:00",
+      "actual": 3.8358,
+      "unpruned_pred": 3.8358,
+      "pruned_pred": 2.0557
+    },
+    {
+      "target_datetime": "2007-02-09 23:00:00",
+      "actual": 0.6207,
+      "unpruned_pred": 0.6207,
+      "pruned_pred": 2.9253
+    },
+    {
+      "target_datetime": "2007-02-10 00:00:00",
+      "actual": 0.3723,
+      "unpruned_pred": 0.3723,
+      "pruned_pred": 0.43
+    },
+    {
+      "target_datetime": "2007-02-10 01:00:00",
+      "actual": 0.3233,
+      "unpruned_pred": 0.3233,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2007-02-10 02:00:00",
+      "actual": 0.3758,
+      "unpruned_pred": 0.3758,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2007-02-10 03:00:00",
+      "actual": 0.3348,
+      "unpruned_pred": 0.3348,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2007-02-10 04:00:00",
+      "actual": 0.3376,
+      "unpruned_pred": 0.3376,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2007-02-10 05:00:00",
+      "actual": 0.3534,
+      "unpruned_pred": 0.3534,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2007-02-10 06:00:00",
+      "actual": 0.8879,
+      "unpruned_pred": 0.8879,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2007-02-10 07:00:00",
+      "actual": 1.4676,
+      "unpruned_pred": 1.4676,
+      "pruned_pred": 1.3632
+    },
+    {
+      "target_datetime": "2007-02-10 08:00:00",
+      "actual": 1.6671,
+      "unpruned_pred": 1.6671,
+      "pruned_pred": 2.0413
+    }
+  ],
+  "val_window": [
+    {
+      "target_datetime": "2009-10-18 09:00:00",
+      "actual": 0.6994,
+      "unpruned_pred": 2.8363,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2009-10-18 10:00:00",
+      "actual": 1.6964,
+      "unpruned_pred": 0.401,
+      "pruned_pred": 1.2493
+    },
+    {
+      "target_datetime": "2009-10-18 11:00:00",
+      "actual": 1.4317,
+      "unpruned_pred": 1.6168,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2009-10-18 12:00:00",
+      "actual": 1.449,
+      "unpruned_pred": 1.9084,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-18 13:00:00",
+      "actual": 1.2987,
+      "unpruned_pred": 0.4576,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-18 14:00:00",
+      "actual": 0.3766,
+      "unpruned_pred": 0.466,
+      "pruned_pred": 0.9688
+    },
+    {
+      "target_datetime": "2009-10-18 15:00:00",
+      "actual": 0.3165,
+      "unpruned_pred": 0.5412,
+      "pruned_pred": 0.9157
+    },
+    {
+      "target_datetime": "2009-10-18 16:00:00",
+      "actual": 0.368,
+      "unpruned_pred": 0.2854,
+      "pruned_pred": 0.4602
+    },
+    {
+      "target_datetime": "2009-10-18 17:00:00",
+      "actual": 0.599,
+      "unpruned_pred": 0.4682,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2009-10-18 18:00:00",
+      "actual": 2.7207,
+      "unpruned_pred": 1.3082,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2009-10-18 19:00:00",
+      "actual": 2.2844,
+      "unpruned_pred": 1.4776,
+      "pruned_pred": 2.4885
+    },
+    {
+      "target_datetime": "2009-10-18 20:00:00",
+      "actual": 1.8052,
+      "unpruned_pred": 2.1003,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-18 21:00:00",
+      "actual": 1.9868,
+      "unpruned_pred": 3.1812,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2009-10-18 22:00:00",
+      "actual": 1.3425,
+      "unpruned_pred": 2.2181,
+      "pruned_pred": 2.1413
+    },
+    {
+      "target_datetime": "2009-10-18 23:00:00",
+      "actual": 1.1962,
+      "unpruned_pred": 0.6115,
+      "pruned_pred": 1.3387
+    },
+    {
+      "target_datetime": "2009-10-19 00:00:00",
+      "actual": 0.3277,
+      "unpruned_pred": 0.2849,
+      "pruned_pred": 0.5004
+    },
+    {
+      "target_datetime": "2009-10-19 01:00:00",
+      "actual": 0.3472,
+      "unpruned_pred": 0.2934,
+      "pruned_pred": 0.3197
+    },
+    {
+      "target_datetime": "2009-10-19 02:00:00",
+      "actual": 0.3799,
+      "unpruned_pred": 0.3521,
+      "pruned_pred": 0.3714
+    },
+    {
+      "target_datetime": "2009-10-19 03:00:00",
+      "actual": 0.314,
+      "unpruned_pred": 0.41,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-19 04:00:00",
+      "actual": 0.3779,
+      "unpruned_pred": 1.0266,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-19 05:00:00",
+      "actual": 0.3075,
+      "unpruned_pred": 0.6617,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-19 06:00:00",
+      "actual": 1.0394,
+      "unpruned_pred": 0.3639,
+      "pruned_pred": 0.5727
+    },
+    {
+      "target_datetime": "2009-10-19 07:00:00",
+      "actual": 2.7134,
+      "unpruned_pred": 2.4785,
+      "pruned_pred": 2.3617
+    },
+    {
+      "target_datetime": "2009-10-19 08:00:00",
+      "actual": 2.0408,
+      "unpruned_pred": 1.548,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2009-10-19 09:00:00",
+      "actual": 1.9839,
+      "unpruned_pred": 1.2615,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-19 10:00:00",
+      "actual": 0.7407,
+      "unpruned_pred": 2.1385,
+      "pruned_pred": 1.4768
+    },
+    {
+      "target_datetime": "2009-10-19 11:00:00",
+      "actual": 0.3698,
+      "unpruned_pred": 0.3282,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2009-10-19 12:00:00",
+      "actual": 0.2985,
+      "unpruned_pred": 0.4407,
+      "pruned_pred": 0.5274
+    },
+    {
+      "target_datetime": "2009-10-19 13:00:00",
+      "actual": 0.3422,
+      "unpruned_pred": 0.2989,
+      "pruned_pred": 0.4602
+    },
+    {
+      "target_datetime": "2009-10-19 14:00:00",
+      "actual": 0.3429,
+      "unpruned_pred": 0.3998,
+      "pruned_pred": 0.5328
+    },
+    {
+      "target_datetime": "2009-10-19 15:00:00",
+      "actual": 0.2981,
+      "unpruned_pred": 0.4024,
+      "pruned_pred": 0.5328
+    },
+    {
+      "target_datetime": "2009-10-19 16:00:00",
+      "actual": 0.3631,
+      "unpruned_pred": 0.7809,
+      "pruned_pred": 0.4
+    },
+    {
+      "target_datetime": "2009-10-19 17:00:00",
+      "actual": 0.3835,
+      "unpruned_pred": 0.3643,
+      "pruned_pred": 0.6552
+    },
+    {
+      "target_datetime": "2009-10-19 18:00:00",
+      "actual": 1.4126,
+      "unpruned_pred": 0.869,
+      "pruned_pred": 1.0562
+    },
+    {
+      "target_datetime": "2009-10-19 19:00:00",
+      "actual": 1.1952,
+      "unpruned_pred": 2.8271,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-19 20:00:00",
+      "actual": 2.6312,
+      "unpruned_pred": 1.2336,
+      "pruned_pred": 1.2137
+    },
+    {
+      "target_datetime": "2009-10-19 21:00:00",
+      "actual": 2.5543,
+      "unpruned_pred": 1.8402,
+      "pruned_pred": 2.2459
+    },
+    {
+      "target_datetime": "2009-10-19 22:00:00",
+      "actual": 1.6606,
+      "unpruned_pred": 2.0743,
+      "pruned_pred": 1.5078
+    },
+    {
+      "target_datetime": "2009-10-19 23:00:00",
+      "actual": 0.394,
+      "unpruned_pred": 1.254,
+      "pruned_pred": 0.8366
+    },
+    {
+      "target_datetime": "2009-10-20 00:00:00",
+      "actual": 0.3046,
+      "unpruned_pred": 0.2641,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-20 01:00:00",
+      "actual": 0.3866,
+      "unpruned_pred": 0.2843,
+      "pruned_pred": 0.3116
+    },
+    {
+      "target_datetime": "2009-10-20 02:00:00",
+      "actual": 0.4022,
+      "unpruned_pred": 0.3071,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-20 03:00:00",
+      "actual": 0.3039,
+      "unpruned_pred": 0.4243,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-20 04:00:00",
+      "actual": 0.3663,
+      "unpruned_pred": 0.3768,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2009-10-20 05:00:00",
+      "actual": 0.4628,
+      "unpruned_pred": 0.325,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-20 06:00:00",
+      "actual": 0.9868,
+      "unpruned_pred": 2.2449,
+      "pruned_pred": 1.0562
+    },
+    {
+      "target_datetime": "2009-10-20 07:00:00",
+      "actual": 1.6687,
+      "unpruned_pred": 2.1467,
+      "pruned_pred": 1.3632
+    },
+    {
+      "target_datetime": "2009-10-20 08:00:00",
+      "actual": 2.0768,
+      "unpruned_pred": 2.0426,
+      "pruned_pred": 1.8871
+    },
+    {
+      "target_datetime": "2009-10-20 09:00:00",
+      "actual": 1.4423,
+      "unpruned_pred": 2.3094,
+      "pruned_pred": 1.8871
+    },
+    {
+      "target_datetime": "2009-10-20 10:00:00",
+      "actual": 2.0469,
+      "unpruned_pred": 1.4601,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-20 11:00:00",
+      "actual": 1.939,
+      "unpruned_pred": 1.2615,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-20 12:00:00",
+      "actual": 1.761,
+      "unpruned_pred": 3.0495,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2009-10-20 13:00:00",
+      "actual": 1.6164,
+      "unpruned_pred": 1.5925,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2009-10-20 14:00:00",
+      "actual": 0.4141,
+      "unpruned_pred": 0.7913,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2009-10-20 15:00:00",
+      "actual": 0.4141,
+      "unpruned_pred": 1.1243,
+      "pruned_pred": 0.5328
+    },
+    {
+      "target_datetime": "2009-10-20 16:00:00",
+      "actual": 0.8965,
+      "unpruned_pred": 0.4231,
+      "pruned_pred": 0.5328
+    },
+    {
+      "target_datetime": "2009-10-20 17:00:00",
+      "actual": 0.8662,
+      "unpruned_pred": 0.4578,
+      "pruned_pred": 0.8324
+    },
+    {
+      "target_datetime": "2009-10-20 18:00:00",
+      "actual": 1.0494,
+      "unpruned_pred": 0.5883,
+      "pruned_pred": 1.5308
+    },
+    {
+      "target_datetime": "2009-10-20 19:00:00",
+      "actual": 3.0432,
+      "unpruned_pred": 0.3995,
+      "pruned_pred": 1.6581
+    },
+    {
+      "target_datetime": "2009-10-20 20:00:00",
+      "actual": 2.7731,
+      "unpruned_pred": 2.9632,
+      "pruned_pred": 2.7998
+    },
+    {
+      "target_datetime": "2009-10-20 21:00:00",
+      "actual": 2.5282,
+      "unpruned_pred": 1.4309,
+      "pruned_pred": 2.2459
+    },
+    {
+      "target_datetime": "2009-10-20 22:00:00",
+      "actual": 0.5715,
+      "unpruned_pred": 1.4832,
+      "pruned_pred": 1.5078
+    },
+    {
+      "target_datetime": "2009-10-20 23:00:00",
+      "actual": 0.3929,
+      "unpruned_pred": 0.295,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2009-10-21 00:00:00",
+      "actual": 0.3375,
+      "unpruned_pred": 0.2816,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-21 01:00:00",
+      "actual": 0.3114,
+      "unpruned_pred": 0.2774,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-21 02:00:00",
+      "actual": 0.3652,
+      "unpruned_pred": 0.2932,
+      "pruned_pred": 0.3709
+    },
+    {
+      "target_datetime": "2009-10-21 03:00:00",
+      "actual": 0.323,
+      "unpruned_pred": 0.2843,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-21 04:00:00",
+      "actual": 0.3287,
+      "unpruned_pred": 0.6169,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-21 05:00:00",
+      "actual": 0.3192,
+      "unpruned_pred": 0.3534,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-21 06:00:00",
+      "actual": 1.7241,
+      "unpruned_pred": 1.1328,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2009-10-21 07:00:00",
+      "actual": 2.7412,
+      "unpruned_pred": 2.7828,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2009-10-21 08:00:00",
+      "actual": 1.9022,
+      "unpruned_pred": 1.9969,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2009-10-21 09:00:00",
+      "actual": 2.0408,
+      "unpruned_pred": 1.7233,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2009-10-21 10:00:00",
+      "actual": 0.6737,
+      "unpruned_pred": 1.9008,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-21 11:00:00",
+      "actual": 0.6852,
+      "unpruned_pred": 0.8894,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2009-10-21 12:00:00",
+      "actual": 0.6843,
+      "unpruned_pred": 0.3581,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2009-10-21 13:00:00",
+      "actual": 2.3086,
+      "unpruned_pred": 1.0751,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2009-10-21 14:00:00",
+      "actual": 2.047,
+      "unpruned_pred": 1.387,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2009-10-21 15:00:00",
+      "actual": 0.8458,
+      "unpruned_pred": 0.5573,
+      "pruned_pred": 1.532
+    },
+    {
+      "target_datetime": "2009-10-21 16:00:00",
+      "actual": 1.5259,
+      "unpruned_pred": 1.0172,
+      "pruned_pred": 1.2137
+    },
+    {
+      "target_datetime": "2009-10-21 17:00:00",
+      "actual": 3.2634,
+      "unpruned_pred": 0.3755,
+      "pruned_pred": 1.6069
+    },
+    {
+      "target_datetime": "2009-10-21 18:00:00",
+      "actual": 2.2744,
+      "unpruned_pred": 3.6328,
+      "pruned_pred": 2.4533
+    },
+    {
+      "target_datetime": "2009-10-21 19:00:00",
+      "actual": 1.0782,
+      "unpruned_pred": 3.1265,
+      "pruned_pred": 2.4116
+    },
+    {
+      "target_datetime": "2009-10-21 20:00:00",
+      "actual": 2.2796,
+      "unpruned_pred": 2.5179,
+      "pruned_pred": 1.2137
+    },
+    {
+      "target_datetime": "2009-10-21 21:00:00",
+      "actual": 2.2751,
+      "unpruned_pred": 1.5541,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2009-10-21 22:00:00",
+      "actual": 1.8056,
+      "unpruned_pred": 1.8304,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-21 23:00:00",
+      "actual": 0.6849,
+      "unpruned_pred": 0.9923,
+      "pruned_pred": 0.8366
+    },
+    {
+      "target_datetime": "2009-10-22 00:00:00",
+      "actual": 0.3365,
+      "unpruned_pred": 0.4307,
+      "pruned_pred": 0.5533
+    },
+    {
+      "target_datetime": "2009-10-22 01:00:00",
+      "actual": 0.3799,
+      "unpruned_pred": 0.3163,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2009-10-22 02:00:00",
+      "actual": 0.3306,
+      "unpruned_pred": 0.3292,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-22 03:00:00",
+      "actual": 0.3782,
+      "unpruned_pred": 0.3483,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-22 04:00:00",
+      "actual": 0.3429,
+      "unpruned_pred": 0.3301,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-22 05:00:00",
+      "actual": 0.2948,
+      "unpruned_pred": 0.8275,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-22 06:00:00",
+      "actual": 1.6443,
+      "unpruned_pred": 1.1733,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2009-10-22 07:00:00",
+      "actual": 2.1075,
+      "unpruned_pred": 2.1468,
+      "pruned_pred": 2.0557
+    },
+    {
+      "target_datetime": "2009-10-22 08:00:00",
+      "actual": 1.8131,
+      "unpruned_pred": 1.407,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-22 09:00:00",
+      "actual": 1.4468,
+      "unpruned_pred": 1.4493,
+      "pruned_pred": 1.7166
+    },
+    {
+      "target_datetime": "2009-10-22 10:00:00",
+      "actual": 1.4622,
+      "unpruned_pred": 0.7213,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-22 11:00:00",
+      "actual": 1.4306,
+      "unpruned_pred": 2.9313,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-22 12:00:00",
+      "actual": 1.5111,
+      "unpruned_pred": 0.6898,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-22 13:00:00",
+      "actual": 1.4894,
+      "unpruned_pred": 1.326,
+      "pruned_pred": 1.2205
+    },
+    {
+      "target_datetime": "2009-10-22 14:00:00",
+      "actual": 0.9757,
+      "unpruned_pred": 1.3403,
+      "pruned_pred": 1.2205
+    },
+    {
+      "target_datetime": "2009-10-22 15:00:00",
+      "actual": 0.3653,
+      "unpruned_pred": 0.3494,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2009-10-22 16:00:00",
+      "actual": 0.3423,
+      "unpruned_pred": 0.3378,
+      "pruned_pred": 0.5274
+    },
+    {
+      "target_datetime": "2009-10-22 17:00:00",
+      "actual": 0.3484,
+      "unpruned_pred": 0.3643,
+      "pruned_pred": 0.6552
+    },
+    {
+      "target_datetime": "2009-10-22 18:00:00",
+      "actual": 0.901,
+      "unpruned_pred": 0.3125,
+      "pruned_pred": 0.847
+    },
+    {
+      "target_datetime": "2009-10-22 19:00:00",
+      "actual": 1.585,
+      "unpruned_pred": 3.826,
+      "pruned_pred": 1.2493
+    },
+    {
+      "target_datetime": "2009-10-22 20:00:00",
+      "actual": 1.7995,
+      "unpruned_pred": 2.8747,
+      "pruned_pred": 2.0413
+    },
+    {
+      "target_datetime": "2009-10-22 21:00:00",
+      "actual": 0.9325,
+      "unpruned_pred": 1.0797,
+      "pruned_pred": 1.8871
+    },
+    {
+      "target_datetime": "2009-10-22 22:00:00",
+      "actual": 0.6172,
+      "unpruned_pred": 0.9028,
+      "pruned_pred": 0.9688
+    },
+    {
+      "target_datetime": "2009-10-22 23:00:00",
+      "actual": 0.4937,
+      "unpruned_pred": 0.7959,
+      "pruned_pred": 0.8324
+    },
+    {
+      "target_datetime": "2009-10-23 00:00:00",
+      "actual": 0.3342,
+      "unpruned_pred": 0.3048,
+      "pruned_pred": 0.43
+    },
+    {
+      "target_datetime": "2009-10-23 01:00:00",
+      "actual": 0.3671,
+      "unpruned_pred": 0.3522,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2009-10-23 02:00:00",
+      "actual": 0.3314,
+      "unpruned_pred": 0.3206,
+      "pruned_pred": 0.3433
+    },
+    {
+      "target_datetime": "2009-10-23 03:00:00",
+      "actual": 0.325,
+      "unpruned_pred": 0.3483,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-23 04:00:00",
+      "actual": 0.3291,
+      "unpruned_pred": 0.3534,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-23 05:00:00",
+      "actual": 0.6541,
+      "unpruned_pred": 0.8275,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-23 06:00:00",
+      "actual": 1.1557,
+      "unpruned_pred": 0.9098,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2009-10-23 07:00:00",
+      "actual": 1.3956,
+      "unpruned_pred": 1.3292,
+      "pruned_pred": 1.3632
+    },
+    {
+      "target_datetime": "2009-10-23 08:00:00",
+      "actual": 2.0358,
+      "unpruned_pred": 1.6557,
+      "pruned_pred": 2.0413
+    },
+    {
+      "target_datetime": "2009-10-23 09:00:00",
+      "actual": 1.4348,
+      "unpruned_pred": 2.4233,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-23 10:00:00",
+      "actual": 0.7847,
+      "unpruned_pred": 1.3267,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-23 11:00:00",
+      "actual": 0.3448,
+      "unpruned_pred": 0.2823,
+      "pruned_pred": 0.7188
+    },
+    {
+      "target_datetime": "2009-10-23 12:00:00",
+      "actual": 0.5267,
+      "unpruned_pred": 0.3695,
+      "pruned_pred": 0.5274
+    },
+    {
+      "target_datetime": "2009-10-23 13:00:00",
+      "actual": 0.5279,
+      "unpruned_pred": 0.3993,
+      "pruned_pred": 0.8561
+    },
+    {
+      "target_datetime": "2009-10-23 14:00:00",
+      "actual": 1.2093,
+      "unpruned_pred": 1.8425,
+      "pruned_pred": 1.148
+    },
+    {
+      "target_datetime": "2009-10-23 15:00:00",
+      "actual": 4.0253,
+      "unpruned_pred": 0.3668,
+      "pruned_pred": 1.1212
+    },
+    {
+      "target_datetime": "2009-10-23 16:00:00",
+      "actual": 2.4949,
+      "unpruned_pred": 0.6686,
+      "pruned_pred": 3.1455
+    },
+    {
+      "target_datetime": "2009-10-23 17:00:00",
+      "actual": 1.1234,
+      "unpruned_pred": 2.2298,
+      "pruned_pred": 2.4885
+    },
+    {
+      "target_datetime": "2009-10-23 18:00:00",
+      "actual": 1.8752,
+      "unpruned_pred": 1.6954,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2009-10-23 19:00:00",
+      "actual": 2.8069,
+      "unpruned_pred": 1.8409,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2009-10-23 20:00:00",
+      "actual": 2.2054,
+      "unpruned_pred": 1.5127,
+      "pruned_pred": 2.6183
+    },
+    {
+      "target_datetime": "2009-10-23 21:00:00",
+      "actual": 1.9207,
+      "unpruned_pred": 1.4351,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-23 22:00:00",
+      "actual": 0.7342,
+      "unpruned_pred": 2.9937,
+      "pruned_pred": 1.6439
+    },
+    {
+      "target_datetime": "2009-10-23 23:00:00",
+      "actual": 0.3489,
+      "unpruned_pred": 0.4038,
+      "pruned_pred": 0.6287
+    },
+    {
+      "target_datetime": "2009-10-24 00:00:00",
+      "actual": 0.3708,
+      "unpruned_pred": 0.3378,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2009-10-24 01:00:00",
+      "actual": 0.3535,
+      "unpruned_pred": 0.3744,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2009-10-24 02:00:00",
+      "actual": 0.3566,
+      "unpruned_pred": 0.3551,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-24 03:00:00",
+      "actual": 0.3468,
+      "unpruned_pred": 0.3147,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-24 04:00:00",
+      "actual": 0.3085,
+      "unpruned_pred": 0.8275,
+      "pruned_pred": 0.4645
+    },
+    {
+      "target_datetime": "2009-10-24 05:00:00",
+      "actual": 0.8487,
+      "unpruned_pred": 0.3163,
+      "pruned_pred": 0.3701
+    },
+    {
+      "target_datetime": "2009-10-24 06:00:00",
+      "actual": 0.4995,
+      "unpruned_pred": 1.2164,
+      "pruned_pred": 1.0267
+    },
+    {
+      "target_datetime": "2009-10-24 07:00:00",
+      "actual": 2.9297,
+      "unpruned_pred": 1.2487,
+      "pruned_pred": 1.5443
+    },
+    {
+      "target_datetime": "2009-10-24 08:00:00",
+      "actual": 2.4243,
+      "unpruned_pred": 2.0865,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2009-10-24 09:00:00",
+      "actual": 1.4955,
+      "unpruned_pred": 1.9969,
+      "pruned_pred": 1.7296
+    },
+    {
+      "target_datetime": "2009-10-24 10:00:00",
+      "actual": 1.7588,
+      "unpruned_pred": 1.2397,
+      "pruned_pred": 1.5441
+    },
+    {
+      "target_datetime": "2009-10-24 11:00:00",
+      "actual": 2.8184,
+      "unpruned_pred": 0.4692,
+      "pruned_pred": 1.4768
+    },
+    {
+      "target_datetime": "2009-10-24 12:00:00",
+      "actual": 3.9093,
+      "unpruned_pred": 1.0865,
+      "pruned_pred": 2.0097
+    },
+    {
+      "target_datetime": "2009-10-24 13:00:00",
+      "actual": 2.186,
+      "unpruned_pred": 2.3741,
+      "pruned_pred": 3.2838
+    },
+    {
+      "target_datetime": "2009-10-24 14:00:00",
+      "actual": 1.0559,
+      "unpruned_pred": 1.3482,
+      "pruned_pred": 1.9924
+    },
+    {
+      "target_datetime": "2009-10-24 15:00:00",
+      "actual": 0.5198,
+      "unpruned_pred": 1.9039,
+      "pruned_pred": 1.9195
+    },
+    {
+      "target_datetime": "2009-10-24 16:00:00",
+      "actual": 1.4388,
+      "unpruned_pred": 0.4009,
+      "pruned_pred": 1.2493
+    },
+    {
+      "target_datetime": "2009-10-24 17:00:00",
+      "actual": 0.9431,
+      "unpruned_pred": 1.6629,
+      "pruned_pred": 2.0413
+    },
+    {
+      "target_datetime": "2009-10-24 18:00:00",
+      "actual": 3.9989,
+      "unpruned_pred": 1.1329,
+      "pruned_pred": 1.2137
+    },
+    {
+      "target_datetime": "2009-10-24 19:00:00",
+      "actual": 2.7762,
+      "unpruned_pred": 3.0634,
+      "pruned_pred": 3.1455
+    },
+    {
+      "target_datetime": "2009-10-24 20:00:00",
+      "actual": 3.4414,
+      "unpruned_pred": 2.7794,
+      "pruned_pred": 2.6183
+    },
+    {
+      "target_datetime": "2009-10-24 21:00:00",
+      "actual": 3.1151,
+      "unpruned_pred": 1.7404,
+      "pruned_pred": 2.8819
+    },
+    {
+      "target_datetime": "2009-10-24 22:00:00",
+      "actual": 2.9892,
+      "unpruned_pred": 5.0082,
+      "pruned_pred": 2.1727
+    },
+    {
+      "target_datetime": "2009-10-24 23:00:00",
+      "actual": 2.6887,
+      "unpruned_pred": 2.7996,
+      "pruned_pred": 2.1727
+    },
+    {
+      "target_datetime": "2009-10-25 00:00:00",
+      "actual": 2.0816,
+      "unpruned_pred": 1.3856,
+      "pruned_pred": 2.1239
+    },
+    {
+      "target_datetime": "2009-10-25 01:00:00",
+      "actual": 2.0827,
+      "unpruned_pred": 2.3451,
+      "pruned_pred": 1.6257
+    },
+    {
+      "target_datetime": "2009-10-25 02:00:00",
+      "actual": 1.5494,
+      "unpruned_pred": 1.8641,
+      "pruned_pred": 1.8514
+    },
+    {
+      "target_datetime": "2009-10-25 03:00:00",
+      "actual": 0.3547,
+      "unpruned_pred": 0.8916,
+      "pruned_pred": 1.214
+    },
+    {
+      "target_datetime": "2009-10-25 04:00:00",
+      "actual": 0.3593,
+      "unpruned_pred": 0.3851,
+      "pruned_pred": 0.3949
+    },
+    {
+      "target_datetime": "2009-10-25 05:00:00",
+      "actual": 0.3429,
+      "unpruned_pred": 0.2704,
+      "pruned_pred": 0.3714
+    },
+    {
+      "target_datetime": "2009-10-25 06:00:00",
+      "actual": 0.3432,
+      "unpruned_pred": 0.3084,
+      "pruned_pred": 0.6552
+    },
+    {
+      "target_datetime": "2009-10-25 07:00:00",
+      "actual": 0.3426,
+      "unpruned_pred": 0.3084,
+      "pruned_pred": 0.6552
+    },
+    {
+      "target_datetime": "2009-10-25 08:00:00",
+      "actual": 0.6393,
+      "unpruned_pred": 1.1993,
+      "pruned_pred": 0.9157
+    }
+  ]
+}
