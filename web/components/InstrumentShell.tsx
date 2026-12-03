@@ -10,7 +10,6 @@ const NAV_ROUTES = [
   { href: "/data", label: "Data & Split" },
   { href: "/models", label: "Model Benchmark" },
   { href: "/forecast", label: "Forecast & Viva" },
-  { href: "/faqs", label: "FAQs" },
 ];
 
 export function InstrumentShell({ children }: { children: React.ReactNode }) {
@@ -86,7 +85,7 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Desktop 5-Route Navigation */}
-          <nav aria-label="Main Navigation" className="nav-desktop" style={{ flexWrap: "wrap", justifyContent: "center" }}>
+          <nav aria-label="Main Navigation" className="nav-desktop" style={{ flexWrap: "nowrap", justifyContent: "center" }}>
             {NAV_ROUTES.map((item) => {
               const active = pathname === item.href;
               return (
@@ -95,7 +94,7 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   style={{
                     textDecoration: "none",
-                    padding: "0.4rem 0.78rem",
+                    padding: "0.38rem 0.68rem",
                     borderRadius: "var(--radius-sm)",
                     fontSize: "var(--text-xs)",
                     fontWeight: active ? 600 : 500,
@@ -113,6 +112,13 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
 
           {/* Controls + Mobile Menu Button */}
           <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexShrink: 0 }}>
+            <Link
+              href="/faqs"
+              title="Priority Viva FAQs (What, Why, How)"
+              className={`faq-pill btn-tactile ${pathname === "/faqs" ? "is-active" : ""}`}
+            >
+              FAQs
+            </Link>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-viva-search"))}
