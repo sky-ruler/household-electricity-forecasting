@@ -1,6 +1,5 @@
 import { loadOverfitTraces, loadRuns, loadTestMetrics } from "@/lib/data/loader";
-import { Benchmark } from "@/components/Benchmark";
-import { Leaderboard } from "@/components/Leaderboard";
+import { ModelsWorkspace } from "@/components/ModelsWorkspace";
 
 export default function ModelsPage() {
   const runs = loadRuns();
@@ -8,9 +7,8 @@ export default function ModelsPage() {
   const metrics = loadTestMetrics();
 
   return (
-    <div className="page-container page-enter" style={{ paddingTop: "1rem" }}>
-      <Benchmark runs={runs} overfit={overfit} />
-      <Leaderboard metrics={metrics} />
+    <div className="page-container page-enter" style={{ paddingTop: "1.5rem" }}>
+      <ModelsWorkspace metrics={metrics} runs={runs} overfit={overfit} />
     </div>
   );
 }

@@ -83,6 +83,37 @@ export function OverviewClient({ meta }: OverviewClientProps) {
             Hover or click any <span className="mono-tabular" style={{ borderBottom: "1px dashed var(--border)" }}>spec</span> tag for exact numbers.
           </span>
         </div>
+
+        {/* 3-Step Visual Pipeline Diagram */}
+        <div
+          style={{
+            marginTop: "var(--space-6)",
+            padding: "var(--space-4)",
+            backgroundColor: "var(--bg-elevated)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-md)",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+            gap: "var(--space-3)",
+            alignItems: "center",
+          }}
+        >
+          <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "var(--bg-sunken)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--accent)", fontWeight: 600 }}>STEP 1</div>
+            <div style={{ fontWeight: 600, fontSize: "var(--text-sm)" }}>4 Years of Meter Data</div>
+            <div style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>70/15/15 chronological split + 71 outages safely handled</div>
+          </div>
+          <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "var(--bg-sunken)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--accent)", fontWeight: 600 }}>STEP 2</div>
+            <div style={{ fontWeight: 600, fontSize: "var(--text-sm)" }}>Leakage Audit (0.999 → 0.61)</div>
+            <div style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>Strip same-hour current; train 5 models on 23 past/time clues</div>
+          </div>
+          <div style={{ padding: "0.6rem 0.8rem", backgroundColor: "var(--accent)", color: "#fff", borderRadius: "var(--radius-sm)" }}>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", opacity: 0.9, fontWeight: 600 }}>STEP 3</div>
+            <div style={{ fontWeight: 600, fontSize: "var(--text-sm)" }}>Live 1h-Ahead Forecast</div>
+            <div style={{ fontSize: "0.72rem", opacity: 0.92 }}>HistGradientBoosting wins at {meta.winner_test_rmse.toFixed(2)} kW RMSE</div>
+          </div>
+        </div>
       </section>
 
       {/* 3 Spacious Summary Metrics in Plain English + TechPopover */}
