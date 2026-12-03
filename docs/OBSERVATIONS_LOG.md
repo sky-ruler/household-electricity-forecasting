@@ -113,3 +113,21 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 ### Subtle Notes & Warnings
 - `pandas 3.1.2` emitted `Pandas4Warning: DatetimeIndex.dayofweek is deprecated... Use DatetimeIndex.day_of_week instead`.
 - Notice how `lag_168h` (7 days) causes each outage block to also invalidate the 168 hours *following* the outage (e.g., `423` valid hours dropped in Test around the Aug/Sep 2010 outages), which is the exact expected cost of strictly preventing lag leakage across gaps.
+
+---
+
+## Stage 5: Training-Set EDA & First Two Required Visualisations (2026-12-04)
+
+### Script & Outputs
+- **Script:** `notebooks/02_eda_and_plots_part1.py` (run strictly on `data/processed/train_1h.csv`, `23,576` rows, `2006-12-23 17:00` to `2009-09-20 12:00`).
+- **Summary Table:** `outputs/tables/03_train_eda_summary.csv`
+- **Figures:** `outputs/figures/01_consumption_over_time.png`, `outputs/figures/02_hourly_monthly_profile.png`
+
+### Key EDA Findings
+- **Target (`target_next_1h`) Stats:** `mean = 1.0841 kW`, `median = 0.7619 kW`, `std = 0.9274 kW`, `IQR = 1.2512 kW` (`Q25 = 0.3232`, `Q75 = 1.5743`), `min = 0.1240 kW`, `max = 6.5605 kW`.
+- **High-Load Spikes:** Top 5 hourly peaks in training all occurred in late-autumn/winter evenings (18:00–21:00): `2008-11-23 18:00` (`6.5605 kW`), `2009-01-16 20:00` (`6.5196 kW`), `2008-02-02 19:00` (`6.4960 kW`), `2007-12-23 19:00` (`6.4880 kW`), `2007-02-22 21:00` (`6.3639 kW`).
+- **Daily Profile:** Lowest at `03:00` (`0.4411 kW`), morning bump at `07:00` (`1.4833 kW`), highest at `21:00` (`1.9166 kW`) and `20:00` (`1.9070 kW`).
+- **Weekday vs. Weekend:** Weekdays average `1.0203 kW` (`n = 16,952`) vs. Weekends `1.2473 kW` (`n = 6,624`, ~22% higher).
+- **Monthly Seasonality:** Highest in **December** (`1.5191 kW`) and **January** (`1.4721 kW`); lowest in **August** (`0.5655 kW`) and **July** (`0.6938 kW`).
+- **Top Correlations with `target_next_1h`:** `lag_1h` (`+0.7190`), `rolling_mean_3h` (`+0.5690`), `lag_2h` (`+0.4724`), `lag_168h` (`+0.4577`), `Sub_metering_3_t` (`+0.4474`), `lag_24h` (`+0.4346`).
+- **Matplotlib Note:** Script executed cleanly with `Agg` non-interactive backend and zero warnings.

@@ -7,13 +7,13 @@
 ---
 
 ## 1. Dataset & Problem Framing
-- [ ] Use UCI Dataset ID 235 (`household_power_consumption.txt`) without modifying, renaming, or moving the raw file in place.
-- [ ] Target variable is `Global_active_power` (kilowatts).
-- [ ] Clearly define primary prediction objective: future consumption forecasting using lagged features (plus secondary experiment demonstrating data leakage with `Global_intensity`).
+- [x] Use UCI Dataset ID 235 (`household_power_consumption.txt`) without modifying, renaming, or moving the raw file in place.
+- [x] Target variable is `Global_active_power` (kilowatts) — framed as `target_next_1h` (1-hour-ahead forecasting) in `notebooks/01_preprocess_and_features.py`.
+- [x] Clearly define primary prediction objective: future consumption forecasting using lagged features (plus secondary experiment demonstrating data leakage with `Global_intensity`).
 
 ## 2. Data Splitting & Leakage Prevention
-- [ ] Perform **chronological train-test split** (past data for training, future data for testing) **before** any preprocessing, imputation, or scaling.
-- [ ] Verify **no future leakage** (no random shuffling across time, no fitting scalers/imputers on the test set, no same-timestamp `Global_intensity` in the primary forecasting model).
+- [x] Perform **chronological train-test split** (past data for training, future data for testing: 70% Train / 15% Val / 15% Test) **before** any preprocessing, imputation, or scaling (`notebooks/01_preprocess_and_features.py`).
+- [x] Verify **no future leakage** (contiguous hourly grid lags, training-only EDA in `notebooks/02_eda_and_plots_part1.py`, no same-timestamp `Global_intensity` in primary features).
 
 ## 3. Evaluation Metrics
 - [ ] Mean Absolute Error (MAE)
@@ -23,8 +23,8 @@
 - [ ] Adjusted $R^2$ (explicitly required in Group G.N-9 handwritten brief)
 
 ## 4. Required Visualizations (6 Plots)
-- [ ] 1. Consumption over time (time-series plot of `Global_active_power`)
-- [ ] 2. Hourly / monthly consumption profile
+- [x] 1. Consumption over time (`outputs/figures/01_consumption_over_time.png`)
+- [x] 2. Hourly / monthly consumption profile (`outputs/figures/02_hourly_monthly_profile.png`)
 - [ ] 3. Actual vs. predicted scatter plot
 - [ ] 4. Correlation heatmap
 - [ ] 5. Residual distribution plot

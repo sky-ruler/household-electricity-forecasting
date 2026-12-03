@@ -59,3 +59,13 @@ Plain-language explanations and viva talking points for core machine learning co
 - **Plain-Language Explanation:** Hours of the day (0 to 23) wrap around in a circle: 23:00 (11 PM) is only 1 hour away from 00:00 (midnight), even though the numbers 23 and 0 look far apart to a linear model. By converting `hour` into `sin(2π·hour/24)` and `cos(2π·hour/24)`, 23:00 and 00:00 sit right next to each other.
 - **In Our Project:** We apply `sin`/`cos` encoding to `hour` (24h cycle), `day_of_week` (7d cycle), and `month` (12m cycle) for the target timestamp `t + 1h`.
 - **Viva Talking Point:** *"Sine and cosine encoding preserves the circular continuity of time—so linear models understand that 11 PM is right next to midnight and December is right next to January."*
+
+## 11. Exploratory Data Analysis (EDA) & Avoiding Test Peeking
+- **Plain-Language Explanation:** EDA means summarizing and plotting your data (averages, extremes, correlations, and trends) before building models so you understand what is happening. **Test peeking** is looking at the test set during EDA, which can subconsciously bias your feature choices.
+- **In Our Project:** We ran EDA (`notebooks/02_eda_and_plots_part1.py`) strictly on `train_1h.csv` (`23,576` rows), leaving validation and test untouched.
+- **Viva Talking Point:** *"We performed EDA exclusively on the training split so our insights about evening peaks and winter seasonality never leak information from the 2010 validation or test periods."*
+
+## 12. Seasonality & Daily Load Profiles
+- **Plain-Language Explanation:** **Daily load profile** is how electricity usage rises and falls over 24 hours (low at night, high at breakfast and dinner). **Seasonality** is how usage shifts across months of the year (higher in winter for heating/lighting, lower in summer).
+- **In Our Project:** In the training set, usage bottoms out at `03:00` (`0.44 kW`), peaks at `21:00` (`1.92 kW`), and is nearly 3× higher in December (`1.52 kW`) than in August (`0.57 kW`).
+- **Viva Talking Point:** *"Our EDA confirmed strong daily and yearly seasonality—evening peaks at 8–9 PM and winter peaks in December–January—which directly justifies our `hour_sin/cos`, `month_sin/cos`, `lag_24h`, and `lag_168h` features."*
