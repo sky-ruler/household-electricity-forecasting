@@ -1,6 +1,29 @@
 {
   "total_blocks": 71,
   "total_missing_minutes": 25979,
+  "row_policy": {
+    "source": "notebooks/01_preprocess_and_features.py",
+    "code_rule": "clean = df.dropna(subset=feature_cols + [\"target_next_1h\"]).copy()",
+    "description": "Drops any hourly row whose target (t+1h) or any lag/rolling window lands in a split boundary or <30-minute outage blind spot."
+  },
+  "demo_breaks": {
+    "lag_24h_blind": {
+      "target_datetime": "2010-04-24 18:00:00",
+      "split": "test",
+      "lag_1h_valid": true,
+      "lag_24h_valid": false,
+      "lag_168h_valid": false,
+      "reason": "lag_1h is valid, but lag_24h (24h before target) lands inside a meter outage blind spot."
+    },
+    "lag_168h_blind": {
+      "target_datetime": "2010-04-25 17:00:00",
+      "split": "test",
+      "lag_1h_valid": true,
+      "lag_24h_valid": true,
+      "lag_168h_valid": false,
+      "reason": "lag_1h and lag_24h are valid, but lag_168h (7 days before target) lands inside a meter outage blind spot."
+    }
+  },
   "blocks": [
     {
       "rank": 1,

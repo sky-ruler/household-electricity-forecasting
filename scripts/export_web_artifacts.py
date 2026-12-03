@@ -108,7 +108,58 @@ def main() -> None:
         }
         for i, r in blocks.iterrows()
     ]
-    write_json("outages.json", {"total_blocks": len(outages), "total_missing_minutes": int(is_miss.sum()), "blocks": outages})
+
+    # Read row_policy directly from notebooks/01_preprocess_and_features.py
+    prep_src = (ROOT / "notebooks" / "01_preprocess_and_features.py").read_text(encoding="utf-8")
+    dropna_line = next((ln.strip() for ln in prep_src.splitlines() if "dropna(subset=feature_cols" in ln), "")
+    row_policy = {
+        "source": "notebooks/01_preprocess_and_features.py",
+        "code_rule": dropna_line,
+        "description": "Drops any hourly row whose target (t+1h) or any lag/rolling window lands in a split boundary or <30-minute outage blind spot.",
+    }
+
+    # Find real demo_breaks in the Test split contiguous 1h grid
+    test_raw = pd.DataFrame({"dt": dt, "gap": raw_dt["Global_active_power"]}).iloc[int(len(raw_dt) * 0.85):]
+    test_valid = test_raw.dropna(subset=["gap"]).set_index("dt")
+    res_test = test_valid["gap"].resample("1h")
+    test_hourly = res_test.mean()
+    test_hourly[res_test.count() < 30] = np.nan
+    test_grid = test_hourly.reindex(pd.date_range(test_hourly.index.min(), test_hourly.index.max(), freq="1h"))
+
+    target_ok = test_grid.shift(-1).notna()
+    lag1_ok = test_grid.notna()
+    lag24_ok = test_grid.shift(23).notna()
+    lag168_ok = test_grid.shift(167).notna()
+
+    idx_24_break = test_grid.index[target_ok & lag1_ok & (~lag24_ok)][0]
+    idx_168_break = test_grid.index[target_ok & lag1_ok & lag24_ok & (~lag168_ok)][0]
+
+    demo_breaks = {
+        "lag_24h_blind": {
+            "target_datetime": str(idx_24_break + pd.Timedelta(hours=1)),
+            "split": "test",
+            "lag_1h_valid": True,
+            "lag_24h_valid": False,
+            "lag_168h_valid": bool(lag168_ok.loc[idx_24_break]),
+            "reason": "lag_1h is valid, but lag_24h (24h before target) lands inside a meter outage blind spot.",
+        },
+        "lag_168h_blind": {
+            "target_datetime": str(idx_168_break + pd.Timedelta(hours=1)),
+            "split": "test",
+            "lag_1h_valid": True,
+            "lag_24h_valid": True,
+            "lag_168h_valid": False,
+            "reason": "lag_1h and lag_24h are valid, but lag_168h (7 days before target) lands inside a meter outage blind spot.",
+        },
+    }
+
+    write_json("outages.json", {
+        "total_blocks": len(outages),
+        "total_missing_minutes": int(is_miss.sum()),
+        "row_policy": row_policy,
+        "demo_breaks": demo_breaks,
+        "blocks": outages,
+    })
 
     # 3. meta.json & splits.json
     gap_row = audit_df[audit_df["column"] == "Global_active_power"].iloc[0]
@@ -261,11 +312,26 @@ def main() -> None:
             for j in range(end_i - start_i)
         ]
 
+    pruned_row = val_df_res[
+        (val_df_res["model_family"] == "DecisionTree")
+        & (val_df_res["feature_group"] == "F4_all_23_features")
+        & (val_df_res["params"] == "max_depth=8, min_samples_leaf=50")
+    ].iloc[0]
+
     write_json("overfit_traces.json", {
         "unpruned_train_rmse": round(float(np.sqrt(mean_squared_error(y_tr, dt_unpruned.predict(X_tr)))), 6),
         "unpruned_val_rmse": round(float(np.sqrt(mean_squared_error(y_va, dt_unpruned.predict(X_va)))), 6),
         "pruned_train_rmse": round(float(np.sqrt(mean_squared_error(y_tr, dt_pruned.predict(X_tr)))), 6),
         "pruned_val_rmse": round(float(np.sqrt(mean_squared_error(y_va, dt_pruned.predict(X_va)))), 6),
+        "pruned_tree": {
+            "source": "outputs/tables/04_val_benchmark_results.csv",
+            "feature_group": str(pruned_row["feature_group"]),
+            "params": str(pruned_row["params"]),
+            "train_rmse": float(pruned_row["Train_RMSE"]),
+            "val_rmse": float(pruned_row["RMSE"]),
+            "val_r2": float(pruned_row["R2"]),
+            "val_adjusted_r2": float(pruned_row["Adjusted_R2"]),
+        },
         "train_window": make_dt_trace(train_1h, y_tr, dt_unpruned, dt_pruned, 1000),
         "val_window": make_dt_trace(val_1h, y_va, dt_unpruned, dt_pruned, 500),
     })

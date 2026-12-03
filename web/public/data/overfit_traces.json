@@ -3,6 +3,15 @@
   "unpruned_val_rmse": 0.820847,
   "pruned_train_rmse": 0.551431,
   "pruned_val_rmse": 0.565029,
+  "pruned_tree": {
+    "source": "outputs/tables/04_val_benchmark_results.csv",
+    "feature_group": "F4_all_23_features",
+    "params": "max_depth=8, min_samples_leaf=50",
+    "train_rmse": 0.551431,
+    "val_rmse": 0.565029,
+    "val_r2": 0.597384,
+    "val_adjusted_r2": 0.595445
+  },
   "train_window": [
     {
       "target_datetime": "2007-02-03 09:00:00",

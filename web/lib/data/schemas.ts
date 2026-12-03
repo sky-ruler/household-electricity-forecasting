@@ -40,9 +40,27 @@ export const SplitRowSchema = z.object({
   same_hour_rows: z.number().int(),
 });
 
+const DemoBreakSchema = z.object({
+  target_datetime: z.string(),
+  split: z.string(),
+  lag_1h_valid: z.boolean(),
+  lag_24h_valid: z.boolean(),
+  lag_168h_valid: z.boolean(),
+  reason: z.string(),
+});
+
 export const OutagesSchema = z.object({
   total_blocks: z.number().int(),
   total_missing_minutes: z.number().int(),
+  row_policy: z.object({
+    source: z.string(),
+    code_rule: z.string(),
+    description: z.string(),
+  }),
+  demo_breaks: z.object({
+    lag_24h_blind: DemoBreakSchema,
+    lag_168h_blind: DemoBreakSchema,
+  }),
   blocks: z.array(
     z.object({
       rank: z.number().int(),
@@ -138,6 +156,15 @@ export const OverfitTracesSchema = z.object({
   unpruned_val_rmse: z.number(),
   pruned_train_rmse: z.number(),
   pruned_val_rmse: z.number(),
+  pruned_tree: z.object({
+    source: z.string(),
+    feature_group: z.string(),
+    params: z.string(),
+    train_rmse: z.number(),
+    val_rmse: z.number(),
+    val_r2: z.number(),
+    val_adjusted_r2: z.number(),
+  }),
   train_window: z.array(
     z.object({
       target_datetime: z.string(),
