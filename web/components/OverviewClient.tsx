@@ -165,7 +165,7 @@ export function OverviewClient({ meta }: OverviewClientProps) {
         >
           <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>Dataset Span</div>
           <div className="meter-readout" style={{ fontSize: "var(--text-2xl)", fontWeight: 700, margin: "0.35rem 0" }}>
-            {(meta.raw_rows / 1_000_000).toFixed(2)}M
+            {meta.raw_rows.toLocaleString("en-US")}
             <span className="unit">minute rows</span>
           </div>
           <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
@@ -173,7 +173,7 @@ export function OverviewClient({ meta }: OverviewClientProps) {
           </p>
           {showTechnical && (
             <div className="mono-tabular" style={{ marginTop: "0.6rem", fontSize: "0.72rem", color: "var(--ink)" }}>
-              {meta.raw_rows.toLocaleString()} rows · {meta.missing_rows.toLocaleString()} &apos;?&apos; ({meta.missing_pct}%) · {meta.val_runs_count} val runs
+              {meta.raw_rows.toLocaleString("en-US")} rows · {meta.missing_rows.toLocaleString("en-US")} &apos;?&apos; ({meta.missing_pct}%) · {meta.val_runs_count} val runs
             </div>
           )}
         </div>

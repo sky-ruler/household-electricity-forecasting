@@ -134,11 +134,24 @@ export function OutageStrip({ outages, splits, rawStart, rawEnd }: OutageStripPr
           <span className="mono-tabular" style={{ fontSize: "0.72rem" }}>{missingPct}%</span>
         </div>
 
-        <div className="mono-tabular" style={{ display: "flex", gap: "var(--space-3)", fontSize: "0.72rem", color: "var(--ink-muted)" }}>
-          {timeline.splitCounts.map((sc) => (
-            <span key={sc.split}>
-              {sc.split}: <strong style={{ color: "var(--ink)" }}>{sc.count}</strong> blocks
-            </span>
+        <div
+          className="mono-tabular"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "0.4rem 0.75rem",
+            fontSize: "0.75rem",
+            color: "var(--ink-muted)",
+          }}
+        >
+          {timeline.splitCounts.map((sc, idx) => (
+            <React.Fragment key={sc.split}>
+              {idx > 0 && <span aria-hidden="true">·</span>}
+              <span>
+                {sc.split}: <strong style={{ color: "var(--ink)" }}>{sc.count}</strong> blocks
+              </span>
+            </React.Fragment>
           ))}
         </div>
       </div>

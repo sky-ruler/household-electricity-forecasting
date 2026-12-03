@@ -138,20 +138,21 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
               textDecoration: "none",
               color: "var(--ink)",
               display: "flex",
-              alignItems: "baseline",
-              gap: "0.6rem",
+              flexDirection: "column",
+              gap: "0.1rem",
+              flexShrink: 0,
             }}
           >
-            <span style={{ fontFamily: "var(--font-serif)", fontWeight: 700, fontSize: "var(--text-lg)" }}>
+            <span style={{ fontFamily: "var(--font-serif)", fontWeight: 700, fontSize: "var(--text-lg)", lineHeight: 1.15, whiteSpace: "nowrap" }}>
               Project 9
             </span>
-            <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-              Group G.N-9
+            <span className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", lineHeight: 1.1, whiteSpace: "nowrap" }}>
+              Group G.N-9 · UCI ID 235
             </span>
           </Link>
 
           {/* Desktop 5-Route Navigation */}
-          <nav aria-label="Main Navigation" className="nav-desktop">
+          <nav aria-label="Main Navigation" className="nav-desktop" style={{ flexWrap: "wrap", justifyContent: "center" }}>
             {NAV_ROUTES.map((item) => {
               const active = pathname === item.href;
               return (
@@ -160,10 +161,11 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   style={{
                     textDecoration: "none",
-                    padding: "0.38rem 0.72rem",
+                    padding: "0.4rem 0.78rem",
                     borderRadius: "var(--radius-sm)",
                     fontSize: "var(--text-xs)",
                     fontWeight: active ? 600 : 500,
+                    whiteSpace: "nowrap",
                     color: active ? "#fff" : "var(--ink-muted)",
                     backgroundColor: active ? "var(--accent)" : "transparent",
                     transition: "background-color var(--dur-fast) var(--ease-instrument)",
@@ -176,7 +178,7 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Controls + Mobile Menu Button */}
-          <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexShrink: 0 }}>
             <button
               type="button"
               onClick={() => setPresent((v) => !v)}

@@ -27,12 +27,12 @@
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
   /* Spacing & Radius */
-  --space-1: calc(0.25rem * var(--scale));
-  --space-2: calc(0.5rem * var(--scale));
-  --space-3: calc(0.75rem * var(--scale));
-  --space-4: calc(1rem * var(--scale));
-  --space-6: calc(1.5rem * var(--scale));
-  --space-8: calc(2rem * var(--scale));
+  --space-1: calc(0.3rem * var(--scale));
+  --space-2: calc(0.6rem * var(--scale));
+  --space-3: calc(0.9rem * var(--scale));
+  --space-4: calc(1.25rem * var(--scale));
+  --space-6: calc(1.75rem * var(--scale));
+  --space-8: calc(2.5rem * var(--scale));
   --radius-sm: 4px;
   --radius-md: 8px;
 
