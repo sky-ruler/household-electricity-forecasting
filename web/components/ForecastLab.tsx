@@ -11,6 +11,7 @@ interface ForecastLabProps {
   features: FeatureInfo[];
 }
 
+type ForecastTab = "timeline" | "simulator" | "compare";
 type WindowPreset = "all" | "last7" | "typical" | "largest_error";
 type ApiStatus = "waking" | "live" | "cached";
 
@@ -20,6 +21,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   const chartWrapRef = useRef<HTMLDivElement | null>(null);
   const uplotRef = useRef<uPlot | null>(null);
 
+  const [tab, setTab] = useState<ForecastTab>("timeline");
   const [preset, setPreset] = useState<WindowPreset>("last7");
   const [selectedIdx, setSelectedIdx] = useState<number>(Math.max(0, forecast.length - 24));
   const [userGuess, setUserGuess] = useState<string>("");
@@ -36,9 +38,8 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   const [whatIfLag24, setWhatIfLag24] = useState<number>(initPt?.features["lag_24h"] ?? 1.0);
   const [whatIfHour, setWhatIfHour] = useState<number>(Math.round(initPt?.features["hour"] ?? 18));
   const [whatIfDow, setWhatIfDow] = useState<number>(Math.round(initPt?.features["day_of_week"] ?? 0));
-  const [whatIfResult, setWhatIfResult] = useState<{ pred: number; mode: "live" | "baseline" } | null>(null);
 
-  // Compare Two Hours state (dynamic Calm Overnight vs Peak Evening presets)
+  // Compare Two Hours state
   const comparePresets = useMemo(() => {
     let calmIdx = 0;
     let calmMin = Infinity;
@@ -92,7 +93,6 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     return () => obs.disconnect();
   }, []);
 
-  // Compute window slice indices
   const windowSlice = useMemo(() => {
     const n = forecast.length;
     if (n === 0) return { start: 0, end: 0 };
@@ -102,16 +102,13 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
       const mid = Math.floor(n / 2);
       return { start: Math.max(0, mid - 84), end: Math.min(n, mid + 84) };
     }
-    // largest_error: 168h window with highest sum of |actual - hgb_pred|
     let bestStart = 0;
     let bestSum = -1;
     let runSum = 0;
     const win = Math.min(168, n);
     for (let i = 0; i < n; i++) {
       runSum += Math.abs(forecast[i].actual - forecast[i].hgb_pred);
-      if (i >= win) {
-        runSum -= Math.abs(forecast[i - win].actual - forecast[i - win].hgb_pred);
-      }
+      if (i >= win) runSum -= Math.abs(forecast[i - win].actual - forecast[i - win].hgb_pred);
       if (i >= win - 1 && runSum > bestSum) {
         bestSum = runSum;
         bestStart = i - win + 1;
@@ -125,8 +122,9 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     [forecast, windowSlice]
   );
 
-  // Render uPlot chart cleanly on data, theme, or container resize
+  // Render uPlot chart only when Timeline tab is active
   useEffect(() => {
+    if (tab !== "timeline") return;
     const el = chartWrapRef.current;
     if (!el || visiblePoints.length === 0) return;
 
@@ -163,7 +161,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
         };
         uplotRef.current = new uPlot(opts, [xs, actuals, preds], el);
       } catch {
-        // Safely ignore chart mount races during fast route transitions
+        // Ignore mount race
       }
     };
 
@@ -174,7 +172,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
           uplotRef.current.setSize({ width: el.clientWidth, height: 240 });
         }
       } catch {
-        // Ignore resize errors on unmounted nodes
+        // Ignore resize race
       }
     });
     ro.observe(el);
@@ -186,9 +184,9 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
         uplotRef.current = null;
       }
     };
-  }, [visiblePoints, themeTick]);
+  }, [tab, visiblePoints, themeTick]);
 
-  // 7 x 24 weekday-by-hour error fingerprint computed at runtime across all 4,558 points
+  // 7 x 24 weekday-by-hour error fingerprint
   const fingerprint = useMemo(() => {
     const sums = Array.from({ length: 7 }, () => Array(24).fill(0));
     const counts = Array.from({ length: 7 }, () => Array(24).fill(0));
@@ -224,12 +222,17 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
       setWhatIfLag24(pt.features["lag_24h"] ?? 1.0);
       setWhatIfHour(Math.round(pt.features["hour"] ?? 18));
       setWhatIfDow(Math.round(pt.features["day_of_week"] ?? 0));
-      setWhatIfResult(null);
     }
   };
 
-  const handleEstimateWhatIf = async () => {
-    const base = { ...(activePoint?.features ?? {}) };
+  // Live instant What-If estimate (updates immediately as sliders move; also calls POST /predict when live)
+  const [whatIfLivePred, setWhatIfLivePred] = useState<number | null>(null);
+  useEffect(() => {
+    if (apiStatus !== "live" || !activePoint) {
+      setWhatIfLivePred(null);
+      return;
+    }
+    const base = { ...activePoint.features };
     base["lag_1h"] = whatIfLag1;
     base["lag_24h"] = whatIfLag24;
     base["hour"] = whatIfHour;
@@ -240,7 +243,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     base["dow_sin"] = Math.sin((2 * Math.PI * whatIfDow) / 7);
     base["dow_cos"] = Math.cos((2 * Math.PI * whatIfDow) / 7);
 
-    if (apiStatus === "live") {
+    const timer = window.setTimeout(async () => {
       try {
         const res = await fetch(`${apiBase}/predict`, {
           method: "POST",
@@ -249,22 +252,20 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
         });
         if (res.ok) {
           const data = (await res.json()) as { prediction_kw?: number };
-          if (typeof data.prediction_kw === "number") {
-            setWhatIfResult({ pred: data.prediction_kw, mode: "live" });
-            return;
-          }
+          if (typeof data.prediction_kw === "number") setWhatIfLivePred(data.prediction_kw);
         }
       } catch {
-        // Fall back to transparent baseline below
+        setWhatIfLivePred(null);
       }
-    }
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [apiStatus, apiBase, activePoint, whatIfLag1, whatIfLag24, whatIfHour, whatIfDow]);
 
-    // Transparent offline baseline estimate anchored to lag_1h, lag_24h, evening peak & weekend bump
+  const whatIfBaselinePred = useMemo(() => {
     const eveningBoost = whatIfHour >= 18 && whatIfHour <= 22 ? 0.25 : whatIfHour >= 1 && whatIfHour <= 5 ? -0.15 : 0;
     const weekendBoost = whatIfDow >= 5 ? 0.08 : 0;
-    const est = Math.max(0.1, 0.72 * whatIfLag1 + 0.20 * whatIfLag24 + 0.08 + eveningBoost + weekendBoost);
-    setWhatIfResult({ pred: est, mode: "baseline" });
-  };
+    return Math.max(0.1, 0.72 * whatIfLag1 + 0.2 * whatIfLag24 + 0.08 + eveningBoost + weekendBoost);
+  }, [whatIfLag1, whatIfLag24, whatIfHour, whatIfDow]);
 
   const handleRevealOrPredict = async () => {
     setRevealed(true);
@@ -278,9 +279,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
         });
         if (res.ok) {
           const data = (await res.json()) as { prediction_kw?: number };
-          if (typeof data.prediction_kw === "number") {
-            setLivePred(data.prediction_kw);
-          }
+          if (typeof data.prediction_kw === "number") setLivePred(data.prediction_kw);
         }
       } catch {
         setLivePred(null);
@@ -291,7 +290,6 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   const shownPred = livePred ?? activePoint?.hgb_pred ?? 0;
   const shownError = activePoint ? Math.abs(activePoint.actual - shownPred) : 0;
 
-  // Downsample heat-strip & residual strip to <= 120 buckets for crisp SVG rendering
   const stripBuckets = useMemo(() => {
     const pts = visiblePoints;
     const step = Math.max(1, Math.ceil(pts.length / 120));
@@ -318,466 +316,483 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   }, [features]);
 
   return (
-    <section
-      data-section="forecast-lab"
-      style={{
-        padding: "var(--space-8) 0",
-        borderTop: "1px solid var(--border)",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-          gap: "var(--space-4)",
-          marginBottom: "var(--space-6)",
-        }}
-      >
-        <div>
-          <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            INTERACTIVE FORECAST LAB
-            <TechPopover label="spec" title="Test Set & Model Metadata">
-              <div>Model: HistGradientBoostingRegressor (23 features)</div>
-              <div>Test hours: {forecast.length.toLocaleString("en-US")} (May–Nov 2010)</div>
-              <div>Overall Test MAE = 0.305830 kW | RMSE = 0.444121 kW</div>
-            </TechPopover>
-          </p>
-          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            Next-Hour Forecast Across 6 Months of Unseen Test Data
-          </h2>
-          <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
-            Explore how closely our locked model tracks real household electricity consumption across weeks, spikes, and quiet nights.
-          </p>
-        </div>
-
-        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
-          {(
-            [
-              { id: "last7", label: "Last 7 days" },
-              { id: "typical", label: "A typical week" },
-              { id: "largest_error", label: "Largest-error window" },
-              { id: "all", label: `All ${forecast.length.toLocaleString()} hrs` },
-            ] as { id: WindowPreset; label: string }[]
-          ).map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPreset(p.id)}
-              className="mono-tabular"
-              style={{
-                padding: "0.35rem 0.65rem",
-                fontSize: "var(--text-xs)",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                backgroundColor: preset === p.id ? "var(--accent)" : "var(--bg-elevated)",
-                color: preset === p.id ? "#fff" : "var(--ink)",
-                cursor: "pointer",
-              }}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* uPlot chart + heat-strip + residual strip */}
+    <section data-section="forecast-lab" style={{ padding: "0 0 var(--space-8) 0" }}>
+      {/* Top Visual Guide Banner */}
       <div
         style={{
           padding: "var(--space-4)",
           backgroundColor: "var(--bg-elevated)",
           border: "1px solid var(--border)",
           borderRadius: "var(--radius-md)",
-          marginBottom: "var(--space-6)",
+          marginBottom: "var(--space-4)",
         }}
       >
-        <div ref={chartWrapRef} style={{ width: "100%" }} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "var(--space-4)" }}>
+          <div>
+            <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
+              LIVE DEMO STUDIO
+              <TechPopover label="spec" title="Test Set & Model Metadata">
+                <div>Model: HistGradientBoostingRegressor (23 features)</div>
+                <div>Test hours: {forecast.length.toLocaleString("en-US")} (May–Nov 2010)</div>
+                <div>Overall Test MAE = 0.305830 kW | RMSE = 0.444121 kW</div>
+              </TechPopover>
+            </p>
+            <h1 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.2rem 0" }}>
+              Next-Hour Forecast Across 6 Months of Unseen Test Data
+            </h1>
+          </div>
 
-        {/* One-row |error| heat-strip */}
-        <div style={{ marginTop: "var(--space-3)" }}>
-          <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", marginBottom: "0.2rem" }}>
-            |ERROR| HEAT STRIP (darker = larger hourly |Actual − Predicted|)
-          </div>
-          <div style={{ display: "flex", height: "12px", borderRadius: "2px", overflow: "hidden", border: "1px solid var(--border)" }}>
-            {stripBuckets.out.map((b, i) => (
-              <div
-                key={i}
-                title={`|Error|: ${b.absErr.toFixed(3)} kW`}
-                style={{
-                  flex: 1,
-                  backgroundColor: "var(--accent)",
-                  opacity: Math.max(0.08, b.absErr / stripBuckets.maxErr),
-                }}
-              />
-            ))}
-          </div>
+          <span className="mono-tabular" style={{ fontSize: "0.75rem", color: apiStatus === "live" ? "var(--accent-ok)" : "var(--ink-muted)" }}>
+            {apiStatus === "live" ? "● Live model" : apiStatus === "waking" ? "◐ Waking model…" : "○ Cached snapshot"}
+          </span>
         </div>
 
-        {/* Zero-centered residual strip */}
-        <div style={{ marginTop: "var(--space-2)" }}>
-          <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", marginBottom: "0.2rem" }}>
-            ZERO-CENTERED RESIDUAL STRIP (Actual − Predicted)
-          </div>
-          <svg viewBox="0 0 600 34" style={{ width: "100%", height: "34px", display: "block" }}>
-            <line x1="0" y1="17" x2="600" y2="17" stroke="var(--border)" strokeWidth="1" />
-            {stripBuckets.out.map((b, i) => {
-              const bw = 600 / stripBuckets.out.length;
-              const h = (Math.abs(b.res) / stripBuckets.maxRes) * 15;
-              const y = b.res >= 0 ? 17 - h : 17;
-              return (
-                <rect
-                  key={i}
-                  x={i * bw}
-                  y={y}
-                  width={Math.max(1, bw - 0.5)}
-                  height={Math.max(1, h)}
-                  fill={b.res >= 0 ? "var(--accent)" : "var(--accent-cool)"}
-                  opacity="0.8"
-                />
-              );
-            })}
-          </svg>
+        {/* Clean SVG Flow Illustration */}
+        <svg viewBox="0 0 680 56" style={{ width: "100%", maxWidth: "660px", height: "auto", marginTop: "0.6rem", display: "block" }}>
+          <rect x="4" y="10" width="185" height="36" rx="4" fill="var(--bg-sunken)" stroke="var(--border)" />
+          <text x="96" y="32" textAnchor="middle" fontSize="11" fill="var(--ink)" className="mono-tabular">Past 23 Meter Signals</text>
+          <line x1="189" y1="28" x2="232" y2="28" stroke="var(--accent-cool)" strokeWidth="2" />
+          <rect x="232" y="10" width="215" height="36" rx="4" fill="var(--bg-sunken)" stroke="var(--border)" />
+          <text x="339" y="32" textAnchor="middle" fontSize="11" fill="var(--ink)" className="mono-tabular">HistGradientBoosting Model</text>
+          <line x1="447" y1="28" x2="490" y2="28" stroke="var(--accent)" strokeWidth="2" />
+          <rect x="490" y="10" width="185" height="36" rx="4" fill="var(--accent)" />
+          <text x="582" y="32" textAnchor="middle" fontSize="11" fill="#fff" className="mono-tabular">Next-Hour kW Forecast</text>
+        </svg>
+
+        {/* 3 Workspace Tabs */}
+        <div
+          role="tablist"
+          aria-label="Forecast Studio Tabs"
+          style={{
+            display: "inline-flex",
+            flexWrap: "wrap",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-sm)",
+            overflow: "hidden",
+            backgroundColor: "var(--bg)",
+            marginTop: "var(--space-3)",
+          }}
+        >
+          {(
+            [
+              { id: "timeline", label: "1 · 6-Month Test Timeline" },
+              { id: "simulator", label: "2 · Live Predictor & What-If" },
+              { id: "compare", label: "3 · Compare Two Hours" },
+            ] as const
+          ).map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(t.id)}
+                className="mono-tabular"
+                style={{
+                  padding: "0.48rem 0.85rem",
+                  border: "none",
+                  borderRight: "1px solid var(--border)",
+                  backgroundColor: active ? "var(--accent)" : "transparent",
+                  color: active ? "#fff" : "var(--ink)",
+                  cursor: "pointer",
+                  fontSize: "var(--text-xs)",
+                  fontWeight: active ? 600 : 400,
+                }}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Bottom Grid: Guess-then-Reveal Live Predict Panel | 7x24 Error Fingerprint */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-          gap: "var(--space-6)",
-          alignItems: "start",
-        }}
-      >
-        {/* Guess then reveal panel */}
-        <div
-          style={{
-            padding: "var(--space-4)",
-            backgroundColor: "var(--bg-elevated)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-md)",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-2)" }}>
-            <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
-              Test the Live Model on Any Hour
-            </span>
-            <span className="mono-tabular" style={{ fontSize: "0.72rem", color: apiStatus === "live" ? "var(--accent-ok)" : "var(--ink-muted)" }}>
-              {apiStatus === "live" ? "● Live model" : apiStatus === "waking" ? "◐ Waking model…" : "○ Cached snapshot"}
-            </span>
-          </div>
-          <p style={{ margin: "0 0 0.6rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            Pick any unseen test hour, enter your own guess in kW, and compare it against our model and the real meter.
-          </p>
-
-          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "block", marginBottom: "0.35rem" }}>
-            Test Timestamp ({selectedIdx + 1} / {forecast.length}):{" "}
-            <strong>{activePoint?.target_datetime}</strong>
-          </label>
-          <input
-            type="range"
-            min={0}
-            max={Math.max(0, forecast.length - 1)}
-            value={selectedIdx}
-            onChange={(e) => handleSelectPoint(Number(e.target.value))}
-            style={{ width: "100%", marginBottom: "var(--space-3)" }}
-          />
-
-          <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="Your guess (kW)"
-              value={userGuess}
-              onChange={(e) => setUserGuess(e.target.value)}
-              className="mono-tabular"
-              style={{
-                padding: "0.4rem 0.6rem",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                backgroundColor: "var(--bg)",
-                color: "var(--ink)",
-                width: "150px",
-              }}
-            />
-            <button
-              type="button"
-              onClick={handleRevealOrPredict}
-              className="mono-tabular"
-              style={{
-                padding: "0.42rem 0.8rem",
-                borderRadius: "var(--radius-sm)",
-                border: "none",
-                backgroundColor: "var(--accent)",
-                color: "#fff",
-                cursor: "pointer",
-                fontSize: "var(--text-xs)",
-                fontWeight: 600,
-              }}
-            >
-              {apiStatus === "live" ? "Predict Live & Reveal" : "Reveal Model & Actual"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAdvanced((s) => !s)}
-              className="mono-tabular"
-              style={{
-                padding: "0.42rem 0.7rem",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                backgroundColor: "var(--bg)",
-                color: "var(--ink)",
-                cursor: "pointer",
-                fontSize: "var(--text-xs)",
-              }}
-            >
-              {showAdvanced ? "Hide 23 features" : "Advanced (23 features)"}
-            </button>
-          </div>
-
-          {revealed && activePoint && (
-            <div
-              className="mono-tabular"
-              style={{
-                marginTop: "var(--space-3)",
-                padding: "var(--space-3)",
-                backgroundColor: "var(--bg-sunken)",
-                borderRadius: "var(--radius-sm)",
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: "0.5rem",
-                fontSize: "var(--text-xs)",
-              }}
-            >
-              <div>
-                <div style={{ color: "var(--ink-muted)" }}>HGB Predicted</div>
-                <strong style={{ fontSize: "var(--text-base)", color: "var(--accent)" }}>
-                  {shownPred.toFixed(4)} kW
-                </strong>
-              </div>
-              <div>
-                <div style={{ color: "var(--ink-muted)" }}>Actual</div>
-                <strong style={{ fontSize: "var(--text-base)" }}>{activePoint.actual.toFixed(4)} kW</strong>
-              </div>
-              <div>
-                <div style={{ color: "var(--ink-muted)" }}>|Error|</div>
-                <strong style={{ fontSize: "var(--text-base)" }}>{shownError.toFixed(4)} kW</strong>
-              </div>
-            </div>
-          )}
-
-          {showAdvanced && activePoint && (
-            <div style={{ marginTop: "var(--space-3)", borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-              {apiStatus !== "live" && (
-                <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginTop: 0 }}>
-                  Live editing disabled in <strong>Cached snapshot</strong> mode (backend API offline; showing exact
-                  recorded test-hour values).
-                </p>
-              )}
-              <div style={{ maxHeight: "220px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                {featureGroups.map(([grp, fList]) => (
-                  <div key={grp}>
-                    <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--accent)" }}>{grp}</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.3rem" }}>
-                      {fList.map((f) => {
-                        const val = editedFeatures[f.name] ?? activePoint.features[f.name] ?? 0;
-                        return (
-                          <label key={f.name} className="mono-tabular" style={{ fontSize: "0.7rem", display: "flex", flexDirection: "column" }}>
-                            <span style={{ color: "var(--ink-muted)" }}>{f.name}</span>
-                            <input
-                              type="number"
-                              step="0.01"
-                              disabled={apiStatus !== "live"}
-                              value={val}
-                              onChange={(e) =>
-                                setEditedFeatures((prev) => ({ ...prev, [f.name]: Number(e.target.value) }))
-                              }
-                              style={{
-                                padding: "0.2rem 0.35rem",
-                                fontSize: "0.72rem",
-                                border: "1px solid var(--border)",
-                                borderRadius: "3px",
-                                backgroundColor: "var(--bg)",
-                                color: "var(--ink)",
-                              }}
-                            />
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
+      {/* TAB 1: 6-Month Test Timeline + Day x Hour Heatmap */}
+      {tab === "timeline" && (
+        <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
+          <div
+            style={{
+              padding: "var(--space-4)",
+              backgroundColor: "var(--bg-elevated)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.6rem" }}>
+              <p style={{ margin: 0, fontSize: "var(--text-sm)", fontWeight: 500 }}>
+                Explore how closely our locked model tracks real household electricity across weeks, spikes, and quiet nights.
+              </p>
+              <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                {(
+                  [
+                    { id: "last7", label: "Last 7 days" },
+                    { id: "typical", label: "A typical week" },
+                    { id: "largest_error", label: "Largest-error window" },
+                    { id: "all", label: `All ${forecast.length.toLocaleString("en-US")} hrs` },
+                  ] as { id: WindowPreset; label: string }[]
+                ).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPreset(p.id)}
+                    className="mono-tabular btn-tactile"
+                    style={{
+                      padding: "0.32rem 0.6rem",
+                      fontSize: "var(--text-xs)",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--border)",
+                      backgroundColor: preset === p.id ? "var(--accent)" : "var(--bg)",
+                      color: preset === p.id ? "#fff" : "var(--ink)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {p.label}
+                  </button>
                 ))}
               </div>
             </div>
-          )}
-        </div>
 
-        {/* Weekday-by-Hour Error Fingerprint */}
-        <div
-          style={{
-            padding: "var(--space-4)",
-            backgroundColor: "var(--bg-elevated)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-md)",
-          }}
-        >
-          <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: "0.25rem" }}>
-            When Errors Happen Most (Day × Hour)
-            <TechPopover label="spec" title="Error Heatmap Calculation">
-              <div>Computed at runtime across all {forecast.length.toLocaleString("en-US")} test hours</div>
-              <div>Cell color = mean |Actual − Predicted| for that weekday &amp; hour</div>
-              <div>Peak cell mean |error| = {fingerprint.maxMean.toFixed(3)} kW</div>
-            </TechPopover>
-          </div>
-          <p style={{ margin: "0 0 0.6rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            Darker cells show evening and weekend hours when sudden appliance turn-ons make forecasting harder.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
-            {fingerprint.grid.map((row, d) => (
-              <div key={DAY_NAMES[d]} style={{ display: "grid", gridTemplateColumns: "32px repeat(24, 1fr)", gap: "2px", alignItems: "center" }}>
-                <span className="mono-tabular" style={{ fontSize: "0.68rem", color: "var(--ink-muted)" }}>
-                  {DAY_NAMES[d]}
-                </span>
-                {row.map((val, h) => (
+            <div ref={chartWrapRef} style={{ width: "100%" }} />
+
+            <div style={{ marginTop: "var(--space-3)" }}>
+              <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", marginBottom: "0.2rem" }}>
+                |ERROR| HEAT STRIP (darker = larger hourly |Actual − Predicted|)
+              </div>
+              <div style={{ display: "flex", height: "12px", borderRadius: "2px", overflow: "hidden", border: "1px solid var(--border)" }}>
+                {stripBuckets.out.map((b, i) => (
                   <div
-                    key={h}
-                    title={`${DAY_NAMES[d]} ${String(h).padStart(2, "0")}:00 -> Mean |Error| = ${val.toFixed(3)} kW`}
-                    style={{
-                      height: "14px",
-                      borderRadius: "2px",
-                      backgroundColor: "var(--accent)",
-                      opacity: Math.max(0.08, val / fingerprint.maxMean),
-                    }}
+                    key={i}
+                    title={`|Error|: ${b.absErr.toFixed(3)} kW`}
+                    style={{ flex: 1, backgroundColor: "var(--accent)", opacity: Math.max(0.08, b.absErr / stripBuckets.maxErr) }}
                   />
                 ))}
               </div>
-            ))}
-          </div>
-          <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "0.68rem", color: "var(--ink-muted)", marginTop: "0.35rem", paddingLeft: "32px" }}>
-            <span>00:00</span>
-            <span>06:00</span>
-            <span>12:00</span>
-            <span>18:00</span>
-            <span>23:00</span>
-          </div>
-        </div>
-      </div>
+            </div>
 
-      {/* What-If Next-Hour Estimator */}
-      <div
-        style={{
-          marginTop: "var(--space-6)",
-          padding: "var(--space-4)",
-          backgroundColor: "var(--bg-elevated)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-md)",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.35rem" }}>
-          <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>What-If Next-Hour Estimator</span>
-          <button
-            type="button"
-            onClick={() => handleSelectPoint(selectedIdx)}
-            className="mono-tabular"
+            <div style={{ marginTop: "var(--space-2)" }}>
+              <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", marginBottom: "0.2rem" }}>
+                ZERO-CENTERED RESIDUAL STRIP (Actual − Predicted)
+              </div>
+              <svg viewBox="0 0 600 34" style={{ width: "100%", height: "34px", display: "block" }}>
+                <line x1="0" y1="17" x2="600" y2="17" stroke="var(--border)" strokeWidth="1" />
+                {stripBuckets.out.map((b, i) => {
+                  const bw = 600 / stripBuckets.out.length;
+                  const h = (Math.abs(b.res) / stripBuckets.maxRes) * 15;
+                  const y = b.res >= 0 ? 17 - h : 17;
+                  return (
+                    <rect
+                      key={i}
+                      x={i * bw}
+                      y={y}
+                      width={Math.max(1, bw - 0.5)}
+                      height={Math.max(1, h)}
+                      fill={b.res >= 0 ? "var(--accent)" : "var(--accent-cool)"}
+                      opacity="0.8"
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+          </div>
+
+          {/* Day x Hour Heatmap directly below the chart */}
+          <div
             style={{
-              padding: "0.25rem 0.6rem",
-              fontSize: "0.72rem",
-              borderRadius: "var(--radius-sm)",
+              padding: "var(--space-4)",
+              backgroundColor: "var(--bg-elevated)",
               border: "1px solid var(--border)",
-              backgroundColor: "var(--bg)",
-              color: "var(--ink)",
-              cursor: "pointer",
+              borderRadius: "var(--radius-md)",
             }}
           >
-            Reset to selected test hour
-          </button>
+            <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: "0.25rem" }}>
+              When Errors Happen Most (Day × Hour)
+              <TechPopover label="spec" title="Error Heatmap Calculation">
+                <div>Computed at runtime across all {forecast.length.toLocaleString("en-US")} test hours</div>
+                <div>Peak cell mean |error| = {fingerprint.maxMean.toFixed(3)} kW</div>
+              </TechPopover>
+            </div>
+            <p style={{ margin: "0 0 0.6rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+              Darker cells show evening and weekend hours when sudden appliance turn-ons make forecasting harder.
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+              {fingerprint.grid.map((row, d) => (
+                <div key={DAY_NAMES[d]} style={{ display: "grid", gridTemplateColumns: "32px repeat(24, 1fr)", gap: "2px", alignItems: "center" }}>
+                  <span className="mono-tabular" style={{ fontSize: "0.68rem", color: "var(--ink-muted)" }}>{DAY_NAMES[d]}</span>
+                  {row.map((val, h) => (
+                    <div
+                      key={h}
+                      title={`${DAY_NAMES[d]} ${String(h).padStart(2, "0")}:00 -> Mean |Error| = ${val.toFixed(3)} kW`}
+                      style={{ height: "14px", borderRadius: "2px", backgroundColor: "var(--accent)", opacity: Math.max(0.08, val / fingerprint.maxMean) }}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "0.68rem", color: "var(--ink-muted)", marginTop: "0.35rem", paddingLeft: "32px" }}>
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+            </div>
+          </div>
         </div>
-        <p style={{ margin: "0 0 0.8rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-          Adjust the key drivers below to see how next-hour demand responds—uses the live FastAPI model when online, or a transparent lag-weighted baseline when offline.
-        </p>
+      )}
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--space-4)", alignItems: "end" }}>
-          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            <span>Previous Hour Usage: <strong>{whatIfLag1.toFixed(2)} kW</strong></span>
-            <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag1} onChange={(e) => setWhatIfLag1(Number(e.target.value))} />
-          </label>
-          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            <span>24h Ago Usage: <strong>{whatIfLag24.toFixed(2)} kW</strong></span>
-            <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag24} onChange={(e) => setWhatIfLag24(Number(e.target.value))} />
-          </label>
-          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            <span>Hour of Day: <strong>{String(whatIfHour).padStart(2, "0")}:00</strong></span>
-            <input type="range" min={0} max={23} step={1} value={whatIfHour} onChange={(e) => setWhatIfHour(Number(e.target.value))} />
-          </label>
-          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-            <span>Day of Week</span>
-            <select
-              value={whatIfDow}
-              onChange={(e) => setWhatIfDow(Number(e.target.value))}
+      {/* TAB 2: Unified Live Predictor & What-If Simulator */}
+      {tab === "simulator" && (
+        <div
+          className="page-enter"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "var(--space-6)",
+            alignItems: "start",
+          }}
+        >
+          {/* Left: Test the Live Model on Any Hour */}
+          <div
+            style={{
+              padding: "var(--space-4)",
+              backgroundColor: "var(--bg-elevated)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: "0.25rem" }}>
+              Test the Live Model on Any Hour
+            </div>
+            <p style={{ margin: "0 0 0.6rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+              Pick any unseen test hour, enter your own guess in kW, and compare it against our model and the real meter.
+            </p>
+            <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "block", marginBottom: "0.35rem" }}>
+              Test Hour ({selectedIdx + 1} / {forecast.length}): <strong>{activePoint?.target_datetime}</strong>
+            </label>
+            <input
+              type="range"
+              min={0}
+              max={Math.max(0, forecast.length - 1)}
+              value={selectedIdx}
+              onChange={(e) => handleSelectPoint(Number(e.target.value))}
+              style={{ width: "100%", marginBottom: "var(--space-3)" }}
+            />
+            <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+              <input
+                type="number"
+                step="0.01"
+                placeholder="Your guess (kW)"
+                value={userGuess}
+                onChange={(e) => setUserGuess(e.target.value)}
+                className="mono-tabular"
+                style={{
+                  padding: "0.4rem 0.6rem",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg)",
+                  color: "var(--ink)",
+                  width: "145px",
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleRevealOrPredict}
+                className="mono-tabular btn-tactile"
+                style={{
+                  padding: "0.42rem 0.8rem",
+                  borderRadius: "var(--radius-sm)",
+                  border: "none",
+                  backgroundColor: "var(--accent)",
+                  color: "#fff",
+                  cursor: "pointer",
+                  fontSize: "var(--text-xs)",
+                  fontWeight: 600,
+                }}
+              >
+                {apiStatus === "live" ? "Predict Live & Reveal" : "Reveal Model & Actual"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((s) => !s)}
+                className="mono-tabular btn-tactile"
+                style={{
+                  padding: "0.42rem 0.7rem",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg)",
+                  color: "var(--ink)",
+                  cursor: "pointer",
+                  fontSize: "var(--text-xs)",
+                }}
+              >
+                {showAdvanced ? "Hide 23 features" : "23 features"}
+              </button>
+            </div>
+
+            {revealed && activePoint && (
+              <div
+                className="mono-tabular"
+                style={{
+                  marginTop: "var(--space-3)",
+                  padding: "var(--space-3)",
+                  backgroundColor: "var(--bg-sunken)",
+                  borderRadius: "var(--radius-sm)",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: "0.5rem",
+                  fontSize: "var(--text-xs)",
+                }}
+              >
+                <div>
+                  <div style={{ color: "var(--ink-muted)" }}>HGB Predicted</div>
+                  <strong style={{ fontSize: "var(--text-base)", color: "var(--accent)" }}>{shownPred.toFixed(2)} kW</strong>
+                </div>
+                <div>
+                  <div style={{ color: "var(--ink-muted)" }}>Actual</div>
+                  <strong style={{ fontSize: "var(--text-base)" }}>{activePoint.actual.toFixed(2)} kW</strong>
+                </div>
+                <div>
+                  <div style={{ color: "var(--ink-muted)" }}>|Error|</div>
+                  <strong style={{ fontSize: "var(--text-base)" }}>{shownError.toFixed(2)} kW</strong>
+                </div>
+              </div>
+            )}
+
+            {showAdvanced && activePoint && (
+              <div style={{ marginTop: "var(--space-3)", borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
+                {apiStatus !== "live" && (
+                  <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginTop: 0 }}>
+                    Live editing disabled in <strong>Cached snapshot</strong> mode.
+                  </p>
+                )}
+                <div style={{ maxHeight: "200px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+                  {featureGroups.map(([grp, fList]) => (
+                    <div key={grp}>
+                      <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--accent)" }}>{grp}</div>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.3rem" }}>
+                        {fList.map((f) => {
+                          const val = editedFeatures[f.name] ?? activePoint.features[f.name] ?? 0;
+                          return (
+                            <label key={f.name} className="mono-tabular" style={{ fontSize: "0.7rem", display: "flex", flexDirection: "column" }}>
+                              <span style={{ color: "var(--ink-muted)" }}>{f.name}</span>
+                              <input
+                                type="number"
+                                step="0.01"
+                                disabled={apiStatus !== "live"}
+                                value={val}
+                                onChange={(e) => setEditedFeatures((prev) => ({ ...prev, [f.name]: Number(e.target.value) }))}
+                                style={{
+                                  padding: "0.2rem 0.35rem",
+                                  fontSize: "0.72rem",
+                                  border: "1px solid var(--border)",
+                                  borderRadius: "3px",
+                                  backgroundColor: "var(--bg)",
+                                  color: "var(--ink)",
+                                }}
+                              />
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right: Live What-If Simulator (updates readout immediately right next to sliders) */}
+          <div
+            style={{
+              padding: "var(--space-4)",
+              backgroundColor: "var(--bg-elevated)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
+              <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>What-If Next-Hour Simulator</span>
+              <button
+                type="button"
+                onClick={() => handleSelectPoint(selectedIdx)}
+                className="mono-tabular btn-tactile"
+                style={{
+                  padding: "0.22rem 0.55rem",
+                  fontSize: "0.7rem",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg)",
+                  color: "var(--ink)",
+                  cursor: "pointer",
+                }}
+              >
+                Reset to test hour
+              </button>
+            </div>
+
+            {/* Instant readout right at top of What-If card */}
+            <div
+              className="mono-tabular"
               style={{
-                padding: "0.35rem 0.5rem",
+                padding: "0.65rem 0.85rem",
+                backgroundColor: "var(--bg-sunken)",
                 borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border)",
-                backgroundColor: "var(--bg)",
-                color: "var(--ink)",
-                fontSize: "var(--text-xs)",
+                marginBottom: "var(--space-3)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                flexWrap: "wrap",
+                gap: "0.4rem",
               }}
             >
-              {DAY_NAMES.map((d, idx) => (
-                <option key={d} value={idx}>{d}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            onClick={handleEstimateWhatIf}
-            className="mono-tabular"
-            style={{
-              padding: "0.5rem 0.9rem",
-              borderRadius: "var(--radius-sm)",
-              border: "none",
-              backgroundColor: "var(--accent-cool)",
-              color: "#fff",
-              cursor: "pointer",
-              fontSize: "var(--text-xs)",
-              fontWeight: 600,
-            }}
-          >
-            Estimate Next Hour
-          </button>
-        </div>
+              <span>
+                Estimated Next Hour:{" "}
+                <strong style={{ color: "var(--accent)", fontSize: "var(--text-xl)" }}>
+                  {(whatIfLivePred ?? whatIfBaselinePred).toFixed(2)} kW
+                </strong>
+              </span>
+              <span style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>
+                {whatIfLivePred !== null ? "● Live HGB" : "○ Offline baseline"}
+              </span>
+            </div>
 
-        {whatIfResult && (
-          <div
-            className="mono-tabular"
-            style={{
-              marginTop: "var(--space-3)",
-              padding: "0.6rem 0.85rem",
-              backgroundColor: "var(--bg-sunken)",
-              borderRadius: "var(--radius-sm)",
-              display: "flex",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "0.5rem",
-              fontSize: "var(--text-xs)",
-            }}
-          >
-            <span>
-              Estimated Next-Hour Usage: <strong style={{ color: "var(--accent)", fontSize: "var(--text-base)" }}>{whatIfResult.pred.toFixed(2)} kW</strong>
-            </span>
-            <span style={{ color: "var(--ink-muted)" }}>
-              {whatIfResult.mode === "live" ? "● Live FastAPI HistGradientBoosting prediction" : "○ Offline transparent baseline estimate (backend offline)"}
-            </span>
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+              <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+                <span>Previous Hour Usage: <strong>{whatIfLag1.toFixed(2)} kW</strong></span>
+                <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag1} onChange={(e) => setWhatIfLag1(Number(e.target.value))} />
+              </label>
+              <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+                <span>24h Ago Usage: <strong>{whatIfLag24.toFixed(2)} kW</strong></span>
+                <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag24} onChange={(e) => setWhatIfLag24(Number(e.target.value))} />
+              </label>
+              <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+                <span>Hour of Day: <strong>{String(whatIfHour).padStart(2, "0")}:00</strong></span>
+                <input type="range" min={0} max={23} step={1} value={whatIfHour} onChange={(e) => setWhatIfHour(Number(e.target.value))} />
+              </label>
+              <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+                <span>Day of Week</span>
+                <select
+                  value={whatIfDow}
+                  onChange={(e) => setWhatIfDow(Number(e.target.value))}
+                  style={{
+                    padding: "0.35rem 0.5rem",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--border)",
+                    backgroundColor: "var(--bg)",
+                    color: "var(--ink)",
+                    fontSize: "var(--text-xs)",
+                  }}
+                >
+                  {DAY_NAMES.map((d, idx) => (
+                    <option key={d} value={idx}>{d}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Compare Two Hours Card */}
-      {forecast.length > 1 && (
+      {/* TAB 3: Compare Two Hours Isolated */}
+      {tab === "compare" && forecast.length > 1 && (
         <div
+          className="page-enter"
           style={{
-            marginTop: "var(--space-6)",
             padding: "var(--space-4)",
             backgroundColor: "var(--bg-elevated)",
             border: "1px solid var(--border)",
@@ -810,7 +825,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
             Contrast any two unseen test hours to see why quiet overnight baselines are easy to forecast while sudden evening spikes carry larger errors.
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "var(--space-4)" }}>
             {[
               { label: "Hour A", idx: compareIdxA, setIdx: setCompareIdxA },
               { label: "Hour B", idx: compareIdxB, setIdx: setCompareIdxB },
@@ -821,13 +836,13 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
                 <div
                   key={label}
                   style={{
-                    padding: "var(--space-3)",
+                    padding: "var(--space-4)",
                     backgroundColor: "var(--bg-sunken)",
                     borderRadius: "var(--radius-sm)",
                     border: "1px solid var(--border)",
                   }}
                 >
-                  <div className="mono-tabular" style={{ fontSize: "0.72rem", color: "var(--accent)", fontWeight: 600 }}>
+                  <div className="mono-tabular" style={{ fontSize: "0.75rem", color: "var(--accent)", fontWeight: 600 }}>
                     {label} · {pt.target_datetime}
                   </div>
                   <input
@@ -836,9 +851,9 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
                     max={forecast.length - 1}
                     value={idx}
                     onChange={(e) => setIdx(Number(e.target.value))}
-                    style={{ width: "100%", margin: "0.35rem 0" }}
+                    style={{ width: "100%", margin: "0.5rem 0" }}
                   />
-                  <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--text-xs)" }}>
+                  <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--text-sm)" }}>
                     <span>Actual: <strong>{pt.actual.toFixed(2)} kW</strong></span>
                     <span>Pred: <strong>{pt.hgb_pred.toFixed(2)} kW</strong></span>
                     <span>|Err|: <strong style={{ color: "var(--accent)" }}>{err.toFixed(2)} kW</strong></span>

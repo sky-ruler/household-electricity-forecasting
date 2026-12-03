@@ -10,9 +10,10 @@ interface DataOutagesProps {
   meta: MetaData;
   outages: OutagesData;
   splits: SplitRow[];
+  hideProbe?: boolean;
 }
 
-export function DataOutages({ meta, outages, splits }: DataOutagesProps) {
+export function DataOutages({ meta, outages, splits, hideProbe = false }: DataOutagesProps) {
   const [viewTable, setViewTable] = useState(false);
 
   const stats = [
@@ -99,10 +100,12 @@ export function DataOutages({ meta, outages, splits }: DataOutagesProps) {
         ))}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-        <OutageStrip outages={outages} splits={splits} rawStart={meta.raw_start} rawEnd={meta.raw_end} />
-        <LagProbe outages={outages} />
-      </div>
+      {!hideProbe && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+          <OutageStrip outages={outages} splits={splits} rawStart={meta.raw_start} rawEnd={meta.raw_end} />
+          <LagProbe outages={outages} />
+        </div>
+      )}
 
       <p style={{ marginTop: "var(--space-3)", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
         <strong>Margin Note (min_count=30):</strong> During hourly resampling, any hour with fewer than 30 valid
