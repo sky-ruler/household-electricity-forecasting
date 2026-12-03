@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { TestMetric } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface LeaderboardProps {
   metrics: TestMetric[];
@@ -44,9 +45,7 @@ export function Leaderboard({ metrics }: LeaderboardProps) {
     <section
       data-section="leaderboard"
       style={{
-        padding: "var(--space-8) var(--space-6)",
-        maxWidth: "74rem",
-        margin: "0 auto",
+        padding: "var(--space-8) 0",
         borderTop: "1px solid var(--border)",
       }}
     >
@@ -62,11 +61,21 @@ export function Leaderboard({ metrics }: LeaderboardProps) {
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            SECTION 5 · FINAL HELD-OUT TEST LEADERBOARD
+            FINAL HELD-OUT TEST LEADERBOARD
+            <TechPopover label="spec" title="Final Test Evaluation (test_1h)">
+              <div>Evaluated ONCE on {comparison.hgb.test_rows.toLocaleString("en-US")} unseen test hours</div>
+              <div>Trained on {comparison.hgb.train_split}</div>
+              <div>Winner: {comparison.hgb.model}</div>
+              <div>RMSE = {comparison.hgb.RMSE.toFixed(6)} kW | MAE = {comparison.hgb.MAE.toFixed(6)} kW</div>
+              <div>R² = {comparison.hgb.R2.toFixed(6)} | Adj R² = {comparison.hgb.Adjusted_R2.toFixed(6)}</div>
+            </TechPopover>
           </p>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            5 Locked Models Evaluated Once on test_1h
+            5 Final Models Ranked on Unseen Test Data
           </h2>
+          <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            Sequential tree boosting (HistGradientBoosting) wins with {comparison.hgb.RMSE.toFixed(2)} kW error ({comparison.hgb.R2.toFixed(2)} R²), beating Random Forest and Linear models.
+          </p>
         </div>
 
         <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>

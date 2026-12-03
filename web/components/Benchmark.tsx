@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { scaleLinear } from "d3-scale";
 import { line as d3Line } from "d3-shape";
 import type { OverfitTraces, ValRun } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface BenchmarkProps {
   runs: ValRun[];
@@ -128,9 +129,7 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
     <section
       data-section="benchmark"
       style={{
-        padding: "var(--space-8) var(--space-6)",
-        maxWidth: "74rem",
-        margin: "0 auto",
+        padding: "var(--space-8) 0",
         borderTop: "1px solid var(--border)",
       }}
     >
@@ -146,11 +145,19 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            SECTION 4 · VALIDATION BENCHMARK &amp; OVERFITTING PROOF
+            OVERFITTING &amp; VALIDATION BENCHMARK
+            <TechPopover label="spec" title="Validation Benchmark Summary">
+              <div>Total experiments: {runs.length} (30 configs × 4 feature groups)</div>
+              <div>Best validation RMSE: {bestRun.rmse.toFixed(6)} kW ({bestRun.model_family}, {bestRun.feature_group})</div>
+              <div>Unpruned DT: Train RMSE = {overfit.unpruned_train_rmse.toFixed(6)} → Val RMSE = {overfit.unpruned_val_rmse.toFixed(6)}</div>
+            </TechPopover>
           </p>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            Same Model, Two Sheets &amp; {runs.length}-Run Generalization Map
+            Unpruned Tree Memorizing vs. Pruned Tree Generalizing
           </h2>
+          <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            An unrestricted Decision Tree memorizes every training wiggle (0.00 kW error) but fails badly on new validation hours (+0.82 kW gap).
+          </p>
         </div>
         <button
           type="button"
@@ -238,7 +245,6 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
 
         {/* Compact Pruned Counterpart */}
         <div
-          className="mono-tabular"
           style={{
             marginTop: "var(--space-3)",
             paddingTop: "var(--space-3)",
@@ -251,12 +257,18 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
           }}
         >
           <span>
-            <strong>Pruned Counterpart</strong> ({overfit.pruned_tree.params}, {overfit.pruned_tree.feature_group}):
+            <strong>Pruned Tree Counterpart</strong>
+            <TechPopover label="params" title="Pruned Decision Tree">
+              <div>Feature group: {overfit.pruned_tree.feature_group}</div>
+              <div>Hyperparameters: {overfit.pruned_tree.params}</div>
+              <div>Train RMSE = {overfit.pruned_tree.train_rmse.toFixed(6)} kW</div>
+              <div>Val RMSE = {overfit.pruned_tree.val_rmse.toFixed(6)} kW (R² = {overfit.pruned_tree.val_r2.toFixed(6)})</div>
+            </TechPopover>
           </span>
-          <span>
-            Train RMSE <strong>{overfit.pruned_tree.train_rmse.toFixed(6)}</strong> → Val RMSE{" "}
-            <strong style={{ color: "var(--accent-cool)" }}>{overfit.pruned_tree.val_rmse.toFixed(6)}</strong> (gap{" "}
-            +{prunedGap.toFixed(4)} kW)
+          <span className="mono-tabular">
+            Train <strong>{overfit.pruned_tree.train_rmse.toFixed(2)} kW</strong> → Val{" "}
+            <strong style={{ color: "var(--accent-cool)" }}>{overfit.pruned_tree.val_rmse.toFixed(2)} kW</strong> (gap +
+            {prunedGap.toFixed(2)} kW)
           </span>
         </div>
       </div>
@@ -270,6 +282,9 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
           borderRadius: "var(--radius-md)",
         }}
       >
+        <p style={{ margin: "0 0 0.5rem 0", fontSize: "var(--text-sm)", fontWeight: 500 }}>
+          120 Experiments: Training vs. Validation Error — models near the dashed diagonal generalize well; dots at x = 0 overfit.
+        </p>
         <div
           style={{
             display: "flex",
@@ -281,7 +296,7 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
           }}
         >
           <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            120-RUN GENERALIZATION MAP (TRAIN RMSE vs. VALIDATION RMSE)
+            Filter by predictor group (blue = best {bestRun.rmse.toFixed(2)} kW, red = unpruned)
           </span>
           <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
             {featureGroups.map((fg) => {

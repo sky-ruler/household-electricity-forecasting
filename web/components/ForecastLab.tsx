@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import type { FeatureInfo, ForecastPoint } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface ForecastLabProps {
   forecast: ForecastPoint[];
@@ -243,9 +244,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     <section
       data-section="forecast-lab"
       style={{
-        padding: "var(--space-8) var(--space-6)",
-        maxWidth: "74rem",
-        margin: "0 auto",
+        padding: "var(--space-8) 0",
         borderTop: "1px solid var(--border)",
       }}
     >
@@ -261,11 +260,19 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            SECTION 6 · INTERACTIVE TEST FORECAST LAB
+            INTERACTIVE FORECAST LAB
+            <TechPopover label="spec" title="Test Set & Model Metadata">
+              <div>Model: HistGradientBoostingRegressor (23 features)</div>
+              <div>Test hours: {forecast.length.toLocaleString("en-US")} (May–Nov 2010)</div>
+              <div>Overall Test MAE = 0.305830 kW | RMSE = 0.444121 kW</div>
+            </TechPopover>
           </p>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            4,558 Unseen Test Hours · Guess, Reveal &amp; Error Fingerprint
+            Next-Hour Forecast Across 6 Months of Unseen Test Data
           </h2>
+          <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            Explore how closely our locked model tracks real household electricity consumption across weeks, spikes, and quiet nights.
+          </p>
         </div>
 
         <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
@@ -375,14 +382,17 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
             borderRadius: "var(--radius-md)",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
-            <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)" }}>
-              GUESS THEN REVEAL
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-2)" }}>
+            <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
+              Test the Live Model on Any Hour
             </span>
             <span className="mono-tabular" style={{ fontSize: "0.72rem", color: apiStatus === "live" ? "var(--accent-ok)" : "var(--ink-muted)" }}>
               {apiStatus === "live" ? "● Live model" : apiStatus === "waking" ? "◐ Waking model…" : "○ Cached snapshot"}
             </span>
           </div>
+          <p style={{ margin: "0 0 0.6rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Pick any unseen test hour, enter your own guess in kW, and compare it against our model and the real meter.
+          </p>
 
           <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "block", marginBottom: "0.35rem" }}>
             Test Timestamp ({selectedIdx + 1} / {forecast.length}):{" "}
@@ -526,7 +536,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
           )}
         </div>
 
-        {/* 7 x 24 Weekday-by-Hour Error Fingerprint */}
+        {/* Weekday-by-Hour Error Fingerprint */}
         <div
           style={{
             padding: "var(--space-4)",
@@ -535,9 +545,17 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
             borderRadius: "var(--radius-md)",
           }}
         >
-          <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginBottom: "0.5rem" }}>
-            7 × 24 WEEKDAY-BY-HOUR ERROR FINGERPRINT (MEAN |ERROR| IN kW)
+          <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: "0.25rem" }}>
+            When Errors Happen Most (Day × Hour)
+            <TechPopover label="spec" title="Error Heatmap Calculation">
+              <div>Computed at runtime across all {forecast.length.toLocaleString("en-US")} test hours</div>
+              <div>Cell color = mean |Actual − Predicted| for that weekday &amp; hour</div>
+              <div>Peak cell mean |error| = {fingerprint.maxMean.toFixed(3)} kW</div>
+            </TechPopover>
           </div>
+          <p style={{ margin: "0 0 0.6rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Darker cells show evening and weekend hours when sudden appliance turn-ons make forecasting harder.
+          </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
             {fingerprint.grid.map((row, d) => (
               <div key={DAY_NAMES[d]} style={{ display: "grid", gridTemplateColumns: "32px repeat(24, 1fr)", gap: "2px", alignItems: "center" }}>

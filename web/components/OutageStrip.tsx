@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import type { OutagesData, SplitRow } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface OutageStripProps {
   outages: OutagesData;
@@ -56,8 +57,10 @@ export function OutageStrip({ outages, splits, rawStart, rawEnd }: OutageStripPr
         borderRadius: "var(--radius-md)",
       }}
     >
+      <p style={{ margin: "0 0 0.5rem 0", fontSize: "var(--text-sm)", fontWeight: 500 }}>
+        Only ~1.3% of minutes are missing, but they happen in 71 real power-meter blackouts (up to 5 days long)—so we never guess across them.
+      </p>
       <div
-        className="mono-tabular"
         style={{
           display: "flex",
           justifyContent: "space-between",
@@ -68,10 +71,15 @@ export function OutageStrip({ outages, splits, rawStart, rawEnd }: OutageStripPr
           marginBottom: "var(--space-2)",
         }}
       >
-        <span>OUTAGE BARCODE · {outages.total_blocks} BLIND-SPOT BLOCKS (&quot;NO READING&quot;)</span>
         <span>
-          {outages.total_missing_minutes.toLocaleString()} mins ({missingPct}%)
+          Outage Timeline ({outages.total_blocks} gaps)
+          <TechPopover label="spec" title="Exact Missing-Value Audit">
+            <div>Missing minutes: {outages.total_missing_minutes.toLocaleString("en-US")} ({missingPct}%)</div>
+            <div>Longest gap: {outages.blocks[0]?.start} → {outages.blocks[0]?.end} ({outages.blocks[0]?.hours} hrs)</div>
+            <div>Resampling rule: requires ≥ 30 valid mins/hr (min_count=30)</div>
+          </TechPopover>
         </span>
+        <span className="mono-tabular">~{Number(missingPct).toFixed(1)}% missing</span>
       </div>
 
       {/* Neutral hatched barcode strip across full 2006–2010 timeline */}

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { SplitRow } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface SplitMethodProps {
   splits: SplitRow[];
@@ -23,9 +24,7 @@ export function SplitMethod({ splits }: SplitMethodProps) {
     <section
       data-section="split-method"
       style={{
-        padding: "var(--space-8) var(--space-6)",
-        maxWidth: "74rem",
-        margin: "0 auto",
+        padding: "var(--space-8) 0",
         borderTop: "1px solid var(--border)",
       }}
     >
@@ -41,11 +40,19 @@ export function SplitMethod({ splits }: SplitMethodProps) {
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            SECTION 2 · SPLIT-FIRST METHOD
+            CHRONOLOGICAL SPLIT &amp; RESAMPLING
+            <TechPopover label="spec" title="Locked Split & Training Size">
+              <div>Final locked models trained on train+val = {summary.trainPlusVal.toLocaleString("en-US")} hourly rows</div>
+              <div>Resample rule: 1h mean/sum with min_count=30</div>
+              <div>Features: 23 gap-safe predictors</div>
+            </TechPopover>
           </p>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            Chronological 70 / 15 / 15 Split Before Any Preprocessing
+            Strict Past-to-Future Split (70% / 15% / 15%)
           </h2>
+          <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            We slice the timeline in chronological order before cleaning or scaling so 2010 test data never leaks into 2006–2009 training.
+          </p>
         </div>
 
         <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>

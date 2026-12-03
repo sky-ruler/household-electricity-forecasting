@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { OutagesData } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface LagProbeProps {
   outages: OutagesData;
@@ -122,12 +123,22 @@ export function LagProbe({ outages }: LagProbeProps) {
         }}
       >
         <div>
-          <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)" }}>
-            INTERACTIVE LAG PROBE · GAP-SAFE ALIGNMENT
+          <div style={{ fontSize: "var(--text-xs)", color: "var(--accent)", fontWeight: 600 }}>
+            1-Hour, 24-Hour &amp; 7-Day Lookback Check
+            <TechPopover label="policy" title="Gap-Safe Row Policy">
+              <div>Source: {outages.row_policy.source}</div>
+              <div>Rule: {outages.row_policy.code_rule}</div>
+              <div>{outages.row_policy.description}</div>
+              <div>24h break demo: {outages.demo_breaks.lag_24h_blind.target_datetime}</div>
+              <div>7d break demo: {outages.demo_breaks.lag_168h_blind.target_datetime}</div>
+            </TechPopover>
           </div>
           <div className="mono-tabular" style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
-            Target t+1h: {formatUtc(probe.tTarget)}
+            Checking hour: {formatUtc(probe.tTarget)}
           </div>
+          <p style={{ margin: "0.25rem 0 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            If any lookback (1h, 24h, or 7 days ago) lands in a blackout, we drop that row instead of jumping across the gap.
+          </p>
         </div>
 
         <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>

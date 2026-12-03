@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import type { MetaData, OutagesData, SplitRow } from "@/lib/data/schemas";
 import { OutageStrip } from "./OutageStrip";
 import { LagProbe } from "./LagProbe";
+import { TechPopover } from "./TechPopover";
 
 interface DataOutagesProps {
   meta: MetaData;
@@ -15,19 +16,17 @@ export function DataOutages({ meta, outages, splits }: DataOutagesProps) {
   const [viewTable, setViewTable] = useState(false);
 
   const stats = [
-    { label: "Raw Minute Rows", value: meta.raw_rows.toLocaleString() },
-    { label: "Columns", value: String(meta.raw_columns) },
+    { label: "Raw Minute Readings", value: meta.raw_rows.toLocaleString("en-US") },
+    { label: "Measurements per Minute", value: String(meta.raw_columns) },
     { label: "Timeline", value: `${meta.raw_start.slice(0, 10)} → ${meta.raw_end.slice(0, 10)}` },
-    { label: "Outage Missing Rate", value: `${meta.missing_pct.toFixed(4)}% (${meta.outage_blocks} blocks)` },
+    { label: "Power Outage Gaps", value: `${meta.outage_blocks} blocks (~${meta.missing_pct.toFixed(1)}%)` },
   ];
 
   return (
     <section
       data-section="data-outages"
       style={{
-        padding: "var(--space-8) var(--space-6)",
-        maxWidth: "74rem",
-        margin: "0 auto",
+        padding: "var(--space-8) 0",
         borderTop: "1px solid var(--border)",
       }}
     >
@@ -43,10 +42,15 @@ export function DataOutages({ meta, outages, splits }: DataOutagesProps) {
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            SECTION 1 · DATA &amp; OUTAGES
+            DATA AUDIT &amp; OUTAGES
+            <TechPopover label="spec" title="UCI Dataset ID 235">
+              <div>Target: {meta.target}</div>
+              <div>Exact missing rate: {meta.missing_pct.toFixed(4)}% ({meta.missing_rows.toLocaleString("en-US")} mins)</div>
+              <div>Resampling: 1h blocks with min_count=30 valid mins</div>
+            </TechPopover>
           </p>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            4 Years of 1-Minute Readings &amp; 71 Meter Outages
+            4 Years of Meter Data &amp; 71 Power Outages
           </h2>
         </div>
 
