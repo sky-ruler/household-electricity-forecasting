@@ -1,0 +1,6 @@
+model,train_split,test_rows,n_features,MAE,MSE,RMSE,R2,Adjusted_R2
+HistGradientBoosting (winner),"train+val (28,376)",4558,23,0.30583,0.197243,0.444121,0.608668,0.606682
+"RandomForest (100 trees, depth=18, leaf=10)","train+val (28,376)",4558,23,0.307528,0.200445,0.447711,0.602315,0.600298
+"DecisionTree (depth=8, leaf=50)","train+val (28,376)",4558,23,0.33888,0.235796,0.485588,0.532179,0.529806
+Ridge (alpha=10),"train+val (28,376)",4558,23,0.355442,0.24684,0.49683,0.510267,0.507783
+LinearRegression,"train+val (28,376)",4558,23,0.35548,0.246874,0.496864,0.5102,0.507716

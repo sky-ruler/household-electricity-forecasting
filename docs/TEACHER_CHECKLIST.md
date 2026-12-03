@@ -16,19 +16,19 @@
 - [x] Verify **no future leakage** (contiguous hourly grid lags, training-only EDA in `notebooks/02_eda_and_plots_part1.py`, no same-timestamp `Global_intensity` in primary features).
 
 ## 3. Evaluation Metrics
-- [ ] Mean Absolute Error (MAE)
-- [ ] Mean Squared Error (MSE)
-- [ ] Root Mean Squared Error (RMSE)
-- [ ] Coefficient of Determination ($R^2$)
-- [ ] Adjusted $R^2$ (explicitly required in Group G.N-9 handwritten brief)
+- [x] Mean Absolute Error (MAE) — `outputs/tables/04_val_benchmark_results.csv`, `05_final_test_metrics.csv`
+- [x] Mean Squared Error (MSE) — `outputs/tables/04_val_benchmark_results.csv`, `05_final_test_metrics.csv`
+- [x] Root Mean Squared Error (RMSE) — `outputs/tables/04_val_benchmark_results.csv`, `05_final_test_metrics.csv`
+- [x] Coefficient of Determination ($R^2$) — `outputs/tables/04_val_benchmark_results.csv`, `05_final_test_metrics.csv`
+- [x] Adjusted $R^2$ (explicitly required in Group G.N-9 handwritten brief) — `outputs/tables/04_val_benchmark_results.csv`, `05_final_test_metrics.csv`
 
 ## 4. Required Visualizations (6 Plots)
 - [x] 1. Consumption over time (`outputs/figures/01_consumption_over_time.png`)
 - [x] 2. Hourly / monthly consumption profile (`outputs/figures/02_hourly_monthly_profile.png`)
-- [ ] 3. Actual vs. predicted scatter plot
-- [ ] 4. Correlation heatmap
-- [ ] 5. Residual distribution plot
-- [ ] 6. Model comparison bar chart
+- [x] 3. Actual vs. predicted scatter plot (`outputs/figures/03_actual_vs_predicted.png`)
+- [x] 4. Correlation heatmap (`outputs/figures/04_correlation_heatmap.png`)
+- [x] 5. Residual distribution plot (`outputs/figures/05_residual_distribution.png`)
+- [x] 6. Model comparison bar chart (`outputs/figures/06_model_comparison_bar.png`)
 
 ## 5. Reproducibility & Report Deliverables
 - [ ] Reproducible code (clean notebooks/scripts with fixed random seeds where applicable and clear execution order).

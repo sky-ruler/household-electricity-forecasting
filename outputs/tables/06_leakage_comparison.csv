@@ -1,0 +1,5 @@
+experiment,n_features,test_rows,MAE,MSE,RMSE,R2,Adjusted_R2
+Same-Hour WITH Global_intensity (LEAKY - Linear),8,4981,0.013251,0.00045,0.021206,0.999113,0.999112
+Same-Hour WITH Global_intensity (LEAKY - HGB),8,4981,0.012424,0.000455,0.021335,0.999103,0.999101
+Same-Hour WITHOUT Global_intensity (Honest Same-Hour - HGB),7,4981,0.199397,0.081408,0.285321,0.8395,0.839274
+1h-Ahead Forecasting (PRIMARY HONEST - HGB),23,4558,0.30583,0.197243,0.444121,0.608668,0.606682

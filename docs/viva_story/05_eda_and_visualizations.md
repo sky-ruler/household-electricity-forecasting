@@ -22,8 +22,20 @@ We ran `notebooks/02_eda_and_plots_part1.py` **strictly on `data/processed/train
 - **What It Shows:** Left panel shows average/median usage by hour of day (`0`–`23`); right panel shows average usage by month (`Jan`–`Dec`).
 - **Plain-Language Interpretation:** Demand is lowest overnight (`03:00` at `0.4411 kW`), rises around breakfast (`07:00` at `1.4833 kW`), and peaks in the evening (`21:00` at `1.9166 kW` and `20:00` at `1.9070 kW`). Seasonally, **December (`1.5191 kW`)** and **January (`1.4721 kW`)** are the highest months, while **August (`0.5655 kW`)** is the lowest (likely summer holiday travel / no heating).
 
-## Remaining Plots (To Be Generated in Modeling Stage)
-- [ ] 3. Actual vs. predicted scatter plot
-- [ ] 4. Correlation heatmap
-- [ ] 5. Residual distribution plot
-- [ ] 6. Model comparison bar chart
+## Completed Plots (6 of 6 — All Required Visualisations)
+
+### 3. Actual vs. Predicted Scatter Plot (`outputs/figures/03_actual_vs_predicted.png`)
+- **What It Shows:** Scatter plot of actual vs. predicted `Global_active_power` (`kW`) across all `4,558` unseen test hours for `HistGradientBoosting (winner)`, with the ideal `Predicted = Actual` dashed diagonal line.
+- **Plain-Language Interpretation:** Most points cluster tightly around the diagonal at low-to-medium loads (`0.2–2.5 kW`), showing strong accuracy (`RMSE = 0.4441 kW`, `R² = 0.6087`), with slight under-prediction on rare sudden spikes above `3.5 kW`.
+
+### 4. Feature Correlation Heatmap (`outputs/figures/04_correlation_heatmap.png`)
+- **What It Shows:** Pearson correlation matrix computed strictly on `train_1h.csv` across `target_next_1h` and key lag, rolling, sub-metering, voltage, and calendar features.
+- **Plain-Language Interpretation:** Recent past power (`lag_1h` `r = +0.72`, `rolling_mean_3h` `r = +0.57`) and water-heater/AC sub-metering (`Sub_metering_3_t` `r = +0.45`) have the strongest positive links with next-hour usage, while `Voltage_t` has a mild negative correlation (`r = -0.29`).
+
+### 5. Residual Distribution Plot (`outputs/figures/05_residual_distribution.png`)
+- **What It Shows:** Histogram and KDE curve of test-set prediction errors (`Residual = Actual − Predicted` in `kW`) for `HistGradientBoosting (winner)`.
+- **Plain-Language Interpretation:** Errors peak sharply around `0.0 kW` (`mean = -0.0237 kW`, `median = -0.0572 kW`), proving the model is nearly unbiased; the light right tail comes from unpredictable appliance turn-ons.
+
+### 6. Model Comparison Bar Chart (`outputs/figures/06_model_comparison_bar.png`)
+- **What It Shows:** Side-by-side comparison of `MAE` (`kW`), `RMSE` (`kW`), and `R²` across all 5 evaluated models on `test_1h.csv`.
+- **Plain-Language Interpretation:** `HistGradientBoosting` wins across every metric (`RMSE = 0.444 kW`, `MAE = 0.306 kW`, `R² = 0.609`), followed closely by `RandomForest` (`RMSE = 0.448 kW`), with pruned `DecisionTree` (`0.486 kW`), `Ridge` (`0.497 kW`), and `LinearRegression` (`0.497 kW`) trailing.

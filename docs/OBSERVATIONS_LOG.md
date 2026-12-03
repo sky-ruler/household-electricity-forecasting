@@ -151,3 +151,26 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 ### Feature-Group Progression & Overfitting Findings
 - **Feature Progression:** `F1_lags_only` (`0.575069`) -> `F2_lags_rolling` (`0.573160`) -> `F3_lags_rolling_calendar` (`0.536569`) -> `F4_all_23_features` (`0.512746`). Biggest single jump came from adding calendar/cyclical features (`F2 -> F3`), followed by adding past electrical/sub-metering readings (`F3 -> F4`).
 - **Overfitting Proof:** Unpruned `DecisionTree` (`max_depth=None, min_samples_leaf=1`) hit `Train_RMSE = 0.000000` across all 4 feature groups while scoring `Val_RMSE = 0.8170` to `0.8501` (`R2 = 0.0886` to `0.1581`). Similarly, `RandomForest` with `min_samples_leaf=1, max_depth=18` overfit (`Train_RMSE = 0.2315`, `Val_RMSE = 0.5260`) compared to `min_samples_leaf=10` (`Val_RMSE = 0.5227`).
+
+---
+
+## Stage 7: Final Test Evaluation, Remaining 4 Plots & Leakage Proof (2026-12-04)
+
+### Script & Outputs
+- **Script:** `notebooks/04_final_eval_and_plots_part2.py` (trained locked models on `train_1h + val_1h` = `28,376` rows; evaluated ONCE on `test_1h.csv` = `4,558` rows).
+- **Tables:** `outputs/tables/05_final_test_metrics.csv`, `outputs/tables/06_leakage_comparison.csv`.
+- **Figures:** `03_actual_vs_predicted.png`, `04_correlation_heatmap.png`, `05_residual_distribution.png`, `06_model_comparison_bar.png`.
+
+### Final Test Metrics & Residuals
+- **`HistGradientBoosting (winner)`:** `MAE = 0.305830`, `MSE = 0.197243`, `RMSE = 0.444121`, `R2 = 0.608668`, `Adjusted_R2 = 0.606682`.
+- **`RandomForest (100 trees, depth=18, leaf=10)`:** `MAE = 0.307528`, `MSE = 0.200445`, `RMSE = 0.447711`, `R2 = 0.602315`, `Adjusted_R2 = 0.600298`.
+- **`DecisionTree (depth=8, leaf=50)`:** `MAE = 0.338880`, `MSE = 0.235796`, `RMSE = 0.485588`, `R2 = 0.532179`, `Adjusted_R2 = 0.529806`.
+- **`Ridge (alpha=10)`:** `MAE = 0.355442`, `MSE = 0.246840`, `RMSE = 0.496830`, `R2 = 0.510267`, `Adjusted_R2 = 0.507783`.
+- **`LinearRegression`:** `MAE = 0.355480`, `MSE = 0.246874`, `RMSE = 0.496864`, `R2 = 0.510200`, `Adjusted_R2 = 0.507716`.
+- **Residuals (`Actual - Predicted`):** `mean = -0.0237 kW`, `median = -0.0572 kW`, `std = 0.4435 kW`, `min = -1.8925 kW`, `max = +3.5303 kW`.
+- **Val-vs-Test Shift Note:** Test RMSE (`0.4441 kW`) is lower than Val RMSE (`0.5127 kW`) because Test (`May–Nov 2010`) covers warmer summer months with lower absolute power swings, while Test $R^2$ (`0.6087` vs `0.6684`) is slightly lower due to lower total variance in summer.
+
+### Leakage Experiment Gap
+- Same-hour WITH `Global_intensity`: `R2 = 0.999113` (Linear) / `0.999103` (HGB), `RMSE = 0.0212 kW` / `0.0213 kW`.
+- Same-hour WITHOUT `Global_intensity`: `R2 = 0.839500`, `RMSE = 0.2853 kW`.
+- Honest 1h-ahead forecasting: `R2 = 0.608668`, `RMSE = 0.4441 kW`.

@@ -83,3 +83,13 @@ Plain-language explanations and viva talking points for core machine learning co
 - **Plain-Language Explanation:** Normal $R^2$ always stays the same or goes up when you add more input columns—even random junk columns! **Adjusted $R^2$** adds a mathematical penalty for the number of features $p$ relative to sample size $n$, so it only increases if a new feature improves predictions more than chance.
 - **In Our Project:** Adding features from `F1` (5) -> `F2` (8) -> `F3` (18) -> `F4` (23) raised `Adjusted_R2` from `0.5825` -> `0.5850` -> `0.6356` -> `0.6669`, proving every feature group earns its keep.
 - **Viva Talking Point:** *"We used Adjusted $R^2$ alongside RMSE on the validation set to verify that all 23 features genuinely improved forecasting accuracy rather than inflating $R^2$."*
+
+## 16. Residuals & Error Analysis
+- **Plain-Language Explanation:** A **residual** is simply `Actual − Predicted` for each hour. If a model is unbiased, residuals should cluster symmetrically around `0.0 kW`. A positive residual (`> 0`) means the household used *more* power than predicted (e.g., an unexpected oven/heater spike); a negative residual (`< 0`) means it used *less* than predicted.
+- **In Our Project:** On `test_1h.csv`, our winning model has `mean residual = -0.0237 kW` (almost zero bias) and `std = 0.4435 kW`, with a light positive tail (`max = +3.5303 kW`) during sudden appliance spikes.
+- **Viva Talking Point:** *"Our residual distribution is centered right near zero (`-0.024 kW`), showing no systematic bias, while the positive tail reflects unpredictable sudden appliance turn-ons."*
+
+## 17. Test Set Discipline & Leakage Proof
+- **Plain-Language Explanation:** **Test set discipline** means locking the test set away until every modeling decision is final, then evaluating **once**—so you never tune hyperparameters to the test set. **Leakage proof** means showing experimentally what happens if a leaky variable sneaks in.
+- **In Our Project:** Same-hour estimation *with* `Global_intensity` gives `R² = 0.9991` (`RMSE = 0.021 kW`) because of $P \approx V \times I / 1000$, whereas removing it drops same-hour `R²` to `0.8395`, and honest 1h-ahead forecasting scores `R² = 0.6087` (`RMSE = 0.444 kW`).
+- **Viva Talking Point:** *"We evaluated on `test_1h.csv` exactly once after locking hyperparameters on validation, and proved that excluding same-hour `Global_intensity` prevents trivial `0.999` physics-law leakage."*

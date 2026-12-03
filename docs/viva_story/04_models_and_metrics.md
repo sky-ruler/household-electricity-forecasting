@@ -24,3 +24,16 @@ In `notebooks/03_model_benchmark_val.py`, we trained **120 configurations** (30 
 - **RMSE (`0.5127 kW`):** Square root of MSE; brings the error back to kilowatts while still penalizing sudden appliance spikes.
 - **$R^2$ (`0.6684`):** Our model explains `66.84%` of the hour-to-hour variance in unseen validation electricity usage.
 - **Adjusted $R^2$ (`0.6669`):** Adjusts $R^2$ for sample size ($n = 4,800$) and feature count ($p = 23$) so adding useless features cannot fake a higher score.
+
+## 4. Final Locked Test-Set Results (`test_1h.csv`, `n = 4,558` hours)
+All 5 models were retrained on combined **Train + Validation (`28,376` rows)** with hyperparameters locked from Stage 6 and evaluated **once** on `test_1h.csv` (`outputs/tables/05_final_test_metrics.csv`):
+
+| Model | Test MAE (kW) | Test MSE ($\text{kW}^2$) | Test RMSE (kW) | Test $R^2$ | Test Adj. $R^2$ |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **HistGradientBoosting (winner)** | **0.3058** | **0.1972** | **0.4441** | **0.6087** | **0.6067** |
+| RandomForest (`100` trees, `depth=18`, `leaf=10`) | 0.3075 | 0.2004 | 0.4477 | 0.6023 | 0.6003 |
+| DecisionTree (`depth=8`, `leaf=50`) | 0.3389 | 0.2358 | 0.4856 | 0.5322 | 0.5298 |
+| Ridge (`alpha=10`) | 0.3554 | 0.2468 | 0.4968 | 0.5103 | 0.5078 |
+| LinearRegression | 0.3555 | 0.2469 | 0.4969 | 0.5102 | 0.5077 |
+
+**Residual & Val-vs-Test Note:** Test MAE (`0.3058 kW`) and RMSE (`0.4441 kW`) are actually *lower* than Validation (`MAE 0.3557`, `RMSE 0.5127`) because the test window (`May–Nov 2010`) includes lower-variance summer months, while $R^2$ (`0.6087` vs `0.6684`) is slightly lower because summer variance itself is smaller. Residuals (`Actual - Predicted`) have `mean = -0.0237 kW` (nearly unbiased) and `std = 0.4435 kW`.
