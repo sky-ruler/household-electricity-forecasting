@@ -1,0 +1,126 @@
+:root {
+  /* Fluid instrument scale across phone (375px), laptop (1440px), projector (1920px) */
+  --scale: 1;
+  --unit: clamp(14px, calc(13px + 0.25vw), 18px);
+  --text-base: calc(var(--unit) * var(--scale));
+  --text-sm: calc(0.875rem * var(--scale));
+  --text-xs: calc(0.75rem * var(--scale));
+  --text-lg: calc(1.25rem * var(--scale));
+  --text-xl: calc(1.75rem * var(--scale));
+  --text-2xl: calc(2.5rem * var(--scale));
+
+  /* Warm-Paper Instrument Palette (Default Light) */
+  --bg: #F6F3EC;
+  --bg-elevated: #FFFDF8;
+  --bg-sunken: #ECE7DC;
+  --ink: #1D1B18;
+  --ink-muted: #5C574E;
+  --border: #D6CFC0;
+  --accent: #B84A27;
+  --accent-cool: #245C73;
+  --accent-ok: #2D6A4F;
+  --accent-warn: #B07219;
+
+  /* Typography */
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  /* Spacing & Radius */
+  --space-1: calc(0.25rem * var(--scale));
+  --space-2: calc(0.5rem * var(--scale));
+  --space-3: calc(0.75rem * var(--scale));
+  --space-4: calc(1rem * var(--scale));
+  --space-6: calc(1.5rem * var(--scale));
+  --space-8: calc(2rem * var(--scale));
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Motion */
+  --ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 260ms;
+}
+
+/* Precision Dark (Warm Graphite) */
+[data-theme="dark"] {
+  --bg: #181715;
+  --bg-elevated: #22201D;
+  --bg-sunken: #12110F;
+  --ink: #F2EDE2;
+  --ink-muted: #A8A092;
+  --border: #36322C;
+  --accent: #E07A57;
+  --accent-cool: #68A4BE;
+  --accent-ok: #52B788;
+  --accent-warn: #E09F3E;
+}
+
+/* Present Mode Multiplier (toggled via 'P' key) */
+[data-present="true"] {
+  --scale: 1.18;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--text-base);
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur-med) var(--ease-instrument), color var(--dur-med) var(--ease-instrument);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.mono-tabular,
+code,
+pre {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Meter Readout & Guard-Digit Styling */
+.meter-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15em;
+}
+
+.meter-readout .guard-digit {
+  opacity: 0.55;
+  font-size: 0.85em;
+}
+
+.meter-readout .unit {
+  font-family: var(--font-sans);
+  font-size: 0.65em;
+  color: var(--ink-muted);
+  margin-left: 0.25em;
+}
+
+/* Zero-motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
