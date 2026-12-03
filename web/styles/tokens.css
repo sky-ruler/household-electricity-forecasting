@@ -192,6 +192,29 @@ pre {
   transition: stroke var(--dur-fast) var(--ease-instrument), stroke-width var(--dur-fast) var(--ease-instrument);
 }
 
+/* Scroll-reveal storytelling chapters */
+.story-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 320ms var(--ease-instrument), transform 320ms var(--ease-instrument);
+}
+
+.story-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.story-bar {
+  transition: width 420ms var(--ease-instrument), background-color 220ms var(--ease-instrument);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .nav-desktop {
   display: flex;
   gap: 0.35rem;
