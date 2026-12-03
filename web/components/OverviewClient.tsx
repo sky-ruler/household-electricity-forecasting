@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import type { MetaData } from "@/lib/data/schemas";
+import { TechPopover } from "./TechPopover";
 
 interface OverviewClientProps {
   meta: MetaData;
@@ -40,14 +41,12 @@ const ROUTE_CARDS = [
 ];
 
 export function OverviewClient({ meta }: OverviewClientProps) {
-  const [showTechnical, setShowTechnical] = useState(false);
-
   return (
     <div className="page-container page-enter">
       {/* Spacious Hero Thesis */}
       <section data-section="overview-hero" style={{ marginBottom: "clamp(3rem, 6vw, 4.5rem)" }}>
         <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-          {meta.group} · {meta.dataset}
+          {meta.group} · Household Electricity Forecasting
         </p>
         <h1
           style={{
@@ -69,7 +68,7 @@ export function OverviewClient({ meta }: OverviewClientProps) {
           <Link
             href="/leakage"
             style={{
-              padding: "0.65rem 1.15rem",
+              padding: "0.65rem 1.2rem",
               borderRadius: "var(--radius-sm)",
               backgroundColor: "var(--accent)",
               color: "#fff",
@@ -80,26 +79,13 @@ export function OverviewClient({ meta }: OverviewClientProps) {
           >
             Start Guided Tour →
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowTechnical((v) => !v)}
-            className="mono-tabular"
-            style={{
-              padding: "0.65rem 1rem",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid var(--border)",
-              backgroundColor: "var(--bg-elevated)",
-              color: "var(--ink)",
-              cursor: "pointer",
-              fontSize: "var(--text-xs)",
-            }}
-          >
-            {showTechnical ? "Hide exact 6-decimal details" : "Show exact 6-decimal & technical details"}
-          </button>
+          <span style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Hover or click any <span className="mono-tabular" style={{ borderBottom: "1px dashed var(--border)" }}>spec</span> tag for exact numbers.
+          </span>
         </div>
       </section>
 
-      {/* 3 Spacious Summary Metrics */}
+      {/* 3 Spacious Summary Metrics in Plain English + TechPopover */}
       <section
         data-section="overview-metrics"
         style={{
@@ -117,19 +103,21 @@ export function OverviewClient({ meta }: OverviewClientProps) {
             borderRadius: "var(--radius-md)",
           }}
         >
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>Forecast Accuracy (Unseen Test)</div>
+          <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Honest 1-Hour Forecast
+            <TechPopover label="spec" title="Exact Test R² & Adjusted R²">
+              <div>R² = {meta.winner_test_r2.toFixed(6)}</div>
+              <div>Adjusted R² = {meta.winner_test_adj_r2.toFixed(6)}</div>
+              <div>Model: {meta.winner_model}</div>
+              <div>Predictors: {meta.num_features} (F4_all_23_features)</div>
+            </TechPopover>
+          </div>
           <div className="meter-readout" style={{ fontSize: "var(--text-2xl)", fontWeight: 700, margin: "0.35rem 0", color: "var(--accent)" }}>
-            {(meta.winner_test_r2 * 100).toFixed(1)}%
-            <span className="unit">variance explained</span>
+            {meta.winner_test_r2.toFixed(2)} R²
           </div>
           <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            Honest 1-hour-ahead prediction using {meta.num_features} past &amp; calendar features.
+            Explains {(meta.winner_test_r2 * 100).toFixed(1)}% of next-hour usage using past &amp; time clues only.
           </p>
-          {showTechnical && (
-            <div className="mono-tabular" style={{ marginTop: "0.6rem", fontSize: "0.72rem", color: "var(--ink)" }}>
-              R² = {meta.winner_test_r2.toFixed(6)} · Adj R² = {meta.winner_test_adj_r2.toFixed(6)}
-            </div>
-          )}
         </div>
 
         <div
@@ -140,19 +128,21 @@ export function OverviewClient({ meta }: OverviewClientProps) {
             borderRadius: "var(--radius-md)",
           }}
         >
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>Typical Hourly Error</div>
+          <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Typical Error
+            <TechPopover label="spec" title="Exact Test Error Metrics">
+              <div>RMSE = {meta.winner_test_rmse.toFixed(6)} kW</div>
+              <div>MAE = {meta.winner_test_mae.toFixed(6)} kW</div>
+              <div>Target: {meta.target}</div>
+            </TechPopover>
+          </div>
           <div className="meter-readout" style={{ fontSize: "var(--text-2xl)", fontWeight: 700, margin: "0.35rem 0" }}>
-            ±{meta.winner_test_mae.toFixed(2)}
-            <span className="unit">kW (MAE)</span>
+            {meta.winner_test_rmse.toFixed(2)}
+            <span className="unit">kW (RMSE)</span>
           </div>
           <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            Best model: HistGradientBoosting, outperforming Random Forest &amp; Linear models.
+            Average miss is ±{meta.winner_test_mae.toFixed(2)} kW across 4,558 unseen test hours.
           </p>
-          {showTechnical && (
-            <div className="mono-tabular" style={{ marginTop: "0.6rem", fontSize: "0.72rem", color: "var(--ink)" }}>
-              MAE = {meta.winner_test_mae.toFixed(6)} kW · RMSE = {meta.winner_test_rmse.toFixed(6)} kW
-            </div>
-          )}
         </div>
 
         <div
@@ -163,19 +153,22 @@ export function OverviewClient({ meta }: OverviewClientProps) {
             borderRadius: "var(--radius-md)",
           }}
         >
-          <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>Dataset Span</div>
+          <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Raw Meter Readings
+            <TechPopover label="spec" title="Dataset Audit Summary">
+              <div>Dataset: {meta.dataset}</div>
+              <div>Rows: {meta.raw_rows.toLocaleString("en-US")} × {meta.raw_columns} cols</div>
+              <div>Missing &apos;?&apos;: {meta.missing_rows.toLocaleString("en-US")} ({meta.missing_pct}%) across {meta.outage_blocks} outage blocks</div>
+              <div>Range: {meta.raw_start} → {meta.raw_end}</div>
+            </TechPopover>
+          </div>
           <div className="meter-readout" style={{ fontSize: "var(--text-2xl)", fontWeight: 700, margin: "0.35rem 0" }}>
             {meta.raw_rows.toLocaleString("en-US")}
-            <span className="unit">minute rows</span>
+            <span className="unit">rows</span>
           </div>
           <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
             Chronologically split 70/15/15 from Dec 2006 to Nov 2010 with {meta.outage_blocks} outages handled safely.
           </p>
-          {showTechnical && (
-            <div className="mono-tabular" style={{ marginTop: "0.6rem", fontSize: "0.72rem", color: "var(--ink)" }}>
-              {meta.raw_rows.toLocaleString("en-US")} rows · {meta.missing_rows.toLocaleString("en-US")} &apos;?&apos; ({meta.missing_pct}%) · {meta.val_runs_count} val runs
-            </div>
-          )}
         </div>
       </section>
 

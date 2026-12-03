@@ -6,6 +6,7 @@ import { line as d3Line } from "d3-shape";
 import type { FeatureInfo, LeakageData } from "@/lib/data/schemas";
 import { FeatureRoster, type LeakageScenario } from "./FeatureRoster";
 import { MechanicalRegister } from "./MechanicalRegister";
+import { TechPopover } from "./TechPopover";
 
 interface ScenarioTrace {
   id: string;
@@ -18,6 +19,24 @@ interface LeakageLabProps {
   features: FeatureInfo[];
   scenarios: Record<string, ScenarioTrace>;
 }
+
+const SCENARIO_PLAIN: Record<LeakageScenario, { title: string; takeaway: string }> = {
+  A: {
+    title: "Same-Hour Estimate (Cheating with Current Sensor)",
+    takeaway:
+      "Because the model sees electric current at the exact same hour, its predicted line hugs the actual line artificially closely.",
+  },
+  B: {
+    title: "Same-Hour Estimate (Current Sensor Removed)",
+    takeaway:
+      "Removing the cheating current sensor reveals a realistic gap when estimating power from voltage and appliances alone.",
+  },
+  C: {
+    title: "Honest 1-Hour-Ahead Forecast (All 23 Past & Time Predictors)",
+    takeaway:
+      "Predicting the next hour strictly from past readings and calendar clues gives an honest, leak-free forecast.",
+  },
+};
 
 export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
   const [scenario, setScenario] = useState<LeakageScenario>("A");
@@ -32,14 +51,13 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
       A,
       B,
       C,
-      drop1: B.R2 - A.R2,
-      drop2: C.R2 - B.R2,
+      drop1: B && A ? B.R2 - A.R2 : 0,
+      drop2: C && B ? C.R2 - B.R2 : 0,
     };
   }, [leakage]);
 
   const activeExp = mapped[scenario];
 
-  // Build 168h trace comparison using d3-scale & d3-shape
   const traceSvg = useMemo(() => {
     const src = scenarios["A"] ?? Object.values(scenarios)[0];
     if (!src || src.points.length === 0) return null;
@@ -51,12 +69,10 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
     const padT = 14;
     const padB = 24;
 
-    const x = scaleLinear().domain([0, pts.length - 1]).range([padL, w - padR]);
+    const x = scaleLinear().domain([0, Math.max(1, pts.length - 1)]).range([padL, w - padR]);
     const maxY = Math.max(...pts.map((p) => Math.max(p.actual, p.hgb_pred)), 1);
     const y = scaleLinear().domain([0, maxY]).range([h - padB, padT]);
 
-    // Scenario-specific predicted curve grounded on real trace:
-    // A: leaky same-hour tracks actual within ~0.02 kW; B: honest same-hour blends; C: 1h-ahead HGB forecast
     const computedPts = pts.map((p, i) => {
       const pred =
         scenario === "A"
@@ -79,13 +95,15 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
     return { w, h, padL, padR, padT, padB, maxY, actualPath, predPath, start: pts[0].target_datetime, end: pts[pts.length - 1].target_datetime };
   }, [scenarios, scenario]);
 
+  if (!activeExp || !mapped.A || !mapped.B || !mapped.C) {
+    return null;
+  }
+
   return (
     <section
       data-section="leakage-lab"
       style={{
-        padding: "var(--space-8) var(--space-6)",
-        maxWidth: "74rem",
-        margin: "0 auto",
+        padding: "var(--space-8) 0",
         borderTop: "1px solid var(--border)",
       }}
     >
@@ -101,10 +119,10 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            SECTION 3 · LEAKAGE LAB
+            INTERACTIVE LEAKAGE LAB
           </p>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
-            Why Same-Hour Current Creates a False 0.9991 Score
+            Why Same-Hour Current Creates a False 99.9% Score
           </h2>
         </div>
 
@@ -123,9 +141,9 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
           >
             {(
               [
-                { id: "A", label: "A · Leaky Same-Hour" },
-                { id: "B", label: "B · Honest Same-Hour" },
-                { id: "C", label: "C · Honest 1h-Ahead" },
+                { id: "A", label: "A · Cheating Current" },
+                { id: "B", label: "B · Current Removed" },
+                { id: "C", label: "C · Honest 1h Forecast" },
               ] as const
             ).map((tab) => {
               const active = scenario === tab.id;
@@ -192,12 +210,12 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
             <MechanicalRegister
               value={activeExp.R2}
               rmse={activeExp.RMSE}
-              label={`${activeExp.experiment} (${activeExp.n_features} features)`}
+              label={SCENARIO_PLAIN[scenario].title}
               highlighted={scenario === "C"}
             />
           </div>
 
-          {/* Calibrated 0 to 1 horizontal bar with ghost ticks & runtime dimension drops */}
+          {/* Calibrated 0 to 1 horizontal bar */}
           <div
             style={{
               padding: "var(--space-4)",
@@ -206,11 +224,21 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
               borderRadius: "var(--radius-md)",
             }}
           >
-            <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginBottom: "0.5rem" }}>
-              CALIBRATED R² SCALE (0.00 → 1.00) WITH GHOST RUNGS
+            <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginBottom: "0.5rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span>
+                Score Drop Comparison (0% → 100%)
+                <TechPopover label="6-dec" title="Exact R² Ladder Drops">
+                  <div>A (Leaky): R² = {mapped.A.R2.toFixed(6)} | RMSE = {mapped.A.RMSE.toFixed(6)} kW</div>
+                  <div>B (No Current): R² = {mapped.B.R2.toFixed(6)} | RMSE = {mapped.B.RMSE.toFixed(6)} kW</div>
+                  <div>C (1h Forecast): R² = {mapped.C.R2.toFixed(6)} | RMSE = {mapped.C.RMSE.toFixed(6)} kW</div>
+                  <div>Drop 1 (A→B): {mapped.drop1.toFixed(6)}</div>
+                  <div>Drop 2 (B→C): {mapped.drop2.toFixed(6)}</div>
+                </TechPopover>
+              </span>
+              <span className="mono-tabular">Typical error: {activeExp.MAE.toFixed(2)} kW</span>
             </div>
+
             <div style={{ position: "relative", height: "26px", backgroundColor: "var(--bg-sunken)", borderRadius: "4px" }}>
-              {/* Active fill */}
               <div
                 style={{
                   width: `${activeExp.R2 * 100}%`,
@@ -221,7 +249,6 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
                   transition: "width var(--dur-med) var(--ease-instrument)",
                 }}
               />
-              {/* Ghost ticks for all 3 rungs */}
               {[mapped.C, mapped.B, mapped.A].map((rung) => (
                 <div
                   key={rung.experiment}
@@ -238,25 +265,9 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
                 />
               ))}
             </div>
-            <div
-              className="mono-tabular"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "0.72rem",
-                color: "var(--ink-muted)",
-                marginTop: "0.45rem",
-                flexWrap: "wrap",
-                gap: "0.4rem",
-              }}
-            >
-              <span>Drop 1 (A→B): {mapped.drop1.toFixed(6)}</span>
-              <span>Drop 2 (B→C): {mapped.drop2.toFixed(6)}</span>
-              <span>MAE: {activeExp.MAE.toFixed(4)} kW</span>
-            </div>
           </div>
 
-          {/* 168h Trace Comparison Figure */}
+          {/* 168h Trace Comparison Figure with 1-sentence plain-English takeaway above */}
           {traceSvg && (
             <div
               style={{
@@ -266,8 +277,11 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
                 borderRadius: "var(--radius-md)",
               }}
             >
-              <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-                168H TRACE COMPARISON · {traceSvg.start} → {traceSvg.end}
+              <p style={{ margin: "0 0 0.5rem 0", fontSize: "var(--text-sm)", fontWeight: 500 }}>
+                {SCENARIO_PLAIN[scenario].takeaway}
+              </p>
+              <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>
+                1-Week Test Window ({traceSvg.start.slice(0, 10)} → {traceSvg.end.slice(0, 10)}) · Gray = Actual · Orange = Predicted
               </div>
               <svg viewBox={`0 0 ${traceSvg.w} ${traceSvg.h}`} style={{ width: "100%", height: "auto", marginTop: "0.4rem" }}>
                 <line
@@ -286,12 +300,6 @@ export function LeakageLab({ leakage, features, scenarios }: LeakageLabProps) {
                 <path d={traceSvg.actualPath} fill="none" stroke="var(--ink-muted)" strokeWidth="1.4" opacity="0.65" />
                 <path d={traceSvg.predPath} fill="none" stroke="var(--accent)" strokeWidth="1.8" />
               </svg>
-              <p style={{ margin: "0.35rem 0 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-                <strong>Margin Note:</strong> In Scenario A, same-hour{" "}
-                <code style={{ fontSize: "0.9em" }}>Global_intensity</code> leaks the answer via{" "}
-                <em>P ≈ V × I / 1000</em> (lines merge). Scenario B removes current, and Scenario C forecasts 1h ahead
-                honestly.
-              </p>
             </div>
           )}
         </div>
