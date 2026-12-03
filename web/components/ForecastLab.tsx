@@ -31,6 +31,15 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   const [livePred, setLivePred] = useState<number | null>(null);
   const [themeTick, setThemeTick] = useState<number>(0);
   const [editedFeatures, setEditedFeatures] = useState<Record<string, number>>({});
+  const [chartReady, setChartReady] = useState<boolean>(false);
+  const [signalPulse, setSignalPulse] = useState<boolean>(false);
+  const [readoutTick, setReadoutTick] = useState<number>(0);
+
+  const triggerSignalPulse = () => {
+    setSignalPulse(true);
+    setReadoutTick((t) => t + 1);
+    window.setTimeout(() => setSignalPulse(false), 280);
+  };
 
   // What-If Next-Hour Estimator state
   const initPt = forecast[Math.max(0, forecast.length - 24)] ?? forecast[0];
@@ -140,6 +149,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
 
     const buildPlot = () => {
       try {
+        setChartReady(false);
         if (uplotRef.current) {
           uplotRef.current.destroy();
           uplotRef.current = null;
@@ -160,8 +170,9 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
           ],
         };
         uplotRef.current = new uPlot(opts, [xs, actuals, preds], el);
+        setChartReady(true);
       } catch {
-        // Ignore mount race
+        setChartReady(true);
       }
     };
 
@@ -269,6 +280,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
 
   const handleRevealOrPredict = async () => {
     setRevealed(true);
+    triggerSignalPulse();
     if (apiStatus === "live" && activePoint) {
       try {
         const payload = Object.keys(editedFeatures).length > 0 ? editedFeatures : activePoint.features;
@@ -347,14 +359,14 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
           </span>
         </div>
 
-        {/* Clean SVG Flow Illustration */}
+        {/* Clean SVG Flow Illustration with live signal pulse */}
         <svg viewBox="0 0 680 56" style={{ width: "100%", maxWidth: "660px", height: "auto", marginTop: "0.6rem", display: "block" }}>
-          <rect x="4" y="10" width="185" height="36" rx="4" fill="var(--bg-sunken)" stroke="var(--border)" />
+          <rect x="4" y="10" width="185" height="36" rx="4" fill="var(--bg-sunken)" stroke={signalPulse ? "var(--accent)" : "var(--border)"} />
           <text x="96" y="32" textAnchor="middle" fontSize="11" fill="var(--ink)" className="mono-tabular">Past 23 Meter Signals</text>
-          <line x1="189" y1="28" x2="232" y2="28" stroke="var(--accent-cool)" strokeWidth="2" />
-          <rect x="232" y="10" width="215" height="36" rx="4" fill="var(--bg-sunken)" stroke="var(--border)" />
+          <line x1="189" y1="28" x2="232" y2="28" className="signal-line" stroke={signalPulse ? "var(--accent)" : "var(--accent-cool)"} strokeWidth={signalPulse ? "3.2" : "2"} />
+          <rect x="232" y="10" width="215" height="36" rx="4" fill="var(--bg-sunken)" stroke={signalPulse ? "var(--accent)" : "var(--border)"} />
           <text x="339" y="32" textAnchor="middle" fontSize="11" fill="var(--ink)" className="mono-tabular">HistGradientBoosting Model</text>
-          <line x1="447" y1="28" x2="490" y2="28" stroke="var(--accent)" strokeWidth="2" />
+          <line x1="447" y1="28" x2="490" y2="28" className="signal-line" stroke={signalPulse ? "var(--accent)" : "var(--accent)"} strokeWidth={signalPulse ? "3.2" : "2"} />
           <rect x="490" y="10" width="185" height="36" rx="4" fill="var(--accent)" />
           <text x="582" y="32" textAnchor="middle" fontSize="11" fill="#fff" className="mono-tabular">Next-Hour kW Forecast</text>
         </svg>
@@ -452,6 +464,7 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
               </div>
             </div>
 
+            {!chartReady && <div className="skeleton-shimmer" style={{ width: "100%", height: "240px", marginBottom: "0.5rem" }} />}
             <div ref={chartWrapRef} style={{ width: "100%" }} />
 
             <div style={{ marginTop: "var(--space-3)" }}>
@@ -727,7 +740,8 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
 
             {/* Instant readout right at top of What-If card */}
             <div
-              className="mono-tabular"
+              key={readoutTick}
+              className="mono-tabular readout-flash"
               style={{
                 padding: "0.65rem 0.85rem",
                 backgroundColor: "var(--bg-sunken)",
@@ -754,21 +768,21 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
               <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
                 <span>Previous Hour Usage: <strong>{whatIfLag1.toFixed(2)} kW</strong></span>
-                <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag1} onChange={(e) => setWhatIfLag1(Number(e.target.value))} />
+                <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag1} onChange={(e) => { setWhatIfLag1(Number(e.target.value)); triggerSignalPulse(); }} />
               </label>
               <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
                 <span>24h Ago Usage: <strong>{whatIfLag24.toFixed(2)} kW</strong></span>
-                <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag24} onChange={(e) => setWhatIfLag24(Number(e.target.value))} />
+                <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag24} onChange={(e) => { setWhatIfLag24(Number(e.target.value)); triggerSignalPulse(); }} />
               </label>
               <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
                 <span>Hour of Day: <strong>{String(whatIfHour).padStart(2, "0")}:00</strong></span>
-                <input type="range" min={0} max={23} step={1} value={whatIfHour} onChange={(e) => setWhatIfHour(Number(e.target.value))} />
+                <input type="range" min={0} max={23} step={1} value={whatIfHour} onChange={(e) => { setWhatIfHour(Number(e.target.value)); triggerSignalPulse(); }} />
               </label>
               <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
                 <span>Day of Week</span>
                 <select
                   value={whatIfDow}
-                  onChange={(e) => setWhatIfDow(Number(e.target.value))}
+                  onChange={(e) => { setWhatIfDow(Number(e.target.value)); triggerSignalPulse(); }}
                   style={{
                     padding: "0.35rem 0.5rem",
                     borderRadius: "var(--radius-sm)",
