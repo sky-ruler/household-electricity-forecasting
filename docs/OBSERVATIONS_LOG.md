@@ -131,3 +131,23 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 - **Monthly Seasonality:** Highest in **December** (`1.5191 kW`) and **January** (`1.4721 kW`); lowest in **August** (`0.5655 kW`) and **July** (`0.6938 kW`).
 - **Top Correlations with `target_next_1h`:** `lag_1h` (`+0.7190`), `rolling_mean_3h` (`+0.5690`), `lag_2h` (`+0.4724`), `lag_168h` (`+0.4577`), `Sub_metering_3_t` (`+0.4474`), `lag_24h` (`+0.4346`).
 - **Matplotlib Note:** Script executed cleanly with `Agg` non-interactive backend and zero warnings.
+
+---
+
+## Stage 6: Systematic Model & Feature-Group Benchmark on Validation Split (2026-12-04)
+
+### Script, Runtime & Outputs
+- **Script:** `notebooks/03_model_benchmark_val.py` (`train_1h.csv`: `23,576` rows; `val_1h.csv`: `4,800` rows; `test_1h.csv` untouched).
+- **Total Runs:** `120` configurations (`30` model configs × `4` feature groups) completed in **`71.23s`** on 14-core / 20-thread CPU with zero warnings or memory issues.
+- **Results Table:** `outputs/tables/04_val_benchmark_results.csv`.
+
+### Validation Winner & Family Comparison (All Best on `F4_all_23_features`)
+1. **`HistGradientBoosting` (`max_iter=200, max_depth=6, lr=0.05`):** `Train_RMSE = 0.4584`, `Val MAE = 0.355734`, `MSE = 0.262908`, `RMSE = 0.512746`, `R2 = 0.668446`, `Adjusted_R2 = 0.666850` (`3.381s`).
+2. **`RandomForest` (`n_estimators=100, max_depth=18, min_samples_leaf=10`):** `Train_RMSE = 0.4160`, `Val MAE = 0.358664`, `MSE = 0.273206`, `RMSE = 0.522691`, `R2 = 0.655461`, `Adjusted_R2 = 0.653801` (`1.677s`).
+3. **`DecisionTree` (`max_depth=8, min_samples_leaf=50`):** `Train_RMSE = 0.5514`, `Val MAE = 0.385947`, `MSE = 0.319258`, `RMSE = 0.565029`, `R2 = 0.597384`, `Adjusted_R2 = 0.595445` (`0.136s`).
+4. **`Ridge` (`alpha=10.0`, scaled):** `Train_RMSE = 0.5889`, `Val MAE = 0.414153`, `MSE = 0.333735`, `RMSE = 0.577698`, `R2 = 0.579128`, `Adjusted_R2 = 0.577101` (`0.017s`).
+5. **`LinearRegression` (scaled):** `Train_RMSE = 0.5889`, `Val MAE = 0.414134`, `MSE = 0.333742`, `RMSE = 0.577704`, `R2 = 0.579119`, `Adjusted_R2 = 0.577092` (`0.034s`).
+
+### Feature-Group Progression & Overfitting Findings
+- **Feature Progression:** `F1_lags_only` (`0.575069`) -> `F2_lags_rolling` (`0.573160`) -> `F3_lags_rolling_calendar` (`0.536569`) -> `F4_all_23_features` (`0.512746`). Biggest single jump came from adding calendar/cyclical features (`F2 -> F3`), followed by adding past electrical/sub-metering readings (`F3 -> F4`).
+- **Overfitting Proof:** Unpruned `DecisionTree` (`max_depth=None, min_samples_leaf=1`) hit `Train_RMSE = 0.000000` across all 4 feature groups while scoring `Val_RMSE = 0.8170` to `0.8501` (`R2 = 0.0886` to `0.1581`). Similarly, `RandomForest` with `min_samples_leaf=1, max_depth=18` overfit (`Train_RMSE = 0.2315`, `Val_RMSE = 0.5260`) compared to `min_samples_leaf=10` (`Val_RMSE = 0.5227`).

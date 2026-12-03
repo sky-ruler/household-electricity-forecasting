@@ -69,3 +69,17 @@ Plain-language explanations and viva talking points for core machine learning co
 - **Plain-Language Explanation:** **Daily load profile** is how electricity usage rises and falls over 24 hours (low at night, high at breakfast and dinner). **Seasonality** is how usage shifts across months of the year (higher in winter for heating/lighting, lower in summer).
 - **In Our Project:** In the training set, usage bottoms out at `03:00` (`0.44 kW`), peaks at `21:00` (`1.92 kW`), and is nearly 3× higher in December (`1.52 kW`) than in August (`0.57 kW`).
 - **Viva Talking Point:** *"Our EDA confirmed strong daily and yearly seasonality—evening peaks at 8–9 PM and winter peaks in December–January—which directly justifies our `hour_sin/cos`, `month_sin/cos`, `lag_24h`, and `lag_168h` features."*
+
+## 13. Bias-Variance Tradeoff & Overfitting
+- **Plain-Language Explanation:** **Underfitting (high bias)** happens when a model is too simple to capture real patterns (like a straight line trying to fit complex evening spikes). **Overfitting (high variance)** happens when a model is too flexible and memorizes random noise in the training set instead of general patterns.
+- **In Our Project:** An unpruned `DecisionTree` (`max_depth=None, min_samples_leaf=1`) achieved `Train_RMSE = 0.0000` (100% memorization!) but scored `Val_RMSE = 0.8170` (`R2 = 0.1581`). Pruning it to `max_depth=8, min_samples_leaf=50` raised `Train_RMSE` to `0.5514` while slashing `Val_RMSE` to `0.5650`.
+- **Viva Talking Point:** *"We proved overfitting directly on our validation split: an unpruned Decision Tree memorized the training set with zero error but collapsed on validation, whereas limiting tree depth and leaf size dramatically improved generalization."*
+
+## 14. Tree Ensembles vs. Linear Models
+- **Plain-Language Explanation:** **Linear models** (`LinearRegression`, `Ridge`) add up weighted features in a straight line—great as a fast baseline, but they struggle with non-linear interactions (e.g., "if it's 8 PM AND winter AND water heater was just on"). **Tree ensembles** combine many decision trees: **Random Forest** averages many deep trees in parallel (bagging) to reduce variance, while **Gradient Boosting** (`HistGradientBoostingRegressor`) builds shallow trees sequentially, each fixing the previous trees' mistakes.
+- **Viva Talking Point:** *"Gradient Boosting outperformed Random Forest and Linear/Ridge models on validation (`RMSE 0.5127` vs `0.5227` and `0.5777`) because sequential tree boosting captures non-linear interactions between time-of-day and appliance usage."*
+
+## 15. Adjusted $R^2$ & Feature Selection
+- **Plain-Language Explanation:** Normal $R^2$ always stays the same or goes up when you add more input columns—even random junk columns! **Adjusted $R^2$** adds a mathematical penalty for the number of features $p$ relative to sample size $n$, so it only increases if a new feature improves predictions more than chance.
+- **In Our Project:** Adding features from `F1` (5) -> `F2` (8) -> `F3` (18) -> `F4` (23) raised `Adjusted_R2` from `0.5825` -> `0.5850` -> `0.6356` -> `0.6669`, proving every feature group earns its keep.
+- **Viva Talking Point:** *"We used Adjusted $R^2$ alongside RMSE on the validation set to verify that all 23 features genuinely improved forecasting accuracy rather than inflating $R^2$."*
