@@ -56,3 +56,30 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 - **`.venv` Size:** `613.90 MB` on disk.
 - **Disk Space:** `C:` free disk space went from `63.34 GB` (Stage 1) to `58.29 GB` (Stage 2) due to `.venv` and pip's download cache.
 - **Memory:** `7.99 GB` available RAM out of `23.71 GB` total. Keep memory usage in mind when loading the 2M+ row dataset into `pandas` (using `float32` or explicit dtypes if needed).
+
+---
+
+## Stage 3: Raw Dataset Audit (2026-12-04)
+
+### Dimensions, Memory & Chronology
+- **Script:** `notebooks/00_raw_data_audit.py` (read-only; `household_power_consumption.txt` untouched).
+- **Summary Table:** `outputs/tables/01_raw_data_audit.csv`.
+- **Shape:** `2,075,259` rows × `9` columns (`Date`, `Time`, `Global_active_power`, `Global_reactive_power`, `Voltage`, `Global_intensity`, `Sub_metering_1`, `Sub_metering_2`, `Sub_metering_3`).
+- **RAM Footprint (`deep=True`):** `369.99 MB` (`387,965,784` bytes) with `Date`/`Time` as `str` and numeric columns as `float64`.
+- **Date Range:** `2006-12-16 17:24:00` to `2010-11-26 21:02:00`.
+- **Chronological Integrity:** Strictly monotonic increasing (`True`), `0` duplicate timestamps, `0` duplicate rows, `0` skipped minutes (`2,075,258` transitions, all exactly 1 minute).
+
+### Missing Values (`?`) & Outage Blocks
+- **Missing Count:** Exactly `25,979` rows (`1.2518%`) have `?` in **all 7 numeric columns simultaneously**; `Date` and `Time` have `0` missing values.
+- **Contiguous Outages:** `71` contiguous missing blocks total. Longest blocks:
+  - `2010-08-17 21:02:00` to `2010-08-22 21:27:00` (`7,226` mins / `120.4` hrs)
+  - `2010-09-25 03:56:00` to `2010-09-28 19:12:00` (`5,237` mins / `87.3` hrs)
+  - `2007-04-28 00:21:00` to `2007-04-30 14:23:00` (`3,723` mins / `62.0` hrs)
+  - `2009-06-13 00:30:00` to `2009-06-15 07:34:00` (`3,305` mins / `55.1` hrs)
+  - `2010-01-12 14:53:00` to `2010-01-14 19:01:00` (`3,129` mins / `52.1` hrs)
+- **Stage 4 Implication:** `2010-08` and `2010-09` have large multi-day outages near the end of the dataset (likely in the chronological test set), so we must handle missing blocks carefully without leaking across time.
+
+### Summary Statistics & Leakage Verification
+- **Negative Values:** `0` across all 7 numeric columns.
+- **`Global_active_power`:** `min = 0.076`, `median = 0.602`, `mean = 1.091615`, `max = 11.122`, `std = 1.057294` kW (right-skewed).
+- **Pearson Correlations with `Global_active_power`:** `Global_intensity = 0.998889` (physics-formula leakage confirmed), `Sub_metering_3 = 0.638555`, `Sub_metering_1 = 0.484401`, `Sub_metering_2 = 0.434569`, `Voltage = -0.399762`, `Global_reactive_power = 0.247017`.
