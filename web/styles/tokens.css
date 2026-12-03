@@ -56,11 +56,6 @@
   --accent-warn: #E09F3E;
 }
 
-/* Present Mode Multiplier (toggled via 'P' key) */
-[data-present="true"] {
-  --scale: 1.18;
-}
-
 *,
 *::before,
 *::after {

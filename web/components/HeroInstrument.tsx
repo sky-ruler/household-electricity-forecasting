@@ -69,13 +69,11 @@ export function HeroInstrument({ meta, leakage, beats, scenarios }: HeroInstrume
     return () => window.clearInterval(id);
   }, [playing, beats.length]);
 
-  // Keyboard navigation: Right/Left arrow stepping in Present Mode, Esc jumps to final state
+  // Keyboard navigation: Right/Left arrow stepping, Esc jumps to final state
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-      const isPresent = document.documentElement.getAttribute("data-present") === "true";
 
       if (e.key === "Escape") {
         setPlaying(false);
@@ -83,11 +81,11 @@ export function HeroInstrument({ meta, leakage, beats, scenarios }: HeroInstrume
         return;
       }
 
-      if (isPresent && e.key === "ArrowRight") {
+      if (e.key === "ArrowRight") {
         e.preventDefault();
         setPlaying(false);
         setBeatIdx((prev) => Math.min(beats.length - 1, prev + 1));
-      } else if (isPresent && e.key === "ArrowLeft") {
+      } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         setPlaying(false);
         setBeatIdx((prev) => Math.max(0, prev - 1));

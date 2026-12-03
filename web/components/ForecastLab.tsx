@@ -30,6 +30,14 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   const [themeTick, setThemeTick] = useState<number>(0);
   const [editedFeatures, setEditedFeatures] = useState<Record<string, number>>({});
 
+  // What-If Next-Hour Estimator state
+  const initPt = forecast[Math.max(0, forecast.length - 24)] ?? forecast[0];
+  const [whatIfLag1, setWhatIfLag1] = useState<number>(initPt?.features["lag_1h"] ?? 1.0);
+  const [whatIfLag24, setWhatIfLag24] = useState<number>(initPt?.features["lag_24h"] ?? 1.0);
+  const [whatIfHour, setWhatIfHour] = useState<number>(Math.round(initPt?.features["hour"] ?? 18));
+  const [whatIfDow, setWhatIfDow] = useState<number>(Math.round(initPt?.features["day_of_week"] ?? 0));
+  const [whatIfResult, setWhatIfResult] = useState<{ pred: number; mode: "live" | "baseline" } | null>(null);
+
   const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
   // Ping /health on load with 2.5s timeout
@@ -186,7 +194,53 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     setSelectedIdx(idx);
     setRevealed(false);
     setLivePred(null);
-    setEditedFeatures(forecast[idx]?.features ?? {});
+    const pt = forecast[idx];
+    setEditedFeatures(pt?.features ?? {});
+    if (pt) {
+      setWhatIfLag1(pt.features["lag_1h"] ?? 1.0);
+      setWhatIfLag24(pt.features["lag_24h"] ?? 1.0);
+      setWhatIfHour(Math.round(pt.features["hour"] ?? 18));
+      setWhatIfDow(Math.round(pt.features["day_of_week"] ?? 0));
+      setWhatIfResult(null);
+    }
+  };
+
+  const handleEstimateWhatIf = async () => {
+    const base = { ...(activePoint?.features ?? {}) };
+    base["lag_1h"] = whatIfLag1;
+    base["lag_24h"] = whatIfLag24;
+    base["hour"] = whatIfHour;
+    base["day_of_week"] = whatIfDow;
+    base["is_weekend"] = whatIfDow >= 5 ? 1 : 0;
+    base["hour_sin"] = Math.sin((2 * Math.PI * whatIfHour) / 24);
+    base["hour_cos"] = Math.cos((2 * Math.PI * whatIfHour) / 24);
+    base["dow_sin"] = Math.sin((2 * Math.PI * whatIfDow) / 7);
+    base["dow_cos"] = Math.cos((2 * Math.PI * whatIfDow) / 7);
+
+    if (apiStatus === "live") {
+      try {
+        const res = await fetch(`${apiBase}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ features: base }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { prediction_kw?: number };
+          if (typeof data.prediction_kw === "number") {
+            setWhatIfResult({ pred: data.prediction_kw, mode: "live" });
+            return;
+          }
+        }
+      } catch {
+        // Fall back to transparent baseline below
+      }
+    }
+
+    // Transparent offline baseline estimate anchored to lag_1h, lag_24h, evening peak & weekend bump
+    const eveningBoost = whatIfHour >= 18 && whatIfHour <= 22 ? 0.25 : whatIfHour >= 1 && whatIfHour <= 5 ? -0.15 : 0;
+    const weekendBoost = whatIfDow >= 5 ? 0.08 : 0;
+    const est = Math.max(0.1, 0.72 * whatIfLag1 + 0.20 * whatIfLag24 + 0.08 + eveningBoost + weekendBoost);
+    setWhatIfResult({ pred: est, mode: "baseline" });
   };
 
   const handleRevealOrPredict = async () => {
@@ -585,6 +639,115 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
             <span>23:00</span>
           </div>
         </div>
+      </div>
+
+      {/* What-If Next-Hour Estimator */}
+      <div
+        style={{
+          marginTop: "var(--space-6)",
+          padding: "var(--space-4)",
+          backgroundColor: "var(--bg-elevated)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius-md)",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.35rem" }}>
+          <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>What-If Next-Hour Estimator</span>
+          <button
+            type="button"
+            onClick={() => handleSelectPoint(selectedIdx)}
+            className="mono-tabular"
+            style={{
+              padding: "0.25rem 0.6rem",
+              fontSize: "0.72rem",
+              borderRadius: "var(--radius-sm)",
+              border: "1px solid var(--border)",
+              backgroundColor: "var(--bg)",
+              color: "var(--ink)",
+              cursor: "pointer",
+            }}
+          >
+            Reset to selected test hour
+          </button>
+        </div>
+        <p style={{ margin: "0 0 0.8rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+          Adjust the key drivers below to see how next-hour demand responds—uses the live FastAPI model when online, or a transparent lag-weighted baseline when offline.
+        </p>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--space-4)", alignItems: "end" }}>
+          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+            <span>Previous Hour Usage: <strong>{whatIfLag1.toFixed(2)} kW</strong></span>
+            <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag1} onChange={(e) => setWhatIfLag1(Number(e.target.value))} />
+          </label>
+          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+            <span>24h Ago Usage: <strong>{whatIfLag24.toFixed(2)} kW</strong></span>
+            <input type="range" min={0.1} max={6.5} step={0.05} value={whatIfLag24} onChange={(e) => setWhatIfLag24(Number(e.target.value))} />
+          </label>
+          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+            <span>Hour of Day: <strong>{String(whatIfHour).padStart(2, "0")}:00</strong></span>
+            <input type="range" min={0} max={23} step={1} value={whatIfHour} onChange={(e) => setWhatIfHour(Number(e.target.value))} />
+          </label>
+          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+            <span>Day of Week</span>
+            <select
+              value={whatIfDow}
+              onChange={(e) => setWhatIfDow(Number(e.target.value))}
+              style={{
+                padding: "0.35rem 0.5rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                fontSize: "var(--text-xs)",
+              }}
+            >
+              {DAY_NAMES.map((d, idx) => (
+                <option key={d} value={idx}>{d}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={handleEstimateWhatIf}
+            className="mono-tabular"
+            style={{
+              padding: "0.5rem 0.9rem",
+              borderRadius: "var(--radius-sm)",
+              border: "none",
+              backgroundColor: "var(--accent-cool)",
+              color: "#fff",
+              cursor: "pointer",
+              fontSize: "var(--text-xs)",
+              fontWeight: 600,
+            }}
+          >
+            Estimate Next Hour
+          </button>
+        </div>
+
+        {whatIfResult && (
+          <div
+            className="mono-tabular"
+            style={{
+              marginTop: "var(--space-3)",
+              padding: "0.6rem 0.85rem",
+              backgroundColor: "var(--bg-sunken)",
+              borderRadius: "var(--radius-sm)",
+              display: "flex",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "0.5rem",
+              fontSize: "var(--text-xs)",
+            }}
+          >
+            <span>
+              Estimated Next-Hour Usage: <strong style={{ color: "var(--accent)", fontSize: "var(--text-base)" }}>{whatIfResult.pred.toFixed(2)} kW</strong>
+            </span>
+            <span style={{ color: "var(--ink-muted)" }}>
+              {whatIfResult.mode === "live" ? "● Live FastAPI HistGradientBoosting prediction" : "○ Offline transparent baseline estimate (backend offline)"}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

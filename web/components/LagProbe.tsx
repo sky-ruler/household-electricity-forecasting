@@ -84,8 +84,6 @@ export function LagProbe({ outages }: LagProbeProps) {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const isPresent = document.documentElement.getAttribute("data-present") === "true";
-      if (isPresent) return; // Don't steal arrows from Present Mode
 
       const H = 3600 * 1000;
       if (e.key === "ArrowRight") {
