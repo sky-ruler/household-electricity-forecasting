@@ -48,8 +48,13 @@ export function CommandPalette({ viva }: CommandPaletteProps) {
         setOpen(false);
       }
     };
+    const onOpenEvent = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("open-viva-search", onOpenEvent);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("open-viva-search", onOpenEvent);
+    };
   }, [open]);
 
   if (!open) return null;

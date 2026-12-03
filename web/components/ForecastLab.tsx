@@ -38,6 +38,29 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
   const [whatIfDow, setWhatIfDow] = useState<number>(Math.round(initPt?.features["day_of_week"] ?? 0));
   const [whatIfResult, setWhatIfResult] = useState<{ pred: number; mode: "live" | "baseline" } | null>(null);
 
+  // Compare Two Hours state (dynamic Calm Overnight vs Peak Evening presets)
+  const comparePresets = useMemo(() => {
+    let calmIdx = 0;
+    let calmMin = Infinity;
+    let peakIdx = 0;
+    let peakMax = -1;
+    forecast.forEach((p, idx) => {
+      const hr = Math.round(p.features["hour"] ?? 0);
+      if (hr >= 1 && hr <= 5 && p.actual < calmMin) {
+        calmMin = p.actual;
+        calmIdx = idx;
+      }
+      if (hr >= 18 && hr <= 22 && p.actual > peakMax) {
+        peakMax = p.actual;
+        peakIdx = idx;
+      }
+    });
+    return { calmIdx, peakIdx };
+  }, [forecast]);
+
+  const [compareIdxA, setCompareIdxA] = useState<number>(comparePresets.calmIdx);
+  const [compareIdxB, setCompareIdxB] = useState<number>(comparePresets.peakIdx);
+
   const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
   // Ping /health on load with 2.5s timeout
@@ -749,6 +772,83 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
           </div>
         )}
       </div>
+
+      {/* Compare Two Hours Card */}
+      {forecast.length > 1 && (
+        <div
+          style={{
+            marginTop: "var(--space-6)",
+            padding: "var(--space-4)",
+            backgroundColor: "var(--bg-elevated)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-md)",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.35rem" }}>
+            <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>Compare Two Hours Side by Side</span>
+            <button
+              type="button"
+              onClick={() => {
+                setCompareIdxA(comparePresets.calmIdx);
+                setCompareIdxB(comparePresets.peakIdx);
+              }}
+              className="mono-tabular btn-tactile"
+              style={{
+                padding: "0.25rem 0.6rem",
+                fontSize: "0.72rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                cursor: "pointer",
+              }}
+            >
+              Preset: Calm Overnight vs. Peak Evening
+            </button>
+          </div>
+          <p style={{ margin: "0 0 0.8rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Contrast any two unseen test hours to see why quiet overnight baselines are easy to forecast while sudden evening spikes carry larger errors.
+          </p>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)" }}>
+            {[
+              { label: "Hour A", idx: compareIdxA, setIdx: setCompareIdxA },
+              { label: "Hour B", idx: compareIdxB, setIdx: setCompareIdxB },
+            ].map(({ label, idx, setIdx }) => {
+              const pt = forecast[idx] ?? forecast[0];
+              const err = Math.abs(pt.actual - pt.hgb_pred);
+              return (
+                <div
+                  key={label}
+                  style={{
+                    padding: "var(--space-3)",
+                    backgroundColor: "var(--bg-sunken)",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--border)",
+                  }}
+                >
+                  <div className="mono-tabular" style={{ fontSize: "0.72rem", color: "var(--accent)", fontWeight: 600 }}>
+                    {label} · {pt.target_datetime}
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={forecast.length - 1}
+                    value={idx}
+                    onChange={(e) => setIdx(Number(e.target.value))}
+                    style={{ width: "100%", margin: "0.35rem 0" }}
+                  />
+                  <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--text-xs)" }}>
+                    <span>Actual: <strong>{pt.actual.toFixed(2)} kW</strong></span>
+                    <span>Pred: <strong>{pt.hgb_pred.toFixed(2)} kW</strong></span>
+                    <span>|Err|: <strong style={{ color: "var(--accent)" }}>{err.toFixed(2)} kW</strong></span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

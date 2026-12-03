@@ -112,14 +112,16 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
 
           {/* Controls + Mobile Menu Button */}
           <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexShrink: 0 }}>
-            <span className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", whiteSpace: "nowrap" }}>
-              <kbd>/</kbd> Q&amp;A
-            </span>
             <button
               type="button"
-              onClick={toggleTheme}
-              className="mono-tabular"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-viva-search"))}
+              title="Search Viva Q&A (Press /)"
+              aria-label="Search Viva Q&A (Press /)"
+              className="btn-tactile"
               style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
                 padding: "0.35rem 0.65rem",
                 borderRadius: "var(--radius-sm)",
                 border: "1px solid var(--border)",
@@ -127,9 +129,62 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
                 color: "var(--ink)",
                 cursor: "pointer",
                 fontSize: "var(--text-xs)",
+                whiteSpace: "nowrap",
               }}
             >
-              {theme === "light" ? "Dark" : "Daylight"}
+              <span>Search Q&amp;A</span>
+              <kbd
+                className="mono-tabular"
+                style={{
+                  fontSize: "0.68rem",
+                  padding: "0.05rem 0.3rem",
+                  borderRadius: "3px",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg-sunken)",
+                  color: "var(--ink-muted)",
+                }}
+              >
+                /
+              </kbd>
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              aria-label={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              className="btn-tactile"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+                padding: "0.35rem 0.65rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {theme === "light" ? (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+              )}
+              <span>{theme === "light" ? "Dark Mode" : "Light Mode"}</span>
             </button>
             <button
               type="button"

@@ -153,6 +153,19 @@ pre {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
+.btn-tactile {
+  transition: transform var(--dur-fast) var(--ease-instrument), background-color var(--dur-fast) var(--ease-instrument),
+    border-color var(--dur-fast) var(--ease-instrument);
+}
+
+.btn-tactile:hover {
+  border-color: var(--accent) !important;
+}
+
+.btn-tactile:active {
+  transform: scale(0.98);
+}
+
 .nav-desktop {
   display: flex;
   gap: 0.35rem;
