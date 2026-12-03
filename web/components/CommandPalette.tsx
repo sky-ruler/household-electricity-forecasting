@@ -10,13 +10,13 @@ interface CommandPaletteProps {
 
 function topicToHref(topic: string): string {
   const t = topic.toLowerCase();
-  if (t.includes("regression") || t.includes("framing")) return "/#hero";
-  if (t.includes("missing") || t.includes("gap")) return "/#data-outages";
-  if (t.includes("split") || t.includes("cyclical")) return "/#split-method";
-  if (t.includes("leakage")) return "/#leakage-lab";
-  if (t.includes("overfitting") || t.includes("scaling")) return "/#benchmark";
-  if (t.includes("selection") || t.includes("metrics")) return "/#leaderboard";
-  if (t.includes("residual")) return "/#forecast-lab";
+  if (t.includes("regression") || t.includes("framing")) return "/";
+  if (t.includes("missing") || t.includes("gap")) return "/data";
+  if (t.includes("split") || t.includes("cyclical")) return "/data";
+  if (t.includes("leakage")) return "/leakage";
+  if (t.includes("overfitting") || t.includes("scaling")) return "/models";
+  if (t.includes("selection") || t.includes("metrics")) return "/models";
+  if (t.includes("residual")) return "/forecast";
   return "/viva";
 }
 

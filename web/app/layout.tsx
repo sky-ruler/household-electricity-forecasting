@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import { InstrumentShell } from "@/components/InstrumentShell";
+import { CommandPalette } from "@/components/CommandPalette";
+import { loadViva } from "@/lib/data/loader";
 import "@/styles/tokens.css";
 
 const sourceSerif = Source_Serif_4({
@@ -42,6 +44,8 @@ const noFlashThemeScript = `
 `;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const viva = loadViva();
+
   return (
     <html
       lang="en"
@@ -53,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
       </head>
       <body>
+        <CommandPalette viva={viva} />
         <InstrumentShell>{children}</InstrumentShell>
       </body>
     </html>

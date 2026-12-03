@@ -124,3 +124,55 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+
+/* Spacious Multi-Page Layout & Navigation */
+.page-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@keyframes pageFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeUp 320ms var(--ease-instrument) both;
+}
+
+.card-interactive {
+  transition: transform var(--dur-fast) var(--ease-instrument), border-color var(--dur-fast) var(--ease-instrument),
+    box-shadow var(--dur-fast) var(--ease-instrument);
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.nav-desktop {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.nav-mobile-btn {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .nav-desktop {
+    display: none;
+  }
+  .nav-mobile-btn {
+    display: inline-flex;
+  }
+}

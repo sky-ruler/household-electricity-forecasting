@@ -1,14 +1,26 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const ZONE_LETTERS = ["A", "B", "C", "D", "E", "F"];
 const ZONE_NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
+const NAV_ROUTES = [
+  { href: "/", label: "Overview" },
+  { href: "/leakage", label: "Leakage Proof" },
+  { href: "/data", label: "Data & Split" },
+  { href: "/models", label: "Model Benchmark" },
+  { href: "/forecast", label: "Forecast & Viva" },
+];
+
 export function InstrumentShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [present, setPresent] = useState(false);
   const [blanked, setBlanked] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [sheetIndex, setSheetIndex] = useState(1);
 
@@ -20,6 +32,10 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     document.documentElement.setAttribute("data-present", present ? "true" : "false");
     if (!present) {
       setBlanked(false);
@@ -29,9 +45,7 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!present) return;
-    const timer = window.setInterval(() => {
-      setElapsedSec((s) => s + 1);
-    }, 1000);
+    const timer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
   }, [present]);
 
@@ -51,7 +65,7 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
     updateSheet();
     window.addEventListener("scroll", updateSheet, { passive: true });
     return () => window.removeEventListener("scroll", updateSheet);
-  }, [present]);
+  }, [present, pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -63,13 +77,11 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
         setPresent((prev) => !prev);
         return;
       }
-
       if (present && (e.key === "b" || e.key === "B")) {
         e.preventDefault();
         setBlanked((prev) => !prev);
         return;
       }
-
       if (
         present &&
         (e.key === "ArrowDown" || e.key === "PageDown" || e.key === "ArrowUp" || e.key === "PageUp")
@@ -77,7 +89,6 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
         const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-section]"));
         if (sections.length === 0) return;
         e.preventDefault();
-
         const currentIdx = sections.findIndex((s) => s.getBoundingClientRect().top >= -40);
         const base = currentIdx === -1 ? 0 : currentIdx;
         const delta = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1;
@@ -85,7 +96,6 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
         sections[nextIdx].scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [present]);
@@ -104,10 +114,6 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
     <div style={{ position: "relative", minHeight: "100vh" }}>
       <header
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "var(--space-3) var(--space-6)",
           borderBottom: "1px solid var(--border)",
           backgroundColor: "var(--bg-elevated)",
           position: "sticky",
@@ -115,65 +121,167 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
           zIndex: 30,
         }}
       >
-        <div style={{ display: "flex", alignItems: "baseline", gap: "var(--space-3)" }}>
-          <span style={{ fontFamily: "var(--font-serif)", fontWeight: 700, fontSize: "var(--text-lg)" }}>
-            Project 9 · Group G.N-9
-          </span>
-          <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            UCI ID 235 · Household Electricity Instrument
-          </span>
-        </div>
-        <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-          <button
-            type="button"
-            onClick={() => setPresent((v) => !v)}
+        <div
+          style={{
+            maxWidth: "1120px",
+            margin: "0 auto",
+            padding: "0.75rem clamp(1.25rem, 4vw, 2.5rem)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "1rem",
+          }}
+        >
+          <Link
+            href="/"
             style={{
-              padding: "0.35rem 0.7rem",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid var(--border)",
-              backgroundColor: present ? "var(--accent)" : "var(--bg)",
-              color: present ? "#fff" : "var(--ink)",
-              cursor: "pointer",
-              fontSize: "var(--text-xs)",
-              fontFamily: "var(--font-mono)",
-            }}
-            title="Toggle Present Mode (Shortcut: P)"
-          >
-            {present ? "Present: ON (P)" : "Present (P)"}
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            style={{
-              padding: "0.35rem 0.7rem",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid var(--border)",
-              backgroundColor: "var(--bg)",
+              textDecoration: "none",
               color: "var(--ink)",
-              cursor: "pointer",
-              fontSize: "var(--text-xs)",
-              fontFamily: "var(--font-mono)",
+              display: "flex",
+              alignItems: "baseline",
+              gap: "0.6rem",
             }}
           >
-            {theme === "light" ? "Dark" : "Warm Paper"}
-          </button>
+            <span style={{ fontFamily: "var(--font-serif)", fontWeight: 700, fontSize: "var(--text-lg)" }}>
+              Project 9
+            </span>
+            <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+              Group G.N-9
+            </span>
+          </Link>
+
+          {/* Desktop 5-Route Navigation */}
+          <nav aria-label="Main Navigation" className="nav-desktop">
+            {NAV_ROUTES.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  style={{
+                    textDecoration: "none",
+                    padding: "0.38rem 0.72rem",
+                    borderRadius: "var(--radius-sm)",
+                    fontSize: "var(--text-xs)",
+                    fontWeight: active ? 600 : 500,
+                    color: active ? "#fff" : "var(--ink-muted)",
+                    backgroundColor: active ? "var(--accent)" : "transparent",
+                    transition: "background-color var(--dur-fast) var(--ease-instrument)",
+                  }}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Controls + Mobile Menu Button */}
+          <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+            <button
+              type="button"
+              onClick={() => setPresent((v) => !v)}
+              className="mono-tabular"
+              style={{
+                padding: "0.35rem 0.65rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: present ? "var(--accent)" : "var(--bg)",
+                color: present ? "#fff" : "var(--ink)",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+              }}
+              title="Toggle Present Mode (Shortcut: P)"
+            >
+              {present ? "Present: ON" : "Present (P)"}
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="mono-tabular"
+              style={{
+                padding: "0.35rem 0.65rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+              }}
+            >
+              {theme === "light" ? "Dark" : "Daylight"}
+            </button>
+            <button
+              type="button"
+              className="nav-mobile-btn mono-tabular"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-label="Toggle Navigation Menu"
+              style={{
+                padding: "0.35rem 0.65rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+              }}
+            >
+              {menuOpen ? "Close" : "Menu"}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Drawer */}
+        {menuOpen && (
+          <nav
+            aria-label="Mobile Navigation"
+            style={{
+              borderTop: "1px solid var(--border)",
+              padding: "0.75rem clamp(1.25rem, 4vw, 2.5rem)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.4rem",
+              backgroundColor: "var(--bg-elevated)",
+            }}
+          >
+            {NAV_ROUTES.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  style={{
+                    textDecoration: "none",
+                    padding: "0.5rem 0.75rem",
+                    borderRadius: "var(--radius-sm)",
+                    fontSize: "var(--text-sm)",
+                    fontWeight: active ? 600 : 500,
+                    color: active ? "#fff" : "var(--ink)",
+                    backgroundColor: active ? "var(--accent)" : "var(--bg)",
+                    border: "1px solid var(--border)",
+                  }}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
       </header>
 
-      {/* Present Mode Engineering Sheet Frame (A-F / 1-8 zone marks + bottom-right title block) */}
+      {/* Present Mode Engineering Sheet Frame */}
       {present && (
         <>
           <div
             aria-hidden="true"
             style={{
               position: "fixed",
-              inset: "3.1rem 0.5rem 0.5rem 0.5rem",
+              inset: "3.4rem 0.5rem 0.5rem 0.5rem",
               border: "1px solid var(--border)",
               pointerEvents: "none",
               zIndex: 40,
             }}
           >
-            {/* Top 1-8 horizontal zone marks */}
             <div
               className="mono-tabular"
               style={{
@@ -192,7 +300,6 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
                 </span>
               ))}
             </div>
-            {/* Left A-F vertical zone marks */}
             <div
               className="mono-tabular"
               style={{
@@ -217,7 +324,6 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* Bottom-right title block */}
           <div
             className="mono-tabular"
             style={{
@@ -242,7 +348,6 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
         </>
       )}
 
-      {/* 'B' key blanking overlay in Present Mode */}
       {present && blanked && (
         <div
           onClick={() => setBlanked(false)}
