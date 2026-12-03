@@ -1,5 +1,7 @@
 import {
   loadFeatures,
+  loadForecastTest,
+  loadGallery,
   loadLeakage,
   loadMeta,
   loadOutages,
@@ -9,6 +11,7 @@ import {
   loadScenarioTraces,
   loadSplits,
   loadTestMetrics,
+  loadViva,
 } from "@/lib/data/loader";
 import { HeroInstrument } from "@/components/HeroInstrument";
 import { DataOutages } from "@/components/DataOutages";
@@ -16,6 +19,9 @@ import { SplitMethod } from "@/components/SplitMethod";
 import { LeakageLab } from "@/components/LeakageLab";
 import { Benchmark } from "@/components/Benchmark";
 import { Leaderboard } from "@/components/Leaderboard";
+import { ForecastLab } from "@/components/ForecastLab";
+import { GalleryViva } from "@/components/GalleryViva";
+import { CommandPalette } from "@/components/CommandPalette";
 
 const SECTION_LINKS = [
   { href: "#hero", label: "0 · Hero" },
@@ -24,6 +30,8 @@ const SECTION_LINKS = [
   { href: "#leakage-lab", label: "3 · Leakage Lab" },
   { href: "#benchmark", label: "4 · Benchmark" },
   { href: "#leaderboard", label: "5 · Leaderboard" },
+  { href: "#forecast-lab", label: "6 · Forecast Lab" },
+  { href: "#gallery-viva", label: "7 · Gallery & Viva" },
 ];
 
 export default function HomePage() {
@@ -37,9 +45,14 @@ export default function HomePage() {
   const runs = loadRuns();
   const overfit = loadOverfitTraces();
   const metrics = loadTestMetrics();
+  const forecast = loadForecastTest();
+  const gallery = loadGallery();
+  const viva = loadViva();
 
   return (
     <div>
+      <CommandPalette viva={viva} />
+
       {/* Section Navigation Rail */}
       <nav
         aria-label="Section Navigation"
@@ -48,8 +61,9 @@ export default function HomePage() {
           margin: "0 auto",
           padding: "var(--space-2) var(--space-6)",
           display: "flex",
-          gap: "var(--space-3)",
+          gap: "var(--space-2)",
           flexWrap: "wrap",
+          alignItems: "center",
           borderBottom: "1px solid var(--border)",
         }}
       >
@@ -70,6 +84,9 @@ export default function HomePage() {
             {lnk.label}
           </a>
         ))}
+        <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", marginLeft: "auto" }}>
+          Press / for Viva Q&amp;A
+        </span>
       </nav>
 
       <div id="hero">
@@ -89,6 +106,12 @@ export default function HomePage() {
       </div>
       <div id="leaderboard">
         <Leaderboard metrics={metrics} />
+      </div>
+      <div id="forecast-lab">
+        <ForecastLab forecast={forecast} features={features} />
+      </div>
+      <div id="gallery-viva">
+        <GalleryViva gallery={gallery} viva={viva} />
       </div>
     </div>
   );

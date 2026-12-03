@@ -1,0 +1,565 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import uPlot from "uplot";
+import "uplot/dist/uPlot.min.css";
+import type { FeatureInfo, ForecastPoint } from "@/lib/data/schemas";
+
+interface ForecastLabProps {
+  forecast: ForecastPoint[];
+  features: FeatureInfo[];
+}
+
+type WindowPreset = "all" | "last7" | "typical" | "largest_error";
+type ApiStatus = "waking" | "live" | "cached";
+
+const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export function ForecastLab({ forecast, features }: ForecastLabProps) {
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const uplotRef = useRef<uPlot | null>(null);
+
+  const [preset, setPreset] = useState<WindowPreset>("last7");
+  const [selectedIdx, setSelectedIdx] = useState<number>(Math.max(0, forecast.length - 24));
+  const [userGuess, setUserGuess] = useState<string>("");
+  const [revealed, setRevealed] = useState<boolean>(false);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [apiStatus, setApiStatus] = useState<ApiStatus>("waking");
+  const [livePred, setLivePred] = useState<number | null>(null);
+  const [themeTick, setThemeTick] = useState<number>(0);
+  const [editedFeatures, setEditedFeatures] = useState<Record<string, number>>({});
+
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+  // Ping /health on load with 2.5s timeout
+  useEffect(() => {
+    let active = true;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 2500);
+
+    fetch(`${apiBase}/health`, { signal: ctrl.signal })
+      .then((res) => {
+        if (active) setApiStatus(res.ok ? "live" : "cached");
+      })
+      .catch(() => {
+        if (active) setApiStatus("cached");
+      })
+      .finally(() => window.clearTimeout(timer));
+
+    return () => {
+      active = false;
+      ctrl.abort();
+      window.clearTimeout(timer);
+    };
+  }, [apiBase]);
+
+  // Watch data-theme changes so uPlot redraws with updated CSS variables
+  useEffect(() => {
+    const obs = new MutationObserver(() => setThemeTick((t) => t + 1));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
+
+  // Compute window slice indices
+  const windowSlice = useMemo(() => {
+    const n = forecast.length;
+    if (n === 0) return { start: 0, end: 0 };
+    if (preset === "all") return { start: 0, end: n };
+    if (preset === "last7") return { start: Math.max(0, n - 168), end: n };
+    if (preset === "typical") {
+      const mid = Math.floor(n / 2);
+      return { start: Math.max(0, mid - 84), end: Math.min(n, mid + 84) };
+    }
+    // largest_error: 168h window with highest sum of |actual - hgb_pred|
+    let bestStart = 0;
+    let bestSum = -1;
+    let runSum = 0;
+    const win = Math.min(168, n);
+    for (let i = 0; i < n; i++) {
+      runSum += Math.abs(forecast[i].actual - forecast[i].hgb_pred);
+      if (i >= win) {
+        runSum -= Math.abs(forecast[i - win].actual - forecast[i - win].hgb_pred);
+      }
+      if (i >= win - 1 && runSum > bestSum) {
+        bestSum = runSum;
+        bestStart = i - win + 1;
+      }
+    }
+    return { start: bestStart, end: Math.min(n, bestStart + win) };
+  }, [forecast, preset]);
+
+  const visiblePoints = useMemo(
+    () => forecast.slice(windowSlice.start, windowSlice.end),
+    [forecast, windowSlice]
+  );
+
+  // Render uPlot chart cleanly on data, theme, or container resize
+  useEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el || visiblePoints.length === 0) return;
+
+    const styles = getComputedStyle(document.documentElement);
+    const ink = styles.getPropertyValue("--ink").trim() || "#1D1B18";
+    const muted = styles.getPropertyValue("--ink-muted").trim() || "#5C574E";
+    const accent = styles.getPropertyValue("--accent").trim() || "#B84A27";
+    const border = styles.getPropertyValue("--border").trim() || "#D6CFC0";
+
+    const xs = visiblePoints.map((p) => new Date(p.target_datetime.replace(" ", "T") + "Z").getTime() / 1000);
+    const actuals = visiblePoints.map((p) => p.actual);
+    const preds = visiblePoints.map((p) => p.hgb_pred);
+
+    const buildPlot = () => {
+      if (uplotRef.current) {
+        uplotRef.current.destroy();
+        uplotRef.current = null;
+      }
+      const width = Math.max(280, el.clientWidth);
+      const opts: uPlot.Options = {
+        width,
+        height: 240,
+        scales: { x: { time: true }, y: { auto: true } },
+        axes: [
+          { stroke: muted, grid: { stroke: border, width: 1 } },
+          { stroke: muted, grid: { stroke: border, width: 1 }, label: "kW" },
+        ],
+        series: [
+          {},
+          { label: "Actual (kW)", stroke: ink, width: 1.4 },
+          { label: "HGB Pred (kW)", stroke: accent, width: 1.7 },
+        ],
+      };
+      uplotRef.current = new uPlot(opts, [xs, actuals, preds], el);
+    };
+
+    buildPlot();
+    const ro = new ResizeObserver(() => {
+      if (uplotRef.current && el.clientWidth > 0) {
+        uplotRef.current.setSize({ width: el.clientWidth, height: 240 });
+      }
+    });
+    ro.observe(el);
+
+    return () => {
+      ro.disconnect();
+      if (uplotRef.current) {
+        uplotRef.current.destroy();
+        uplotRef.current = null;
+      }
+    };
+  }, [visiblePoints, themeTick]);
+
+  // 7 x 24 weekday-by-hour error fingerprint computed at runtime across all 4,558 points
+  const fingerprint = useMemo(() => {
+    const sums = Array.from({ length: 7 }, () => Array(24).fill(0));
+    const counts = Array.from({ length: 7 }, () => Array(24).fill(0));
+    for (const p of forecast) {
+      const dow = Math.round(p.features["day_of_week"] ?? 0);
+      const hr = Math.round(p.features["hour"] ?? 0);
+      if (dow >= 0 && dow < 7 && hr >= 0 && hr < 24) {
+        sums[dow][hr] += Math.abs(p.actual - p.hgb_pred);
+        counts[dow][hr] += 1;
+      }
+    }
+    let maxMean = 0.01;
+    const grid = sums.map((row, d) =>
+      row.map((s, h) => {
+        const val = counts[d][h] > 0 ? s / counts[d][h] : 0;
+        if (val > maxMean) maxMean = val;
+        return val;
+      })
+    );
+    return { grid, maxMean };
+  }, [forecast]);
+
+  const activePoint = forecast[selectedIdx] ?? forecast[0];
+
+  const handleSelectPoint = (idx: number) => {
+    setSelectedIdx(idx);
+    setRevealed(false);
+    setLivePred(null);
+    setEditedFeatures(forecast[idx]?.features ?? {});
+  };
+
+  const handleRevealOrPredict = async () => {
+    setRevealed(true);
+    if (apiStatus === "live" && activePoint) {
+      try {
+        const payload = Object.keys(editedFeatures).length > 0 ? editedFeatures : activePoint.features;
+        const res = await fetch(`${apiBase}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ features: payload }),
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { prediction_kw?: number };
+          if (typeof data.prediction_kw === "number") {
+            setLivePred(data.prediction_kw);
+          }
+        }
+      } catch {
+        setLivePred(null);
+      }
+    }
+  };
+
+  const shownPred = livePred ?? activePoint?.hgb_pred ?? 0;
+  const shownError = activePoint ? Math.abs(activePoint.actual - shownPred) : 0;
+
+  // Downsample heat-strip & residual strip to <= 120 buckets for crisp SVG rendering
+  const stripBuckets = useMemo(() => {
+    const pts = visiblePoints;
+    const step = Math.max(1, Math.ceil(pts.length / 120));
+    const out: { absErr: number; res: number }[] = [];
+    for (let i = 0; i < pts.length; i += step) {
+      const slice = pts.slice(i, i + step);
+      const meanErr = slice.reduce((a, p) => a + Math.abs(p.actual - p.hgb_pred), 0) / slice.length;
+      const meanRes = slice.reduce((a, p) => a + (p.actual - p.hgb_pred), 0) / slice.length;
+      out.push({ absErr: meanErr, res: meanRes });
+    }
+    const maxErr = Math.max(...out.map((b) => b.absErr), 0.1);
+    const maxRes = Math.max(...out.map((b) => Math.abs(b.res)), 0.1);
+    return { out, maxErr, maxRes };
+  }, [visiblePoints]);
+
+  const featureGroups = useMemo(() => {
+    const map = new Map<string, FeatureInfo[]>();
+    for (const f of features) {
+      const arr = map.get(f.group) ?? [];
+      arr.push(f);
+      map.set(f.group, arr);
+    }
+    return Array.from(map.entries());
+  }, [features]);
+
+  return (
+    <section
+      data-section="forecast-lab"
+      style={{
+        padding: "var(--space-8) var(--space-6)",
+        maxWidth: "74rem",
+        margin: "0 auto",
+        borderTop: "1px solid var(--border)",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+          flexWrap: "wrap",
+          gap: "var(--space-4)",
+          marginBottom: "var(--space-6)",
+        }}
+      >
+        <div>
+          <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
+            SECTION 6 · INTERACTIVE TEST FORECAST LAB
+          </p>
+          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-xl)", margin: "0.25rem 0" }}>
+            4,558 Unseen Test Hours · Guess, Reveal &amp; Error Fingerprint
+          </h2>
+        </div>
+
+        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+          {(
+            [
+              { id: "last7", label: "Last 7 days" },
+              { id: "typical", label: "A typical week" },
+              { id: "largest_error", label: "Largest-error window" },
+              { id: "all", label: `All ${forecast.length.toLocaleString()} hrs` },
+            ] as { id: WindowPreset; label: string }[]
+          ).map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPreset(p.id)}
+              className="mono-tabular"
+              style={{
+                padding: "0.35rem 0.65rem",
+                fontSize: "var(--text-xs)",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: preset === p.id ? "var(--accent)" : "var(--bg-elevated)",
+                color: preset === p.id ? "#fff" : "var(--ink)",
+                cursor: "pointer",
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* uPlot chart + heat-strip + residual strip */}
+      <div
+        style={{
+          padding: "var(--space-4)",
+          backgroundColor: "var(--bg-elevated)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius-md)",
+          marginBottom: "var(--space-6)",
+        }}
+      >
+        <div ref={chartWrapRef} style={{ width: "100%" }} />
+
+        {/* One-row |error| heat-strip */}
+        <div style={{ marginTop: "var(--space-3)" }}>
+          <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", marginBottom: "0.2rem" }}>
+            |ERROR| HEAT STRIP (darker = larger hourly |Actual − Predicted|)
+          </div>
+          <div style={{ display: "flex", height: "12px", borderRadius: "2px", overflow: "hidden", border: "1px solid var(--border)" }}>
+            {stripBuckets.out.map((b, i) => (
+              <div
+                key={i}
+                title={`|Error|: ${b.absErr.toFixed(3)} kW`}
+                style={{
+                  flex: 1,
+                  backgroundColor: "var(--accent)",
+                  opacity: Math.max(0.08, b.absErr / stripBuckets.maxErr),
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Zero-centered residual strip */}
+        <div style={{ marginTop: "var(--space-2)" }}>
+          <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", marginBottom: "0.2rem" }}>
+            ZERO-CENTERED RESIDUAL STRIP (Actual − Predicted)
+          </div>
+          <svg viewBox="0 0 600 34" style={{ width: "100%", height: "34px", display: "block" }}>
+            <line x1="0" y1="17" x2="600" y2="17" stroke="var(--border)" strokeWidth="1" />
+            {stripBuckets.out.map((b, i) => {
+              const bw = 600 / stripBuckets.out.length;
+              const h = (Math.abs(b.res) / stripBuckets.maxRes) * 15;
+              const y = b.res >= 0 ? 17 - h : 17;
+              return (
+                <rect
+                  key={i}
+                  x={i * bw}
+                  y={y}
+                  width={Math.max(1, bw - 0.5)}
+                  height={Math.max(1, h)}
+                  fill={b.res >= 0 ? "var(--accent)" : "var(--accent-cool)"}
+                  opacity="0.8"
+                />
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+
+      {/* Bottom Grid: Guess-then-Reveal Live Predict Panel | 7x24 Error Fingerprint */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: "var(--space-6)",
+          alignItems: "start",
+        }}
+      >
+        {/* Guess then reveal panel */}
+        <div
+          style={{
+            padding: "var(--space-4)",
+            backgroundColor: "var(--bg-elevated)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-md)",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
+            <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)" }}>
+              GUESS THEN REVEAL
+            </span>
+            <span className="mono-tabular" style={{ fontSize: "0.72rem", color: apiStatus === "live" ? "var(--accent-ok)" : "var(--ink-muted)" }}>
+              {apiStatus === "live" ? "● Live model" : apiStatus === "waking" ? "◐ Waking model…" : "○ Cached snapshot"}
+            </span>
+          </div>
+
+          <label className="mono-tabular" style={{ fontSize: "var(--text-xs)", display: "block", marginBottom: "0.35rem" }}>
+            Test Timestamp ({selectedIdx + 1} / {forecast.length}):{" "}
+            <strong>{activePoint?.target_datetime}</strong>
+          </label>
+          <input
+            type="range"
+            min={0}
+            max={Math.max(0, forecast.length - 1)}
+            value={selectedIdx}
+            onChange={(e) => handleSelectPoint(Number(e.target.value))}
+            style={{ width: "100%", marginBottom: "var(--space-3)" }}
+          />
+
+          <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+            <input
+              type="number"
+              step="0.01"
+              placeholder="Your guess (kW)"
+              value={userGuess}
+              onChange={(e) => setUserGuess(e.target.value)}
+              className="mono-tabular"
+              style={{
+                padding: "0.4rem 0.6rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                width: "150px",
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleRevealOrPredict}
+              className="mono-tabular"
+              style={{
+                padding: "0.42rem 0.8rem",
+                borderRadius: "var(--radius-sm)",
+                border: "none",
+                backgroundColor: "var(--accent)",
+                color: "#fff",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+                fontWeight: 600,
+              }}
+            >
+              {apiStatus === "live" ? "Predict Live & Reveal" : "Reveal Model & Actual"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((s) => !s)}
+              className="mono-tabular"
+              style={{
+                padding: "0.42rem 0.7rem",
+                borderRadius: "var(--radius-sm)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg)",
+                color: "var(--ink)",
+                cursor: "pointer",
+                fontSize: "var(--text-xs)",
+              }}
+            >
+              {showAdvanced ? "Hide 23 features" : "Advanced (23 features)"}
+            </button>
+          </div>
+
+          {revealed && activePoint && (
+            <div
+              className="mono-tabular"
+              style={{
+                marginTop: "var(--space-3)",
+                padding: "var(--space-3)",
+                backgroundColor: "var(--bg-sunken)",
+                borderRadius: "var(--radius-sm)",
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "0.5rem",
+                fontSize: "var(--text-xs)",
+              }}
+            >
+              <div>
+                <div style={{ color: "var(--ink-muted)" }}>HGB Predicted</div>
+                <strong style={{ fontSize: "var(--text-base)", color: "var(--accent)" }}>
+                  {shownPred.toFixed(4)} kW
+                </strong>
+              </div>
+              <div>
+                <div style={{ color: "var(--ink-muted)" }}>Actual</div>
+                <strong style={{ fontSize: "var(--text-base)" }}>{activePoint.actual.toFixed(4)} kW</strong>
+              </div>
+              <div>
+                <div style={{ color: "var(--ink-muted)" }}>|Error|</div>
+                <strong style={{ fontSize: "var(--text-base)" }}>{shownError.toFixed(4)} kW</strong>
+              </div>
+            </div>
+          )}
+
+          {showAdvanced && activePoint && (
+            <div style={{ marginTop: "var(--space-3)", borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
+              {apiStatus !== "live" && (
+                <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginTop: 0 }}>
+                  Live editing disabled in <strong>Cached snapshot</strong> mode (backend API offline; showing exact
+                  recorded test-hour values).
+                </p>
+              )}
+              <div style={{ maxHeight: "220px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                {featureGroups.map(([grp, fList]) => (
+                  <div key={grp}>
+                    <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--accent)" }}>{grp}</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.3rem" }}>
+                      {fList.map((f) => {
+                        const val = editedFeatures[f.name] ?? activePoint.features[f.name] ?? 0;
+                        return (
+                          <label key={f.name} className="mono-tabular" style={{ fontSize: "0.7rem", display: "flex", flexDirection: "column" }}>
+                            <span style={{ color: "var(--ink-muted)" }}>{f.name}</span>
+                            <input
+                              type="number"
+                              step="0.01"
+                              disabled={apiStatus !== "live"}
+                              value={val}
+                              onChange={(e) =>
+                                setEditedFeatures((prev) => ({ ...prev, [f.name]: Number(e.target.value) }))
+                              }
+                              style={{
+                                padding: "0.2rem 0.35rem",
+                                fontSize: "0.72rem",
+                                border: "1px solid var(--border)",
+                                borderRadius: "3px",
+                                backgroundColor: "var(--bg)",
+                                color: "var(--ink)",
+                              }}
+                            />
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 7 x 24 Weekday-by-Hour Error Fingerprint */}
+        <div
+          style={{
+            padding: "var(--space-4)",
+            backgroundColor: "var(--bg-elevated)",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-md)",
+          }}
+        >
+          <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", marginBottom: "0.5rem" }}>
+            7 × 24 WEEKDAY-BY-HOUR ERROR FINGERPRINT (MEAN |ERROR| IN kW)
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+            {fingerprint.grid.map((row, d) => (
+              <div key={DAY_NAMES[d]} style={{ display: "grid", gridTemplateColumns: "32px repeat(24, 1fr)", gap: "2px", alignItems: "center" }}>
+                <span className="mono-tabular" style={{ fontSize: "0.68rem", color: "var(--ink-muted)" }}>
+                  {DAY_NAMES[d]}
+                </span>
+                {row.map((val, h) => (
+                  <div
+                    key={h}
+                    title={`${DAY_NAMES[d]} ${String(h).padStart(2, "0")}:00 -> Mean |Error| = ${val.toFixed(3)} kW`}
+                    style={{
+                      height: "14px",
+                      borderRadius: "2px",
+                      backgroundColor: "var(--accent)",
+                      opacity: Math.max(0.08, val / fingerprint.maxMean),
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "0.68rem", color: "var(--ink-muted)", marginTop: "0.35rem", paddingLeft: "32px" }}>
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>23:00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
