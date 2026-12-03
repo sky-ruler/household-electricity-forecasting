@@ -120,6 +120,9 @@ export function HeroInstrument({ meta, leakage, beats, scenarios }: HeroInstrume
   }, [scenarios]);
 
   const currentBeat = beats[beatIdx] ?? beats[0];
+  if (!currentBeat || !ladder.leaky || !ladder.honestSh || !ladder.honest1h) {
+    return null;
+  }
 
   return (
     <section

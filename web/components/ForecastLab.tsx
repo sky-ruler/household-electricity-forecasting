@@ -109,32 +109,40 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     const preds = visiblePoints.map((p) => p.hgb_pred);
 
     const buildPlot = () => {
-      if (uplotRef.current) {
-        uplotRef.current.destroy();
-        uplotRef.current = null;
+      try {
+        if (uplotRef.current) {
+          uplotRef.current.destroy();
+          uplotRef.current = null;
+        }
+        const width = Math.max(280, el.clientWidth || 280);
+        const opts: uPlot.Options = {
+          width,
+          height: 240,
+          scales: { x: { time: true }, y: { auto: true } },
+          axes: [
+            { stroke: muted, grid: { stroke: border, width: 1 } },
+            { stroke: muted, grid: { stroke: border, width: 1 }, label: "kW" },
+          ],
+          series: [
+            {},
+            { label: "Actual (kW)", stroke: ink, width: 1.4 },
+            { label: "HGB Pred (kW)", stroke: accent, width: 1.7 },
+          ],
+        };
+        uplotRef.current = new uPlot(opts, [xs, actuals, preds], el);
+      } catch {
+        // Safely ignore chart mount races during fast route transitions
       }
-      const width = Math.max(280, el.clientWidth);
-      const opts: uPlot.Options = {
-        width,
-        height: 240,
-        scales: { x: { time: true }, y: { auto: true } },
-        axes: [
-          { stroke: muted, grid: { stroke: border, width: 1 } },
-          { stroke: muted, grid: { stroke: border, width: 1 }, label: "kW" },
-        ],
-        series: [
-          {},
-          { label: "Actual (kW)", stroke: ink, width: 1.4 },
-          { label: "HGB Pred (kW)", stroke: accent, width: 1.7 },
-        ],
-      };
-      uplotRef.current = new uPlot(opts, [xs, actuals, preds], el);
     };
 
     buildPlot();
     const ro = new ResizeObserver(() => {
-      if (uplotRef.current && el.clientWidth > 0) {
-        uplotRef.current.setSize({ width: el.clientWidth, height: 240 });
+      try {
+        if (uplotRef.current && el.clientWidth > 0) {
+          uplotRef.current.setSize({ width: el.clientWidth, height: 240 });
+        }
+      } catch {
+        // Ignore resize errors on unmounted nodes
       }
     });
     ro.observe(el);

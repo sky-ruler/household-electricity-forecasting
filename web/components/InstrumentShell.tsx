@@ -25,10 +25,14 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
   const [sheetIndex, setSheetIndex] = useState(1);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("mlc-p9-theme");
-    const initial = saved === "dark" ? "dark" : "light";
-    setTheme(initial);
-    document.documentElement.setAttribute("data-theme", initial);
+    try {
+      const saved = window.localStorage.getItem("mlc-p9-theme");
+      const initial = saved === "dark" ? "dark" : "light";
+      setTheme(initial);
+      document.documentElement.setAttribute("data-theme", initial);
+    } catch {
+      setTheme("light");
+    }
   }, []);
 
   useEffect(() => {
@@ -104,7 +108,11 @@ export function InstrumentShell({ children }: { children: React.ReactNode }) {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
-    window.localStorage.setItem("mlc-p9-theme", next);
+    try {
+      window.localStorage.setItem("mlc-p9-theme", next);
+    } catch {
+      // Ignore storage restrictions
+    }
   };
 
   const mm = String(Math.floor(elapsedSec / 60)).padStart(2, "0");

@@ -120,6 +120,10 @@ export function Benchmark({ runs, overfit }: BenchmarkProps) {
   const overfitGap = overfit.unpruned_val_rmse - overfit.unpruned_train_rmse;
   const prunedGap = overfit.pruned_tree.val_rmse - overfit.pruned_tree.train_rmse;
 
+  if (runs.length === 0 || !bestRun || !worstUnpruned) {
+    return null;
+  }
+
   return (
     <section
       data-section="benchmark"
