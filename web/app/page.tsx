@@ -1,4 +1,5 @@
 import {
+  loadFeatures,
   loadLeakage,
   loadMeta,
   loadPresentation,
@@ -6,10 +7,12 @@ import {
   loadTestMetrics,
 } from "@/lib/data/loader";
 import { HeroInstrument } from "@/components/HeroInstrument";
+import { LeakageLab } from "@/components/LeakageLab";
 
 export default function HomePage() {
   const meta = loadMeta();
   const leakage = loadLeakage();
+  const features = loadFeatures();
   const beats = loadPresentation();
   const scenarios = loadScenarioTraces();
   const metrics = loadTestMetrics();
@@ -17,6 +20,7 @@ export default function HomePage() {
   return (
     <div>
       <HeroInstrument meta={meta} leakage={leakage} beats={beats} scenarios={scenarios} />
+      <LeakageLab leakage={leakage} features={features} scenarios={scenarios} />
 
       <section
         data-section="test-summary"
