@@ -27,6 +27,8 @@ interface OverviewClientProps {
   metrics: TestMetric[];
   features: FeatureInfo[];
   typicalDay: TypicalDayProfile;
+  sameHourR2: number;
+  sameHourRmse: number;
 }
 
 function describeModelPlain(modelName: string): string {
@@ -54,6 +56,8 @@ export function OverviewClient({
   metrics,
   features,
   typicalDay,
+  sameHourR2,
+  sameHourRmse,
 }: OverviewClientProps) {
   const [aggregationView, setAggregationView] = useState<"hourly" | "minute">("hourly");
   const [splitMode, setSplitMode] = useState<"chronological" | "random">("chronological");
@@ -367,11 +371,15 @@ export function OverviewClient({
             },
             {
               label: "HONEST ACCURACY (R²)",
-              value: meta.winner_test_r2.toFixed(2),
-              sub: `After removing same-hour leaks`,
+              value: `${meta.winner_test_r2.toFixed(2)} / ${sameHourR2.toFixed(2)}`,
+              sub: `1h-Ahead ${(meta.winner_test_r2 * 100).toFixed(0)}% · Same-Hour ${(sameHourR2 * 100).toFixed(1)}%`,
               border: "var(--accent-ok)",
-              specTitle: "Exact Test R² & Adjusted R²",
-              specLines: [`R² = ${meta.winner_test_r2.toFixed(6)}`, `Adj R² = ${meta.winner_test_adj_r2.toFixed(6)}`, `Model: ${meta.winner_model}`],
+              specTitle: "Exact Test R² (Both Honest Modes)",
+              specLines: [
+                `1h-Ahead Test R² = ${meta.winner_test_r2.toFixed(6)} (RMSE ${meta.winner_test_rmse.toFixed(6)} kW)`,
+                `Same-Hour (No Global_intensity) R² = ${sameHourR2.toFixed(6)} (RMSE ${sameHourRmse.toFixed(6)} kW)`,
+                `Model: ${meta.winner_model}`,
+              ],
             },
             {
               label: "TEST ERROR (RMSE)",

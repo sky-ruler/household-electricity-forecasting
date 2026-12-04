@@ -1,4 +1,10 @@
-import { loadForecastTest, loadOverfitTraces, loadRuns, loadTestMetrics } from "@/lib/data/loader";
+import {
+  loadForecastTest,
+  loadOverfitTraces,
+  loadRuns,
+  loadSameHourSummary,
+  loadTestMetrics,
+} from "@/lib/data/loader";
 import { ModelsWorkspace, type NaiveBaselineStats } from "@/components/ModelsWorkspace";
 
 function computeNaiveBaseline(): NaiveBaselineStats {
@@ -40,10 +46,11 @@ export default function ModelsPage() {
   const overfit = loadOverfitTraces();
   const metrics = loadTestMetrics();
   const naiveBaseline = computeNaiveBaseline();
+  const sameHour = loadSameHourSummary();
 
   return (
     <div className="page-container page-enter" style={{ paddingTop: "1.5rem" }}>
-      <ModelsWorkspace metrics={metrics} runs={runs} overfit={overfit} naiveBaseline={naiveBaseline} />
+      <ModelsWorkspace metrics={metrics} runs={runs} overfit={overfit} naiveBaseline={naiveBaseline} sameHour={sameHour} />
     </div>
   );
 }

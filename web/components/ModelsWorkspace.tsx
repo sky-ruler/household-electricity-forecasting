@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { OverfitTraces, TestMetric, ValRun } from "@/lib/data/schemas";
+import type { OverfitTraces, SameHourSummary, TestMetric, ValRun } from "@/lib/data/schemas";
 import { Leaderboard } from "./Leaderboard";
 import { Benchmark } from "./Benchmark";
 
@@ -17,11 +17,12 @@ interface ModelsWorkspaceProps {
   runs: ValRun[];
   overfit: OverfitTraces;
   naiveBaseline: NaiveBaselineStats;
+  sameHour: SameHourSummary;
 }
 
 type ModelsTab = "leaderboard" | "benchmark";
 
-export function ModelsWorkspace({ metrics, runs, overfit, naiveBaseline }: ModelsWorkspaceProps) {
+export function ModelsWorkspace({ metrics, runs, overfit, naiveBaseline, sameHour }: ModelsWorkspaceProps) {
   const [tab, setTab] = useState<ModelsTab>("leaderboard");
 
   return (
@@ -100,7 +101,7 @@ export function ModelsWorkspace({ metrics, runs, overfit, naiveBaseline }: Model
 
       {tab === "leaderboard" && (
         <div className="page-enter">
-          <Leaderboard metrics={metrics} naiveBaseline={naiveBaseline} />
+          <Leaderboard metrics={metrics} naiveBaseline={naiveBaseline} sameHour={sameHour} />
         </div>
       )}
 

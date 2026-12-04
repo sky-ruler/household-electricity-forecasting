@@ -11,6 +11,7 @@ import {
   OverfitTracesSchema,
   PresentationBeatSchema,
   RunSchema,
+  SameHourSummarySchema,
   ScenarioTraceSchema,
   SplitRowSchema,
   TestMetricSchema,
@@ -37,3 +38,4 @@ export const loadOverfitTraces = () => readValidatedJson("overfit_traces.json", 
 export const loadGallery = () => readValidatedJson("gallery.json", z.array(GalleryItemSchema));
 export const loadViva = () => readValidatedJson("viva.json", z.array(VivaItemSchema));
 export const loadPresentation = () => readValidatedJson("presentation.json", z.array(PresentationBeatSchema));
+export const loadSameHourSummary = () => readValidatedJson("same_hour_summary.json", SameHourSummarySchema);

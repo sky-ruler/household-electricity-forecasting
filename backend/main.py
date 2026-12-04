@@ -19,6 +19,8 @@ from pydantic import BaseModel
 HGB_MODEL_PATH = Path(os.getenv("HGB_MODEL_PATH", "backend/models/hgb_model.joblib"))
 FORECAST_JSON_PATH = Path(os.getenv("FORECAST_JSON_PATH", "web/public/data/forecast_test.json"))
 FEATURES_JSON_PATH = Path(os.getenv("FEATURES_JSON_PATH", "web/public/data/features.json"))
+HGB_SAME_HOUR_MODEL_PATH = Path(os.getenv("HGB_SAME_HOUR_MODEL_PATH", "backend/models/hgb_same_hour_model.joblib"))
+SAME_HOUR_SAMPLES_PATH = Path(os.getenv("SAME_HOUR_SAMPLES_PATH", "backend/data/same_hour_samples.json"))
 MODEL_VERSION = os.getenv("MODEL_VERSION", "1.0.0")
 CORS_RAW = os.getenv("CORS_ALLOW_ORIGINS", "*")
 CORS_ORIGINS = [o.strip() for o in CORS_RAW.split(",") if o.strip()] or ["*"]
@@ -33,6 +35,13 @@ FEATURE_NAMES = [f["name"] for f in features_meta]
 forecast_records = json.loads(FORECAST_JSON_PATH.read_text(encoding="utf-8"))
 FORECAST_BY_TS = {r["target_datetime"]: r for r in forecast_records}
 LATEST_TS = forecast_records[-1]["target_datetime"] if forecast_records else None
+
+same_hour_bundle = joblib.load(HGB_SAME_HOUR_MODEL_PATH)
+SAME_HOUR_MODEL = same_hour_bundle["model"] if isinstance(same_hour_bundle, dict) else same_hour_bundle
+SAME_HOUR_FEATURES = same_hour_bundle["features"] if isinstance(same_hour_bundle, dict) else []
+same_hour_records = json.loads(SAME_HOUR_SAMPLES_PATH.read_text(encoding="utf-8"))
+SAME_HOUR_BY_TS = {r["datetime"]: r for r in same_hour_records}
+LATEST_SAME_HOUR_TS = same_hour_records[-1]["datetime"] if same_hour_records else None
 
 app = FastAPI(title="MLC Project 9 Inference API", version=MODEL_VERSION)
 app.add_middleware(
@@ -55,7 +64,7 @@ def root() -> Dict[str, Any]:
         "status": "ok",
         "model": MODEL_NAME,
         "docs": "/docs",
-        "endpoints": ["/health", "/sample", "/predict"],
+        "endpoints": ["/health", "/sample", "/predict", "/sample-same-hour", "/predict-same-hour"],
     }
 
 
@@ -99,4 +108,36 @@ def predict(req: PredictRequest) -> Dict[str, Any]:
         "prediction_kw": pred_kw,
         "latency_ms": round(latency_ms, 3),
         "model": MODEL_NAME,
+    }
+
+
+@app.get("/sample-same-hour")
+def sample_same_hour(ts: Optional[str] = Query(default=None, description="Timestamp (YYYY-MM-DD HH:MM:SS)")) -> Dict[str, Any]:
+    target_ts = ts or LATEST_SAME_HOUR_TS
+    if not target_ts or target_ts not in SAME_HOUR_BY_TS:
+        raise HTTPException(status_code=404, detail=f"Timestamp '{target_ts}' not found in same-hour samples.")
+    rec = SAME_HOUR_BY_TS[target_ts]
+    return {
+        "datetime": rec["datetime"],
+        "actual_kw": rec["actual"],
+        "cached_pred_kw": rec["pred"],
+        "features": rec["features"],
+    }
+
+
+@app.post("/predict-same-hour")
+def predict_same_hour(req: PredictRequest) -> Dict[str, Any]:
+    missing = [name for name in SAME_HOUR_FEATURES if name not in req.features]
+    if missing:
+        raise HTTPException(status_code=422, detail=f"Missing required features: {missing}")
+
+    t0 = time.perf_counter()
+    row = np.array([[float(req.features[name]) for name in SAME_HOUR_FEATURES]], dtype=np.float64)
+    pred_kw = float(SAME_HOUR_MODEL.predict(row)[0])
+    latency_ms = (time.perf_counter() - t0) * 1000.0
+
+    return {
+        "prediction_kw": pred_kw,
+        "latency_ms": round(latency_ms, 3),
+        "model": type(SAME_HOUR_MODEL).__name__,
     }

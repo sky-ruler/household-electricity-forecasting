@@ -1,18 +1,19 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import type { TestMetric } from "@/lib/data/schemas";
+import type { SameHourSummary, TestMetric } from "@/lib/data/schemas";
 import type { NaiveBaselineStats } from "./ModelsWorkspace";
 import { TechPopover } from "./TechPopover";
 
 interface LeaderboardProps {
   metrics: TestMetric[];
   naiveBaseline: NaiveBaselineStats;
+  sameHour: SameHourSummary;
 }
 
 type MetricKey = "MAE" | "MSE" | "RMSE" | "R2" | "Adjusted_R2";
 
-export function Leaderboard({ metrics, naiveBaseline }: LeaderboardProps) {
+export function Leaderboard({ metrics, naiveBaseline, sameHour }: LeaderboardProps) {
   const [activeMetric, setActiveMetric] = useState<MetricKey>("RMSE");
   const [zoomed, setZoomed] = useState(false);
   const [viewTable, setViewTable] = useState(false);
@@ -132,6 +133,62 @@ export function Leaderboard({ metrics, naiveBaseline }: LeaderboardProps) {
           >
             {viewTable ? "Hide table" : "View as table"}
           </button>
+        </div>
+      </div>
+
+      {/* Co-Primary 87.9% R² Same-Hour Non-Leaky Model Callout */}
+      <div
+        style={{
+          padding: "var(--space-4)",
+          backgroundColor: "var(--bg-elevated)",
+          border: "1px solid var(--accent-ok)",
+          borderLeft: "4px solid var(--accent-ok)",
+          borderRadius: "var(--radius-md)",
+          marginBottom: "var(--space-4)",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "var(--space-4)",
+        }}
+      >
+        <div>
+          <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent-ok)", fontWeight: 700 }}>
+            HIGH-ACCURACY CO-PRIMARY MODEL · SAME-HOUR ESTIMATION (NO GLOBAL_INTENSITY)
+            <TechPopover label="spec" title="Same-Hour Non-Leaky Test Specs">
+              <div>Model: {sameHour.model}</div>
+              <div>Features: {sameHour.n_features} (sub-meters, voltage, reactive power, sub_sum, volt_reac, cyclical calendar)</div>
+              <div>Test Rows: {sameHour.test_rows.toLocaleString("en-US")} unseen hours</div>
+              <div>R² = {sameHour.R2.toFixed(6)} | Adj R² = {sameHour.Adjusted_R2.toFixed(6)}</div>
+              <div>RMSE = {sameHour.RMSE.toFixed(6)} kW | MAE = {sameHour.MAE.toFixed(6)} kW</div>
+            </TechPopover>
+          </div>
+          <p style={{ margin: "0.25rem 0 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)", maxWidth: "62ch" }}>
+            When estimating total power in the current hour from sub-meters, voltage, reactive power, and time—without leaking{" "}
+            <code>Global_intensity</code>—our tuned {sameHour.n_features}-feature HistGradientBoosting reaches{" "}
+            <strong>{(sameHour.R2 * 100).toFixed(1)}% accuracy</strong>.
+          </p>
+        </div>
+
+        <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap" }}>
+          <div>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>TEST R²</div>
+            <div className="mono-tabular" style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--accent-ok)" }}>
+              {sameHour.R2.toFixed(3)}
+            </div>
+          </div>
+          <div>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>TEST RMSE</div>
+            <div className="mono-tabular" style={{ fontSize: "1.25rem", fontWeight: 700 }}>
+              {sameHour.RMSE.toFixed(3)} kW
+            </div>
+          </div>
+          <div>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>TEST MAE</div>
+            <div className="mono-tabular" style={{ fontSize: "1.25rem", fontWeight: 700 }}>
+              {sameHour.MAE.toFixed(3)} kW
+            </div>
+          </div>
         </div>
       </div>
 

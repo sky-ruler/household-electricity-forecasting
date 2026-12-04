@@ -4,6 +4,7 @@ import {
   loadLeakage,
   loadMeta,
   loadOutages,
+  loadSameHourSummary,
   loadSplits,
   loadTestMetrics,
 } from "@/lib/data/loader";
@@ -45,6 +46,7 @@ export default function HomePage() {
   const metrics = loadTestMetrics();
   const features = loadFeatures();
   const typicalDay = computeTypicalDay();
+  const sameHour = loadSameHourSummary();
 
   return (
     <OverviewClient
@@ -55,6 +57,8 @@ export default function HomePage() {
       metrics={metrics}
       features={features}
       typicalDay={typicalDay}
+      sameHourR2={sameHour.R2}
+      sameHourRmse={sameHour.RMSE}
     />
   );
 }

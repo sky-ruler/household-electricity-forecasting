@@ -205,6 +205,27 @@ export const PresentationBeatSchema = z.object({
   key_metric: z.string(),
 });
 
+export const SameHourSampleSchema = z.object({
+  datetime: z.string(),
+  actual: z.number(),
+  pred: z.number(),
+  features: z.record(z.string(), z.number()),
+});
+
+export const SameHourSummarySchema = z.object({
+  model: z.string(),
+  train_val_rows: z.number().int(),
+  test_rows: z.number().int(),
+  n_features: z.number().int(),
+  features: z.array(z.string()),
+  MAE: z.number(),
+  MSE: z.number(),
+  RMSE: z.number(),
+  R2: z.number(),
+  Adjusted_R2: z.number(),
+  samples: z.array(SameHourSampleSchema),
+});
+
 export type MetaData = z.infer<typeof MetaSchema>;
 export type SplitRow = z.infer<typeof SplitRowSchema>;
 export type OutagesData = z.infer<typeof OutagesSchema>;
@@ -217,3 +238,4 @@ export type OverfitTraces = z.infer<typeof OverfitTracesSchema>;
 export type GalleryItem = z.infer<typeof GalleryItemSchema>;
 export type VivaItem = z.infer<typeof VivaItemSchema>;
 export type PresentationBeat = z.infer<typeof PresentationBeatSchema>;
+export type SameHourSummary = z.infer<typeof SameHourSummarySchema>;

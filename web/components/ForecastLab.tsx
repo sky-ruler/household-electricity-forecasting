@@ -3,12 +3,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import type { FeatureInfo, ForecastPoint } from "@/lib/data/schemas";
+import type { FeatureInfo, ForecastPoint, SameHourSummary } from "@/lib/data/schemas";
 import { TechPopover } from "./TechPopover";
 
 interface ForecastLabProps {
   forecast: ForecastPoint[];
   features: FeatureInfo[];
+  sameHour: SameHourSummary;
 }
 
 type ForecastTab = "timeline" | "simulator" | "compare";
@@ -17,13 +18,15 @@ type ApiStatus = "waking" | "live" | "cached";
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function ForecastLab({ forecast, features }: ForecastLabProps) {
+export function ForecastLab({ forecast, features, sameHour }: ForecastLabProps) {
   const chartWrapRef = useRef<HTMLDivElement | null>(null);
   const uplotRef = useRef<uPlot | null>(null);
 
   const [tab, setTab] = useState<ForecastTab>("timeline");
   const [preset, setPreset] = useState<WindowPreset>("last7");
   const [selectedIdx, setSelectedIdx] = useState<number>(Math.max(0, forecast.length - 24));
+  const [sameHourIdx, setSameHourIdx] = useState<number>(Math.max(0, sameHour.samples.length - 1));
+  const [sameHourLivePred, setSameHourLivePred] = useState<number | null>(null);
   const [userGuess, setUserGuess] = useState<string>("");
   const [revealed, setRevealed] = useState<boolean>(false);
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
@@ -1013,6 +1016,124 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
               </label>
             </div>
           </div>
+
+          {/* Co-Primary Same-Hour High-Accuracy Estimator (87.9% R², No Global_intensity) */}
+          {sameHour.samples.length > 0 && (
+            <div
+              style={{
+                gridColumn: "1 / -1",
+                padding: "var(--space-5)",
+                backgroundColor: "var(--bg-elevated)",
+                border: "1px solid var(--accent-ok)",
+                borderLeft: "4px solid var(--accent-ok)",
+                borderRadius: "var(--radius-md)",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.6rem" }}>
+                <div>
+                  <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent-ok)", fontWeight: 700 }}>
+                    HIGH-ACCURACY MODE · {(sameHour.R2 * 100).toFixed(1)}% R² · SAME-HOUR ESTIMATOR (NO GLOBAL_INTENSITY)
+                  </span>
+                  <TechPopover label="spec" title="17-Feature Same-Hour Model">
+                    <div>Model: {sameHour.model}</div>
+                    <div>Test R² = {sameHour.R2.toFixed(6)} | RMSE = {sameHour.RMSE.toFixed(6)} kW | MAE = {sameHour.MAE.toFixed(6)} kW</div>
+                    <div>Zero Global_intensity (no Ohm&apos;s-law cheat)</div>
+                  </TechPopover>
+                  <p style={{ margin: "0.2rem 0 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+                    Reconstructs total household power from sub-meters, voltage, reactive power, and calendar time.
+                  </p>
+                </div>
+
+                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <select
+                    value={sameHourIdx}
+                    onChange={(e) => {
+                      setSameHourIdx(Number(e.target.value));
+                      setSameHourLivePred(null);
+                    }}
+                    className="mono-tabular"
+                    style={{
+                      padding: "0.35rem 0.5rem",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--border)",
+                      backgroundColor: "var(--bg)",
+                      color: "var(--ink)",
+                      fontSize: "var(--text-xs)",
+                    }}
+                  >
+                    {sameHour.samples.map((s, idx) => (
+                      <option key={s.datetime} value={idx}>
+                        {s.datetime} (Actual {s.actual.toFixed(2)} kW)
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const rec = sameHour.samples[sameHourIdx];
+                      if (!rec) return;
+                      triggerSignalPulse();
+                      if (apiStatus === "live") {
+                        try {
+                          const res = await fetch(`${apiBase}/predict-same-hour`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ features: rec.features }),
+                          });
+                          if (res.ok) {
+                            const data = (await res.json()) as { prediction_kw?: number };
+                            if (typeof data.prediction_kw === "number") {
+                              setSameHourLivePred(data.prediction_kw);
+                              return;
+                            }
+                          }
+                        } catch {
+                          // fallback to cached
+                        }
+                      }
+                      setSameHourLivePred(rec.pred);
+                    }}
+                    className="mono-tabular btn-tactile"
+                    style={{
+                      padding: "0.4rem 0.85rem",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--accent-ok)",
+                      backgroundColor: "var(--accent-ok)",
+                      color: "#fff",
+                      cursor: "pointer",
+                      fontSize: "var(--text-xs)",
+                      fontWeight: 600,
+                    }}
+                  >
+                    Estimate Same-Hour kW
+                  </button>
+                </div>
+              </div>
+
+              {(() => {
+                const rec = sameHour.samples[sameHourIdx];
+                if (!rec) return null;
+                const est = sameHourLivePred ?? rec.pred;
+                const err = Math.abs(rec.actual - est);
+                return (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0.75rem", padding: "0.75rem", backgroundColor: "var(--bg-sunken)", borderRadius: "var(--radius-sm)" }}>
+                    <div>
+                      <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>ACTUAL POWER</div>
+                      <div className="mono-tabular" style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>{rec.actual.toFixed(2)} kW</div>
+                    </div>
+                    <div>
+                      <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>87.9% R² ESTIMATE</div>
+                      <div className="mono-tabular" style={{ fontSize: "var(--text-lg)", fontWeight: 700, color: "var(--accent-ok)" }}>{est.toFixed(2)} kW</div>
+                    </div>
+                    <div>
+                      <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>ERROR</div>
+                      <div className="mono-tabular" style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>{err.toFixed(3)} kW</div>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
         </div>
       )}
 
