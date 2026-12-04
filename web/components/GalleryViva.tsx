@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { GalleryItem, VivaItem } from "@/lib/data/schemas";
 
@@ -15,6 +16,8 @@ export function GalleryViva({ gallery, viva }: GalleryVivaProps) {
 
   useEffect(() => {
     if (lightboxIdx === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLightboxIdx(null);
@@ -25,7 +28,10 @@ export function GalleryViva({ gallery, viva }: GalleryVivaProps) {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [lightboxIdx, gallery.length]);
 
   const activeItem = lightboxIdx !== null ? gallery[lightboxIdx] : null;
@@ -177,110 +183,113 @@ export function GalleryViva({ gallery, viva }: GalleryVivaProps) {
         </div>
       )}
 
-      {/* Lightbox */}
-      {activeItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItem.title}
-          onClick={() => setLightboxIdx(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(24, 23, 21, 0.85)",
-            zIndex: 60,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: "var(--space-4)",
-          }}
-        >
+      {/* Lightbox rendered via Portal into document.body so parent transforms never trap position:fixed */}
+      {activeItem &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeItem.title}
+            onClick={() => setLightboxIdx(null)}
             style={{
-              maxWidth: "60rem",
-              width: "100%",
-              maxHeight: "92vh",
+              position: "fixed",
+              inset: 0,
+              backgroundColor: "rgba(24, 23, 21, 0.85)",
+              zIndex: 100,
               display: "flex",
-              flexDirection: "column",
-              backgroundColor: "var(--bg-elevated)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
+              justifyContent: "center",
+              alignItems: "center",
               padding: "var(--space-4)",
-              overflowY: "auto",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.65rem" }}>
-              <strong style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-base)" }}>{activeItem.title}</strong>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx((i) => (i === null ? null : (i - 1 + gallery.length) % gallery.length))}
-                  aria-label="Previous figure"
-                  className="mono-tabular"
-                  style={{
-                    padding: "0.3rem 0.6rem",
-                    borderRadius: "var(--radius-sm)",
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg)",
-                    color: "var(--ink)",
-                    cursor: "pointer",
-                    fontSize: "var(--text-xs)",
-                  }}
-                >
-                  ← Prev
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx((i) => (i === null ? null : (i + 1) % gallery.length))}
-                  aria-label="Next figure"
-                  className="mono-tabular"
-                  style={{
-                    padding: "0.3rem 0.6rem",
-                    borderRadius: "var(--radius-sm)",
-                    border: "1px solid var(--border)",
-                    backgroundColor: "var(--bg)",
-                    color: "var(--ink)",
-                    cursor: "pointer",
-                    fontSize: "var(--text-xs)",
-                  }}
-                >
-                  Next →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx(null)}
-                  aria-label="Close figure preview"
-                  className="mono-tabular"
-                  style={{
-                    padding: "0.3rem 0.75rem",
-                    borderRadius: "var(--radius-sm)",
-                    border: "1px solid var(--accent)",
-                    backgroundColor: "var(--accent)",
-                    color: "#fff",
-                    cursor: "pointer",
-                    fontSize: "var(--text-xs)",
-                    fontWeight: 700,
-                  }}
-                >
-                  Close ×
-                </button>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                maxWidth: "60rem",
+                width: "100%",
+                maxHeight: "92vh",
+                display: "flex",
+                flexDirection: "column",
+                backgroundColor: "var(--bg-elevated)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius-md)",
+                padding: "var(--space-4)",
+                overflowY: "auto",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.65rem" }}>
+                <strong style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-base)" }}>{activeItem.title}</strong>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((i) => (i === null ? null : (i - 1 + gallery.length) % gallery.length))}
+                    aria-label="Previous figure"
+                    className="mono-tabular"
+                    style={{
+                      padding: "0.3rem 0.6rem",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--border)",
+                      backgroundColor: "var(--bg)",
+                      color: "var(--ink)",
+                      cursor: "pointer",
+                      fontSize: "var(--text-xs)",
+                    }}
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((i) => (i === null ? null : (i + 1) % gallery.length))}
+                    aria-label="Next figure"
+                    className="mono-tabular"
+                    style={{
+                      padding: "0.3rem 0.6rem",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--border)",
+                      backgroundColor: "var(--bg)",
+                      color: "var(--ink)",
+                      cursor: "pointer",
+                      fontSize: "var(--text-xs)",
+                    }}
+                  >
+                    Next →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx(null)}
+                    aria-label="Close figure preview"
+                    className="mono-tabular"
+                    style={{
+                      padding: "0.3rem 0.75rem",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--accent)",
+                      backgroundColor: "var(--accent)",
+                      color: "#fff",
+                      cursor: "pointer",
+                      fontSize: "var(--text-xs)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    Close ×
+                  </button>
+                </div>
               </div>
+              <div style={{ backgroundColor: "#F6F3EC", padding: "0.5rem", borderRadius: "var(--radius-sm)", display: "flex", justifyContent: "center" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={activeItem.src}
+                  alt={activeItem.title}
+                  style={{ maxWidth: "100%", maxHeight: "70vh", width: "auto", height: "auto", objectFit: "contain", display: "block" }}
+                />
+              </div>
+              <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", margin: "0.55rem 0 0 0" }}>
+                {activeItem.caption}
+              </p>
             </div>
-            <div style={{ backgroundColor: "#F6F3EC", padding: "0.5rem", borderRadius: "var(--radius-sm)", display: "flex", justifyContent: "center" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activeItem.src}
-                alt={activeItem.title}
-                style={{ maxWidth: "100%", maxHeight: "70vh", width: "auto", height: "auto", objectFit: "contain", display: "block" }}
-              />
-            </div>
-            <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", margin: "0.55rem 0 0 0" }}>
-              {activeItem.caption}
-            </p>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
