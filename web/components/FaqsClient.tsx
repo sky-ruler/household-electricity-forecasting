@@ -8,6 +8,7 @@ import type {
   MetaData,
   OutagesData,
   OverfitTraces,
+  SameHourSummary,
   SplitRow,
   TestMetric,
 } from "@/lib/data/schemas";
@@ -35,6 +36,7 @@ interface FaqsClientProps {
   metrics: TestMetric[];
   features: FeatureInfo[];
   overfit: OverfitTraces;
+  sameHour: SameHourSummary;
 }
 
 const PRIORITY_FILTERS: { key: PriorityKey; label: string }[] = [
@@ -53,6 +55,7 @@ export function FaqsClient({
   metrics,
   features,
   overfit,
+  sameHour,
 }: FaqsClientProps) {
   const [filter, setFilter] = useState<PriorityKey>("all");
 
@@ -93,13 +96,12 @@ export function FaqsClient({
         priority: "P1",
         categoryLabel: "P1 · What We Did",
         question: "Which model won and what is its real test accuracy?",
-        answer: `${meta.winner_model} won across ${metrics.length} evaluated model families, achieving ${meta.winner_test_r2.toFixed(2)} R² and ${meta.winner_test_rmse.toFixed(2)} kW RMSE when tested once on ${testSplit?.final_1h_ahead_rows.toLocaleString("en-US") ?? "4,558"} unseen future hours.`,
-        techTitle: "Locked Test Metrics",
+        answer: `${meta.winner_model} won across ${metrics.length} evaluated model families: our primary Same-Hour estimator (no Global_intensity) achieves ${(sameHour.R2 * 100).toFixed(1)}% R² (${sameHour.RMSE.toFixed(2)} kW RMSE), and our secondary 1-Hour-Ahead future forecaster achieves ${(meta.winner_test_r2 * 100).toFixed(1)}% R² (${meta.winner_test_rmse.toFixed(2)} kW RMSE).`,
+        techTitle: "Locked Test Metrics (Primary & Secondary)",
         techLines: [
-          `Winner: ${winner?.model ?? meta.winner_model}`,
-          `R² = ${meta.winner_test_r2.toFixed(6)} | Adj R² = ${meta.winner_test_adj_r2.toFixed(6)}`,
-          `RMSE = ${meta.winner_test_rmse.toFixed(6)} kW | MAE = ${meta.winner_test_mae.toFixed(6)} kW`,
-          `Runner-up: ${runnerUp?.model ?? "RandomForest"} (R² = ${runnerUp?.R2.toFixed(6) ?? "0.602315"})`,
+          `Primary Same-Hour (17 features, n=${sameHour.test_rows.toLocaleString("en-US")}): R² = ${sameHour.R2.toFixed(6)} | RMSE = ${sameHour.RMSE.toFixed(6)} kW | MAE = ${sameHour.MAE.toFixed(6)} kW`,
+          `Secondary 1h-Ahead (23 features, n=${testSplit?.final_1h_ahead_rows.toLocaleString("en-US") ?? "4,558"}): R² = ${meta.winner_test_r2.toFixed(6)} | RMSE = ${meta.winner_test_rmse.toFixed(6)} kW | MAE = ${meta.winner_test_mae.toFixed(6)} kW`,
+          `1h-Ahead Runner-up: ${runnerUp?.model ?? "RandomForest"} (R² = ${runnerUp?.R2.toFixed(6) ?? "0.602315"})`,
         ],
         linkHref: "/models",
         linkLabel: "Model Benchmark",
@@ -255,7 +257,7 @@ export function FaqsClient({
         ],
       },
     ],
-    [features.length, leakage.raw_pearson_global_intensity, leakyExp, meta, metrics.length, outages, overfit, runnerUp, testSplit, totalFinalRows, trainSplit, valSplit, winner]
+    [features.length, leakage.raw_pearson_global_intensity, leakyExp, meta, metrics.length, outages, overfit, runnerUp, sameHour, testSplit, totalFinalRows, trainSplit, valSplit]
   );
 
   const visibleFaqs = useMemo(

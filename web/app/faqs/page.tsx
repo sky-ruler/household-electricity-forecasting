@@ -4,6 +4,7 @@ import {
   loadMeta,
   loadOutages,
   loadOverfitTraces,
+  loadSameHourSummary,
   loadSplits,
   loadTestMetrics,
 } from "@/lib/data/loader";
@@ -17,6 +18,7 @@ export default function FaqsPage() {
   const metrics = loadTestMetrics();
   const features = loadFeatures();
   const overfit = loadOverfitTraces();
+  const sameHour = loadSameHourSummary();
 
   return (
     <FaqsClient
@@ -27,6 +29,7 @@ export default function FaqsPage() {
       metrics={metrics}
       features={features}
       overfit={overfit}
+      sameHour={sameHour}
     />
   );
 }

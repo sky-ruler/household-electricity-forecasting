@@ -64,8 +64,8 @@ export function Leaderboard({ metrics, naiveBaseline, sameHour }: LeaderboardPro
       >
         <div>
           <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-            FINAL HELD-OUT TEST LEADERBOARD
-            <TechPopover label="spec" title="Final Test Evaluation (test_1h)">
+            SECONDARY BENCHMARK · 1-HOUR-AHEAD FUTURE FORECASTING
+            <TechPopover label="spec" title="Secondary 1h-Ahead Test Evaluation (test_1h)">
               <div>Evaluated ONCE on {comparison.hgb.test_rows.toLocaleString("en-US")} unseen test hours</div>
               <div>Trained on {comparison.hgb.train_split}</div>
               <div>Winner: {comparison.hgb.model}</div>
@@ -154,7 +154,7 @@ export function Leaderboard({ metrics, naiveBaseline, sameHour }: LeaderboardPro
       >
         <div>
           <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent-ok)", fontWeight: 700 }}>
-            HIGH-ACCURACY CO-PRIMARY MODEL · SAME-HOUR ESTIMATION (NO GLOBAL_INTENSITY)
+            PRIMARY MODEL · SAME-HOUR ESTIMATION ({(sameHour.R2 * 100).toFixed(1)}% R², NO GLOBAL_INTENSITY)
             <TechPopover label="spec" title="Same-Hour Non-Leaky Test Specs">
               <div>Model: {sameHour.model}</div>
               <div>Features: {sameHour.n_features} (sub-meters, voltage, reactive power, sub_sum, volt_reac, cyclical calendar)</div>
@@ -400,21 +400,17 @@ export function Leaderboard({ metrics, naiveBaseline, sameHour }: LeaderboardPro
         </h3>
         <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.45rem", fontSize: "var(--text-sm)", color: "var(--ink)" }}>
           <li>
-            <strong>R² = {comparison.hgb.R2.toFixed(2)}:</strong> Our winning model explains{" "}
-            <strong>{(comparison.hgb.R2 * 100).toFixed(1)}%</strong> of the hour-to-hour variation in unseen future electricity use—honestly, with zero data leakage.
+            <strong>Primary Same-Hour Accuracy (R² = {sameHour.R2.toFixed(2)}):</strong> Explains{" "}
+            <strong>{(sameHour.R2 * 100).toFixed(1)}%</strong> of hourly power variation using {sameHour.n_features} non-leaky inputs (RMSE{" "}
+            <strong>{sameHour.RMSE.toFixed(2)} kW</strong>, MAE <strong>{sameHour.MAE.toFixed(2)} kW</strong>, zero <code>Global_intensity</code>).
           </li>
           <li>
-            <strong>MAE = {comparison.hgb.MAE.toFixed(2)} kW:</strong> On a typical hour, the forecast is off by only{" "}
-            <strong>{comparison.hgb.MAE.toFixed(2)} kW</strong> (roughly one kitchen appliance).
+            <strong>Secondary 1-Hour-Ahead Accuracy (R² = {comparison.hgb.R2.toFixed(2)}):</strong> Forecasting{" "}
+            <strong>1 hour into the future</strong> achieves <strong>{(comparison.hgb.R2 * 100).toFixed(1)}%</strong> R² (MAE{" "}
+            <strong>{comparison.hgb.MAE.toFixed(2)} kW</strong>, RMSE <strong>{comparison.hgb.RMSE.toFixed(2)} kW</strong>) without weather or occupancy data.
           </li>
           <li>
-            <strong>RMSE = {comparison.hgb.RMSE.toFixed(2)} kW:</strong> RMSE penalizes sudden evening spikes more heavily than MAE, showing how well the model handles peak hours.
-          </li>
-          <li>
-            <strong>MSE = {comparison.hgb.MSE.toFixed(2)} kW²:</strong> The average squared error (RMSE squared) minimized during training.
-          </li>
-          <li>
-            <strong>vs. Naive Baseline:</strong> Compared with simply guessing &ldquo;next hour = previous hour&rdquo; (RMSE{" "}
+            <strong>vs. Naive Baseline (1h-Ahead):</strong> Compared with simply guessing &ldquo;next hour = previous hour&rdquo; (RMSE{" "}
             {naiveBaseline.rmse.toFixed(2)} kW, MAE {naiveBaseline.mae.toFixed(2)} kW), our model cuts RMSE by{" "}
             <strong>{(((naiveBaseline.rmse - comparison.hgb.RMSE) / naiveBaseline.rmse) * 100).toFixed(1)}%</strong> and MAE by{" "}
             <strong>{(((naiveBaseline.mae - comparison.hgb.MAE) / naiveBaseline.mae) * 100).toFixed(1)}%</strong>.
