@@ -48,6 +48,17 @@ class PredictRequest(BaseModel):
     features: Dict[str, float]
 
 
+@app.get("/")
+def root() -> Dict[str, Any]:
+    return {
+        "service": "household-electricity-forecasting-api",
+        "status": "ok",
+        "model": MODEL_NAME,
+        "docs": "/docs",
+        "endpoints": ["/health", "/sample", "/predict"],
+    }
+
+
 @app.get("/health")
 def health() -> Dict[str, Any]:
     return {
