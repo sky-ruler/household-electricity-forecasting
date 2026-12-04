@@ -13,6 +13,12 @@ import type {
 import { StoryReveal } from "./StoryReveal";
 import { TechPopover } from "./TechPopover";
 
+export interface TypicalDayProfile {
+  weekday: number[];
+  weekend: number[];
+  testHours: number;
+}
+
 interface OverviewClientProps {
   meta: MetaData;
   outages: OutagesData;
@@ -20,6 +26,7 @@ interface OverviewClientProps {
   leakage: LeakageData;
   metrics: TestMetric[];
   features: FeatureInfo[];
+  typicalDay: TypicalDayProfile;
 }
 
 function describeModelPlain(modelName: string): string {
@@ -46,10 +53,13 @@ export function OverviewClient({
   leakage,
   metrics,
   features,
+  typicalDay,
 }: OverviewClientProps) {
   const [aggregationView, setAggregationView] = useState<"hourly" | "minute">("hourly");
   const [splitMode, setSplitMode] = useState<"chronological" | "random">("chronological");
   const [leakStep, setLeakStep] = useState<0 | 1 | 2>(2);
+  const [dayMode, setDayMode] = useState<"weekday" | "weekend">("weekday");
+  const [hoverHour, setHoverHour] = useState<number | null>(null);
 
   const trainSplit = splits.find((s) => s.split === "train");
   const valSplit = splits.find((s) => s.split === "val");
@@ -131,135 +141,283 @@ export function OverviewClient({
   const validHourPct = totalGridHours > 0 ? (totalValidHours / totalGridHours) * 100 : 98;
   const outageHourPct = 100 - validHourPct;
 
+  const activeCurve = dayMode === "weekday" ? typicalDay.weekday : typicalDay.weekend;
+  const curveMax = Math.max(...typicalDay.weekday, ...typicalDay.weekend, 0.5) * 1.15;
+  const peakCurveVal = Math.max(...activeCurve);
+  const peakCurveHr = activeCurve.indexOf(peakCurveVal);
+  const lowCurveVal = Math.min(...activeCurve);
+  const lowCurveHr = activeCurve.indexOf(lowCurveVal);
+  const inspectedHr = hoverHour ?? peakCurveHr;
+  const inspectedVal = activeCurve[inspectedHr] ?? 0;
+
+  const svgW = 420;
+  const svgH = 165;
+  const padX = 14;
+  const padY = 14;
+  const plotW = svgW - padX * 2;
+  const plotH = svgH - padY * 2;
+  const curvePts = activeCurve.map((v, i) => {
+    const x = padX + (i / 23) * plotW;
+    const y = padY + plotH - (v / curveMax) * plotH;
+    return { x, y, v, h: i };
+  });
+  const linePath = curvePts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+  const areaPath = `${linePath} L${(padX + plotW).toFixed(1)},${(padY + plotH).toFixed(1)} L${padX},${(padY + plotH).toFixed(1)} Z`;
+
   return (
     <div className="page-container page-enter">
-      {/* Project Journey Hero Header */}
-      <section data-section="overview-hero" style={{ marginBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
-        <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
-          {meta.group} · UCI Dataset ID 235 · Household Electricity Forecasting
-        </p>
-        <h1
-          style={{
-            fontFamily: "var(--font-serif)",
-            fontSize: "clamp(2rem, 4.5vw, 3.2rem)",
-            lineHeight: 1.12,
-            margin: "0.55rem 0 1rem 0",
-            maxWidth: "22ch",
-          }}
-        >
-          How We Built an Honest Household Electricity Forecaster
-        </h1>
-        <p style={{ fontSize: "var(--text-lg)", color: "var(--ink-muted)", maxWidth: "58ch", margin: 0 }}>
-          From {meta.raw_rows.toLocaleString("en-US")} noisy 1-minute readings and {outages.total_blocks} meter
-          blackouts to a leak-free, live 1-hour-ahead predictor—explore every challenge and fix visually below.
-        </p>
-
-        {/* 3 Clean Headline Stat Pills with TechPopover */}
+      {/* Two-Column Visual Hero */}
+      <section data-section="overview-hero" style={{ marginBottom: "clamp(2.2rem, 4.5vw, 3.5rem)" }}>
         <div
           style={{
-            display: "flex",
-            flexWrap: "wrap",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
+            gap: "var(--space-6)",
+            alignItems: "center",
+          }}
+        >
+          {/* Left: Title, Status Pills & CTAs */}
+          <div>
+            <p className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", margin: 0 }}>
+              {meta.group} · UCI Dataset ID 235 · Household Electricity Forecasting
+            </p>
+            <h1
+              style={{
+                fontFamily: "var(--font-serif)",
+                fontSize: "clamp(1.9rem, 4vw, 2.85rem)",
+                lineHeight: 1.12,
+                margin: "0.5rem 0 0.85rem 0",
+              }}
+            >
+              How We Built an Honest Household Electricity Forecaster
+            </h1>
+            <p style={{ fontSize: "var(--text-base)", color: "var(--ink-muted)", maxWidth: "54ch", margin: 0, lineHeight: 1.6 }}>
+              From {meta.raw_rows.toLocaleString("en-US")} noisy 1-minute readings and {outages.total_blocks} meter
+              blackouts to a leak-free, live 1-hour-ahead predictor—built step by step with zero data leakage.
+            </p>
+
+            {/* 4-Step Pipeline Status Strip */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "var(--space-4)" }}>
+              {[
+                `✓ ${meta.raw_rows.toLocaleString("en-US")} Raw Readings`,
+                `✓ ${outages.total_blocks} Outages Cleaned`,
+                `✓ ${meta.winner_model} Trained`,
+                `✓ Live FastAPI Ready`,
+              ].map((pill) => (
+                <span
+                  key={pill}
+                  className="mono-tabular"
+                  style={{
+                    fontSize: "0.7rem",
+                    fontWeight: 600,
+                    padding: "0.26rem 0.58rem",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--accent-ok)",
+                    backgroundColor: "color-mix(in srgb, var(--accent-ok) 10%, var(--bg-elevated))",
+                    color: "var(--accent-ok)",
+                  }}
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
+
+            {/* Primary CTAs */}
+            <div style={{ marginTop: "var(--space-5)", display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center" }}>
+              <Link
+                href="/forecast"
+                className="btn-tactile"
+                style={{
+                  padding: "0.68rem 1.25rem",
+                  borderRadius: "var(--radius-sm)",
+                  backgroundColor: "var(--accent)",
+                  color: "#fff",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                  fontSize: "var(--text-sm)",
+                }}
+              >
+                Try Live Forecast Studio →
+              </Link>
+              <Link
+                href="/leakage"
+                className="btn-tactile"
+                style={{
+                  padding: "0.68rem 1.1rem",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border)",
+                  backgroundColor: "var(--bg-elevated)",
+                  color: "var(--ink)",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                  fontSize: "var(--text-sm)",
+                }}
+              >
+                See Leakage Proof
+              </Link>
+              <Link
+                href="/faqs"
+                className="mono-tabular"
+                style={{ fontSize: "var(--text-xs)", color: "var(--accent-cool)", fontWeight: 600, textDecoration: "underline" }}
+              >
+                Priority Viva FAQs
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: Interactive "Typical Day in This Home" Chart */}
+          <div
+            style={{
+              padding: "var(--space-5)",
+              backgroundColor: "var(--bg-elevated)",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.5rem" }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: "var(--text-sm)" }}>
+                  Typical Day in This Home
+                  <TechPopover label="spec" title="Real 24-Hour Test Profile">
+                    <div>Computed server-side from {typicalDay.testHours.toLocaleString("en-US")} unseen test hours</div>
+                    <div>Peak ({dayMode}): {String(peakCurveHr).padStart(2, "0")}:00 ({peakCurveVal.toFixed(3)} kW)</div>
+                    <div>Low ({dayMode}): {String(lowCurveHr).padStart(2, "0")}:00 ({lowCurveVal.toFixed(3)} kW)</div>
+                  </TechPopover>
+                </div>
+                <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)" }}>
+                  {String(inspectedHr).padStart(2, "0")}:00 avg = {inspectedVal.toFixed(2)} kW
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "0.3rem" }}>
+                {(["weekday", "weekend"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setDayMode(m)}
+                    className="mono-tabular"
+                    style={{
+                      padding: "0.26rem 0.6rem",
+                      fontSize: "0.7rem",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--border)",
+                      backgroundColor: dayMode === m ? "var(--accent)" : "var(--bg)",
+                      color: dayMode === m ? "#fff" : "var(--ink)",
+                      cursor: "pointer",
+                      fontWeight: 600,
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    {m}s
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <svg
+              viewBox={`0 0 ${svgW} ${svgH}`}
+              role="img"
+              aria-label="Typical 24-hour household electricity load curve"
+              style={{ width: "100%", height: "auto", display: "block" }}
+            >
+              <path d={areaPath} fill="var(--accent)" opacity="0.16" />
+              <path d={linePath} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" />
+              {curvePts.map((pt) => {
+                const active = pt.h === inspectedHr;
+                return (
+                  <g
+                    key={pt.h}
+                    onMouseEnter={() => setHoverHour(pt.h)}
+                    onMouseLeave={() => setHoverHour(null)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <circle cx={pt.x} cy={pt.y} r={active ? 5 : 2.5} fill={active ? "var(--accent)" : "var(--bg-elevated)"} stroke="var(--accent)" strokeWidth="1.5" />
+                    <rect x={pt.x - 8} y={0} width={16} height={svgH} fill="transparent" />
+                  </g>
+                );
+              })}
+            </svg>
+
+            <div className="mono-tabular" style={{ display: "flex", justifyContent: "space-between", fontSize: "0.68rem", color: "var(--ink-muted)", marginTop: "0.2rem" }}>
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+            </div>
+            <p style={{ margin: "0.45rem 0 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+              Hover any hour dot to inspect real test-set usage—quiet overnight, rising morning, and {String(peakCurveHr).padStart(2, "0")}:00 evening peak.
+            </p>
+          </div>
+        </div>
+
+        {/* 4 Left-Accented KPI Cards */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
             gap: "var(--space-3)",
             marginTop: "var(--space-6)",
           }}
         >
-          <div
-            style={{
-              padding: "0.65rem 1rem",
-              backgroundColor: "var(--bg-elevated)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
-            }}
-          >
-            <span className="mono-tabular" style={{ fontWeight: 700, fontSize: "var(--text-base)" }}>
-              {meta.raw_rows.toLocaleString("en-US")}
-            </span>{" "}
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>raw readings</span>
-            <TechPopover label="spec" title="Raw Dataset Span">
-              <div>{meta.raw_start} → {meta.raw_end}</div>
-              <div>{meta.raw_columns} columns · {outages.total_blocks} outage blocks</div>
-            </TechPopover>
-          </div>
-
-          <div
-            style={{
-              padding: "0.65rem 1rem",
-              backgroundColor: "var(--bg-elevated)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
-            }}
-          >
-            <span className="mono-tabular" style={{ fontWeight: 700, fontSize: "var(--text-base)", color: "var(--accent)" }}>
-              {meta.winner_test_r2.toFixed(2)} R²
-            </span>{" "}
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>honest accuracy</span>
-            <TechPopover label="spec" title="Exact Test R² & Adjusted R²">
-              <div>R² = {meta.winner_test_r2.toFixed(6)}</div>
-              <div>Adjusted R² = {meta.winner_test_adj_r2.toFixed(6)}</div>
-              <div>Model: {meta.winner_model}</div>
-            </TechPopover>
-          </div>
-
-          <div
-            style={{
-              padding: "0.65rem 1rem",
-              backgroundColor: "var(--bg-elevated)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
-            }}
-          >
-            <span className="mono-tabular" style={{ fontWeight: 700, fontSize: "var(--text-base)" }}>
-              {meta.winner_test_rmse.toFixed(2)} kW
-            </span>{" "}
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>test RMSE</span>
-            <TechPopover label="spec" title="Exact Test Error Metrics">
-              <div>RMSE = {meta.winner_test_rmse.toFixed(6)} kW</div>
-              <div>MAE = {meta.winner_test_mae.toFixed(6)} kW</div>
-              <div>Evaluated once on {testSplit?.final_1h_ahead_rows.toLocaleString("en-US") ?? "4,558"} unseen hours</div>
-            </TechPopover>
-          </div>
-        </div>
-
-        {/* Primary CTAs */}
-        <div style={{ marginTop: "var(--space-6)", display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center" }}>
-          <Link
-            href="/forecast"
-            className="btn-tactile"
-            style={{
-              padding: "0.68rem 1.25rem",
-              borderRadius: "var(--radius-sm)",
-              backgroundColor: "var(--accent)",
-              color: "#fff",
-              textDecoration: "none",
-              fontWeight: 600,
-              fontSize: "var(--text-sm)",
-            }}
-          >
-            Try Live Forecast Studio →
-          </Link>
-          <Link
-            href="/leakage"
-            className="btn-tactile"
-            style={{
-              padding: "0.68rem 1.15rem",
-              borderRadius: "var(--radius-sm)",
-              border: "1px solid var(--border)",
-              backgroundColor: "var(--bg-elevated)",
-              color: "var(--ink)",
-              textDecoration: "none",
-              fontWeight: 600,
-              fontSize: "var(--text-sm)",
-            }}
-          >
-            See Leakage Proof
-          </Link>
-          <Link
-            href="/viva"
-            className="mono-tabular"
-            style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", textDecoration: "underline", marginLeft: "0.25rem" }}
-          >
-            Viva Q&amp;A &amp; Proof of Work
-          </Link>
+          {[
+            {
+              label: "RAW READINGS",
+              value: meta.raw_rows.toLocaleString("en-US"),
+              sub: `1-min logs · ${outages.total_blocks} outages`,
+              border: "var(--accent-cool)",
+              specTitle: "Raw Dataset Span",
+              specLines: [`${meta.raw_start} → ${meta.raw_end}`, `${meta.raw_columns} columns · ${meta.missing_pct}% missing`],
+            },
+            {
+              label: "HONEST ACCURACY (R²)",
+              value: meta.winner_test_r2.toFixed(2),
+              sub: `After removing same-hour leaks`,
+              border: "var(--accent-ok)",
+              specTitle: "Exact Test R² & Adjusted R²",
+              specLines: [`R² = ${meta.winner_test_r2.toFixed(6)}`, `Adj R² = ${meta.winner_test_adj_r2.toFixed(6)}`, `Model: ${meta.winner_model}`],
+            },
+            {
+              label: "TEST ERROR (RMSE)",
+              value: `${meta.winner_test_rmse.toFixed(2)} kW`,
+              sub: `MAE ${meta.winner_test_mae.toFixed(2)} kW on unseen future`,
+              border: "var(--accent)",
+              specTitle: "Exact Test Error Metrics",
+              specLines: [
+                `RMSE = ${meta.winner_test_rmse.toFixed(6)} kW`,
+                `MAE = ${meta.winner_test_mae.toFixed(6)} kW`,
+                `Evaluated once on ${testSplit?.final_1h_ahead_rows.toLocaleString("en-US") ?? "4,558"} hours`,
+              ],
+            },
+            {
+              label: "SAFE INPUTS",
+              value: `${features.length}`,
+              sub: `Past lags, rolling & calendar cols`,
+              border: "var(--ink-muted)",
+              specTitle: "Leak-Free Input Vector",
+              specLines: [`${features.length} past-only inputs`, `Zero same-hour current or future targets`],
+            },
+          ].map((kpi) => (
+            <div
+              key={kpi.label}
+              style={{
+                padding: "var(--space-4)",
+                backgroundColor: "var(--bg-elevated)",
+                border: "1px solid var(--border)",
+                borderLeft: `4px solid ${kpi.border}`,
+                borderRadius: "var(--radius-md)",
+              }}
+            >
+              <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)", fontWeight: 600 }}>
+                {kpi.label}
+                <TechPopover label="spec" title={kpi.specTitle}>
+                  {kpi.specLines.map((ln) => (
+                    <div key={ln}>• {ln}</div>
+                  ))}
+                </TechPopover>
+              </div>
+              <div className="mono-tabular" style={{ fontSize: "1.45rem", fontWeight: 700, margin: "0.2rem 0" }}>
+                {kpi.value}
+              </div>
+              <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>{kpi.sub}</div>
+            </div>
+          ))}
         </div>
       </section>
 

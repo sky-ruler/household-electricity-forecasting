@@ -326,6 +326,44 @@ export function Leaderboard({ metrics, naiveBaseline }: LeaderboardProps) {
           </table>
         </div>
       )}
+
+      {/* Plain-English Metric Interpreter Card */}
+      <div
+        style={{
+          marginTop: "var(--space-5)",
+          padding: "var(--space-5)",
+          backgroundColor: "var(--bg-elevated)",
+          border: "1px solid var(--border)",
+          borderLeft: "4px solid var(--accent-cool)",
+          borderRadius: "var(--radius-md)",
+        }}
+      >
+        <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-lg)", margin: "0 0 0.65rem 0" }}>
+          What do these results mean?
+        </h3>
+        <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.45rem", fontSize: "var(--text-sm)", color: "var(--ink)" }}>
+          <li>
+            <strong>R² = {comparison.hgb.R2.toFixed(2)}:</strong> Our winning model explains{" "}
+            <strong>{(comparison.hgb.R2 * 100).toFixed(1)}%</strong> of the hour-to-hour variation in unseen future electricity use—honestly, with zero data leakage.
+          </li>
+          <li>
+            <strong>MAE = {comparison.hgb.MAE.toFixed(2)} kW:</strong> On a typical hour, the forecast is off by only{" "}
+            <strong>{comparison.hgb.MAE.toFixed(2)} kW</strong> (roughly one kitchen appliance).
+          </li>
+          <li>
+            <strong>RMSE = {comparison.hgb.RMSE.toFixed(2)} kW:</strong> RMSE penalizes sudden evening spikes more heavily than MAE, showing how well the model handles peak hours.
+          </li>
+          <li>
+            <strong>MSE = {comparison.hgb.MSE.toFixed(2)} kW²:</strong> The average squared error (RMSE squared) minimized during training.
+          </li>
+          <li>
+            <strong>vs. Naive Baseline:</strong> Compared with simply guessing &ldquo;next hour = previous hour&rdquo; (RMSE{" "}
+            {naiveBaseline.rmse.toFixed(2)} kW, MAE {naiveBaseline.mae.toFixed(2)} kW), our model cuts RMSE by{" "}
+            <strong>{(((naiveBaseline.rmse - comparison.hgb.RMSE) / naiveBaseline.rmse) * 100).toFixed(1)}%</strong> and MAE by{" "}
+            <strong>{(((naiveBaseline.mae - comparison.hgb.MAE) / naiveBaseline.mae) * 100).toFixed(1)}%</strong>.
+          </li>
+        </ul>
+      </div>
     </section>
   );
 }

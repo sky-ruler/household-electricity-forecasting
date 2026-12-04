@@ -330,6 +330,12 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
     let peakCount = 0;
     const hourSums = Array(24).fill(0);
     const hourCounts = Array(24).fill(0);
+    const dowSums = Array(7).fill(0);
+    const dowCounts = Array(7).fill(0);
+    let wdSum = 0;
+    let wdCount = 0;
+    let weSum = 0;
+    let weCount = 0;
 
     for (const p of forecast) {
       if (p.actual < p33) lowCount += 1;
@@ -341,6 +347,19 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
       if (hr >= 0 && hr < 24) {
         hourSums[hr] += p.actual;
         hourCounts[hr] += 1;
+      }
+
+      const dow = Math.round(p.features["day_of_week"] ?? 0);
+      if (dow >= 0 && dow < 7) {
+        dowSums[dow] += p.actual;
+        dowCounts[dow] += 1;
+        if (dow >= 5) {
+          weSum += p.actual;
+          weCount += 1;
+        } else {
+          wdSum += p.actual;
+          wdCount += 1;
+        }
       }
     }
 
@@ -361,6 +380,23 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
       }
     }
 
+    let busiestDow = 0;
+    let busiestDowAvg = -1;
+    let quietestDow = 0;
+    let quietestDowAvg = Infinity;
+    for (let d = 0; d < 7; d += 1) {
+      if (dowCounts[d] === 0) continue;
+      const avg = dowSums[d] / dowCounts[d];
+      if (avg > busiestDowAvg) {
+        busiestDowAvg = avg;
+        busiestDow = d;
+      }
+      if (avg < quietestDowAvg) {
+        quietestDowAvg = avg;
+        quietestDow = d;
+      }
+    }
+
     return {
       n,
       p33,
@@ -374,6 +410,12 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
       peakHourAvg,
       quietHour,
       quietHourAvg: quietHourAvg === Infinity ? 0 : quietHourAvg,
+      busiestDow,
+      busiestDowAvg,
+      quietestDow,
+      quietestDowAvg: quietestDowAvg === Infinity ? 0 : quietestDowAvg,
+      weekdayAvg: wdCount > 0 ? wdSum / wdCount : 0,
+      weekendAvg: weCount > 0 ? weSum / weCount : 0,
     };
   }, [forecast]);
 
@@ -606,58 +648,115 @@ export function ForecastLab({ forecast, features }: ForecastLabProps) {
             </div>
           </div>
 
-          {/* Usage Tiers & Peak Hours Insight Strip */}
+          {/* 2-Column Household Behavior & Peaks Panel */}
           <div
             style={{
-              padding: "var(--space-4)",
-              backgroundColor: "var(--bg-elevated)",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+              gap: "var(--space-4)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.55rem" }}>
-              <div style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
-                Usage Tiers &amp; Peak Hours ({usageInsights.n.toLocaleString("en-US")} Test Hours)
-                <TechPopover label="spec" title="Percentile Tiers & Hourly Extremes">
-                  <div>Low (&lt; 33rd pct): &lt; {usageInsights.p33.toFixed(3)} kW ({usageInsights.lowCount} hrs)</div>
-                  <div>Moderate (33rd–66th): {usageInsights.p33.toFixed(3)}–{usageInsights.p66.toFixed(3)} kW ({usageInsights.modCount} hrs)</div>
-                  <div>High (66th–95th): {usageInsights.p66.toFixed(3)}–{usageInsights.p95.toFixed(3)} kW ({usageInsights.highCount} hrs)</div>
-                  <div>Peak (top 5%): ≥ {usageInsights.p95.toFixed(3)} kW ({usageInsights.peakCount} hrs)</div>
+            {/* Left Card: Color-Coded Consumption Levels */}
+            <div
+              style={{
+                padding: "var(--space-4)",
+                backgroundColor: "var(--bg-elevated)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius-md)",
+              }}
+            >
+              <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: "0.25rem" }}>
+                Consumption Levels ({usageInsights.n.toLocaleString("en-US")} Test Hours)
+                <TechPopover label="spec" title="Data-Driven Percentile Tiers">
+                  <div>Low (&lt; 33rd pct): &lt; {usageInsights.p33.toFixed(3)} kW</div>
+                  <div>Moderate (33rd–66th): {usageInsights.p33.toFixed(3)}–{usageInsights.p66.toFixed(3)} kW</div>
+                  <div>High (66th–95th): {usageInsights.p66.toFixed(3)}–{usageInsights.p95.toFixed(3)} kW</div>
+                  <div>Peak (top 5%): ≥ {usageInsights.p95.toFixed(3)} kW</div>
                 </TechPopover>
               </div>
-              <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-                Peak {String(usageInsights.peakHour).padStart(2, "0")}:00 ({usageInsights.peakHourAvg.toFixed(2)} kW) · Quietest{" "}
-                {String(usageInsights.quietHour).padStart(2, "0")}:00 ({usageInsights.quietHourAvg.toFixed(2)} kW)
-              </span>
+              <p style={{ margin: "0 0 0.75rem 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+                How often this home runs in each load band across the 6-month test window.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                {[
+                  { label: "Low", range: `< ${usageInsights.p33.toFixed(2)} kW`, count: usageInsights.lowCount, color: "var(--accent-ok)" },
+                  { label: "Moderate", range: `${usageInsights.p33.toFixed(2)}–${usageInsights.p66.toFixed(2)} kW`, count: usageInsights.modCount, color: "var(--accent-cool)" },
+                  { label: "High", range: `${usageInsights.p66.toFixed(2)}–${usageInsights.p95.toFixed(2)} kW`, count: usageInsights.highCount, color: "var(--ink-muted)" },
+                  { label: "Peak", range: `≥ ${usageInsights.p95.toFixed(2)} kW`, count: usageInsights.peakCount, color: "var(--accent)" },
+                ].map((tier) => {
+                  const sharePct = (tier.count / Math.max(1, usageInsights.n)) * 100;
+                  return (
+                    <div key={tier.label}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "var(--text-xs)", marginBottom: "0.2rem" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                          <span
+                            className="mono-tabular"
+                            style={{
+                              fontSize: "0.68rem",
+                              fontWeight: 700,
+                              padding: "0.1rem 0.45rem",
+                              borderRadius: "999px",
+                              backgroundColor: tier.color,
+                              color: "#fff",
+                            }}
+                          >
+                            {tier.label}
+                          </span>
+                          <span className="mono-tabular" style={{ color: "var(--ink-muted)" }}>{tier.range}</span>
+                        </span>
+                        <span className="mono-tabular" style={{ fontWeight: 600 }}>
+                          {tier.count.toLocaleString("en-US")} hrs ({sharePct.toFixed(1)}%)
+                        </span>
+                      </div>
+                      <div style={{ height: "6px", backgroundColor: "var(--bg-sunken)", borderRadius: "999px", overflow: "hidden" }}>
+                        <div className="story-bar" style={{ width: `${sharePct}%`, height: "100%", backgroundColor: tier.color }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.5rem" }}>
-              {[
-                { label: "Low", range: `< ${usageInsights.p33.toFixed(2)} kW`, count: usageInsights.lowCount, color: "var(--accent-ok)" },
-                { label: "Moderate", range: `${usageInsights.p33.toFixed(2)}–${usageInsights.p66.toFixed(2)} kW`, count: usageInsights.modCount, color: "var(--accent-cool)" },
-                { label: "High", range: `${usageInsights.p66.toFixed(2)}–${usageInsights.p95.toFixed(2)} kW`, count: usageInsights.highCount, color: "var(--ink-muted)" },
-                { label: "Peak (Top 5%)", range: `≥ ${usageInsights.p95.toFixed(2)} kW`, count: usageInsights.peakCount, color: "var(--accent)" },
-              ].map((tier) => (
-                <div
-                  key={tier.label}
-                  style={{
-                    padding: "0.6rem 0.75rem",
-                    backgroundColor: "var(--bg-sunken)",
-                    borderRadius: "var(--radius-sm)",
-                    borderLeft: `3px solid ${tier.color}`,
-                  }}
-                >
-                  <div className="mono-tabular" style={{ fontSize: "0.7rem", fontWeight: 700, color: tier.color }}>
-                    {tier.label}
-                  </div>
-                  <div className="mono-tabular" style={{ fontSize: "var(--text-sm)", fontWeight: 700, marginTop: "0.15rem" }}>
-                    {tier.range}
-                  </div>
-                  <div style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>
-                    {tier.count.toLocaleString("en-US")} hrs ({((tier.count / Math.max(1, usageInsights.n)) * 100).toFixed(1)}%)
-                  </div>
-                </div>
-              ))}
+            {/* Right Card: Peak Usage & Daily Pattern */}
+            <div
+              style={{
+                padding: "var(--space-4)",
+                backgroundColor: "var(--bg-elevated)",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius-md)",
+              }}
+            >
+              <div style={{ fontSize: "var(--text-sm)", fontWeight: 600, marginBottom: "0.55rem" }}>
+                Peak Usage &amp; Daily Pattern
+              </div>
+              <ul style={{ margin: 0, paddingLeft: "1.15rem", display: "flex", flexDirection: "column", gap: "0.5rem", fontSize: "var(--text-xs)", color: "var(--ink)" }}>
+                <li>
+                  <strong>Peak hour of day:</strong>{" "}
+                  <span className="mono-tabular">{String(usageInsights.peakHour).padStart(2, "0")}:00</span> (avg{" "}
+                  <span className="mono-tabular">{usageInsights.peakHourAvg.toFixed(2)} kW</span>)
+                </li>
+                <li>
+                  <strong>Quietest hour of day:</strong>{" "}
+                  <span className="mono-tabular">{String(usageInsights.quietHour).padStart(2, "0")}:00</span> (avg{" "}
+                  <span className="mono-tabular">{usageInsights.quietHourAvg.toFixed(2)} kW</span>)
+                </li>
+                <li>
+                  <strong>Busiest weekday:</strong> {DAY_NAMES[usageInsights.busiestDow]} (avg{" "}
+                  <span className="mono-tabular">{usageInsights.busiestDowAvg.toFixed(2)} kW</span>) ·{" "}
+                  <strong>Quietest:</strong> {DAY_NAMES[usageInsights.quietestDow]} (avg{" "}
+                  <span className="mono-tabular">{usageInsights.quietestDowAvg.toFixed(2)} kW</span>)
+                </li>
+                <li>
+                  <strong>Weekdays vs. Weekends:</strong> Weekdays avg{" "}
+                  <span className="mono-tabular">{usageInsights.weekdayAvg.toFixed(2)} kW</span> vs. Weekends{" "}
+                  <span className="mono-tabular">{usageInsights.weekendAvg.toFixed(2)} kW</span>
+                </li>
+                <li>
+                  <strong>Top 5% Peak threshold:</strong>{" "}
+                  <span className="mono-tabular">≥ {usageInsights.p95.toFixed(2)} kW</span> ({usageInsights.peakCount} test hours)
+                </li>
+              </ul>
             </div>
           </div>
         </div>

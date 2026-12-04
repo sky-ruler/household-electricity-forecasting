@@ -1,12 +1,41 @@
 import {
   loadFeatures,
+  loadForecastTest,
   loadLeakage,
   loadMeta,
   loadOutages,
   loadSplits,
   loadTestMetrics,
 } from "@/lib/data/loader";
-import { OverviewClient } from "@/components/OverviewClient";
+import { OverviewClient, type TypicalDayProfile } from "@/components/OverviewClient";
+
+function computeTypicalDay(): TypicalDayProfile {
+  const forecast = loadForecastTest();
+  const wdSums = Array(24).fill(0);
+  const wdCounts = Array(24).fill(0);
+  const weSums = Array(24).fill(0);
+  const weCounts = Array(24).fill(0);
+
+  for (const p of forecast) {
+    const hr = Math.round(p.features["hour"] ?? Number(p.target_datetime.slice(11, 13)));
+    const isWeekend = (p.features["is_weekend"] ?? 0) >= 0.5;
+    if (hr >= 0 && hr < 24) {
+      if (isWeekend) {
+        weSums[hr] += p.actual;
+        weCounts[hr] += 1;
+      } else {
+        wdSums[hr] += p.actual;
+        wdCounts[hr] += 1;
+      }
+    }
+  }
+
+  return {
+    weekday: wdSums.map((s, h) => (wdCounts[h] > 0 ? Number((s / wdCounts[h]).toFixed(3)) : 0)),
+    weekend: weSums.map((s, h) => (weCounts[h] > 0 ? Number((s / weCounts[h]).toFixed(3)) : 0)),
+    testHours: forecast.length,
+  };
+}
 
 export default function HomePage() {
   const meta = loadMeta();
@@ -15,6 +44,7 @@ export default function HomePage() {
   const leakage = loadLeakage();
   const metrics = loadTestMetrics();
   const features = loadFeatures();
+  const typicalDay = computeTypicalDay();
 
   return (
     <OverviewClient
@@ -24,6 +54,7 @@ export default function HomePage() {
       leakage={leakage}
       metrics={metrics}
       features={features}
+      typicalDay={typicalDay}
     />
   );
 }
