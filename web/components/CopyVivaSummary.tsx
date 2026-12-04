@@ -33,22 +33,41 @@ export function CopyVivaSummary({ meta, leakage }: CopyVivaSummaryProps) {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="mono-tabular"
-      style={{
-        padding: "0.45rem 0.85rem",
-        borderRadius: "var(--radius-sm)",
-        border: "1px solid var(--border)",
-        backgroundColor: copied ? "var(--accent-ok)" : "var(--accent)",
-        color: "#fff",
-        cursor: "pointer",
-        fontSize: "var(--text-xs)",
-        fontWeight: 600,
-      }}
-    >
-      {copied ? "Copied Viva Summary!" : "Copy Viva Summary"}
-    </button>
+    <div className="no-print" style={{ display: "inline-flex", gap: "0.5rem", flexWrap: "wrap" }}>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="mono-tabular"
+        style={{
+          padding: "0.45rem 0.85rem",
+          borderRadius: "var(--radius-sm)",
+          border: "1px solid var(--border)",
+          backgroundColor: copied ? "var(--accent-ok)" : "var(--accent)",
+          color: "#fff",
+          cursor: "pointer",
+          fontSize: "var(--text-xs)",
+          fontWeight: 600,
+        }}
+      >
+        {copied ? "Copied Viva Summary!" : "Copy Viva Summary"}
+      </button>
+      <button
+        type="button"
+        onClick={() => window.print()}
+        className="mono-tabular"
+        style={{
+          padding: "0.45rem 0.85rem",
+          borderRadius: "var(--radius-sm)",
+          border: "1px solid var(--border)",
+          backgroundColor: "var(--bg-elevated)",
+          color: "var(--ink)",
+          cursor: "pointer",
+          fontSize: "var(--text-xs)",
+          fontWeight: 600,
+        }}
+      >
+        Print / Save PDF
+      </button>
+    </div>
   );
 }

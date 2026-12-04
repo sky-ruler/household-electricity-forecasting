@@ -242,6 +242,30 @@ pre {
   color: #fff;
 }
 
+/* Crisp 1-page PDF / Print Viva Cheat-Sheet */
+@media print {
+  header,
+  .no-print,
+  button {
+    display: none !important;
+  }
+
+  body,
+  .page-container {
+    background: #fff !important;
+    color: #000 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .nav-desktop {
   display: flex;
   gap: 0.35rem;

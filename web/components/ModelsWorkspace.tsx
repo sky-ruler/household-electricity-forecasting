@@ -5,15 +5,23 @@ import type { OverfitTraces, TestMetric, ValRun } from "@/lib/data/schemas";
 import { Leaderboard } from "./Leaderboard";
 import { Benchmark } from "./Benchmark";
 
+export interface NaiveBaselineStats {
+  count: number;
+  mae: number;
+  rmse: number;
+  r2: number;
+}
+
 interface ModelsWorkspaceProps {
   metrics: TestMetric[];
   runs: ValRun[];
   overfit: OverfitTraces;
+  naiveBaseline: NaiveBaselineStats;
 }
 
 type ModelsTab = "leaderboard" | "benchmark";
 
-export function ModelsWorkspace({ metrics, runs, overfit }: ModelsWorkspaceProps) {
+export function ModelsWorkspace({ metrics, runs, overfit, naiveBaseline }: ModelsWorkspaceProps) {
   const [tab, setTab] = useState<ModelsTab>("leaderboard");
 
   return (
@@ -92,7 +100,7 @@ export function ModelsWorkspace({ metrics, runs, overfit }: ModelsWorkspaceProps
 
       {tab === "leaderboard" && (
         <div className="page-enter">
-          <Leaderboard metrics={metrics} />
+          <Leaderboard metrics={metrics} naiveBaseline={naiveBaseline} />
         </div>
       )}
 

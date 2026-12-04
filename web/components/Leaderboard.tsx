@@ -2,15 +2,17 @@
 
 import React, { useMemo, useState } from "react";
 import type { TestMetric } from "@/lib/data/schemas";
+import type { NaiveBaselineStats } from "./ModelsWorkspace";
 import { TechPopover } from "./TechPopover";
 
 interface LeaderboardProps {
   metrics: TestMetric[];
+  naiveBaseline: NaiveBaselineStats;
 }
 
 type MetricKey = "MAE" | "MSE" | "RMSE" | "R2" | "Adjusted_R2";
 
-export function Leaderboard({ metrics }: LeaderboardProps) {
+export function Leaderboard({ metrics, naiveBaseline }: LeaderboardProps) {
   const [activeMetric, setActiveMetric] = useState<MetricKey>("RMSE");
   const [zoomed, setZoomed] = useState(false);
   const [viewTable, setViewTable] = useState(false);
@@ -130,6 +132,58 @@ export function Leaderboard({ metrics }: LeaderboardProps) {
           >
             {viewTable ? "Hide table" : "View as table"}
           </button>
+        </div>
+      </div>
+
+      {/* Naive Persistence Baseline Comparison Callout */}
+      <div
+        style={{
+          padding: "var(--space-4)",
+          backgroundColor: "var(--bg-sunken)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius-md)",
+          marginBottom: "var(--space-5)",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "var(--space-4)",
+          alignItems: "center",
+        }}
+      >
+        <div>
+          <div className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--accent)", fontWeight: 700 }}>
+            NAIVE PERSISTENCE BASELINE
+            <TechPopover label="spec" title="Naive Persistence Formula">
+              <div>Formula: ŷ(t+1) = y(t) (using lag_1h)</div>
+              <div>Evaluated across {naiveBaseline.count.toLocaleString("en-US")} unseen test hours</div>
+              <div>Naive RMSE = {naiveBaseline.rmse.toFixed(6)} kW</div>
+              <div>Naive MAE = {naiveBaseline.mae.toFixed(6)} kW</div>
+              <div>Naive R² = {naiveBaseline.r2.toFixed(6)}</div>
+            </TechPopover>
+          </div>
+          <p style={{ margin: "0.25rem 0 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Simply guessing &ldquo;next hour = previous hour&rdquo; gives{" "}
+            <strong className="mono-tabular">{naiveBaseline.rmse.toFixed(3)} kW</strong> RMSE and{" "}
+            <strong className="mono-tabular">{naiveBaseline.r2.toFixed(3)}</strong> R².
+          </p>
+        </div>
+
+        <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <div>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>
+              RMSE IMPROVEMENT
+            </div>
+            <div className="mono-tabular" style={{ fontSize: "var(--text-base)", fontWeight: 700, color: "var(--accent-ok)" }}>
+              −{(((naiveBaseline.rmse - comparison.hgb.RMSE) / naiveBaseline.rmse) * 100).toFixed(1)}% error
+            </div>
+          </div>
+          <div>
+            <div className="mono-tabular" style={{ fontSize: "0.7rem", color: "var(--ink-muted)" }}>
+              MAE IMPROVEMENT
+            </div>
+            <div className="mono-tabular" style={{ fontSize: "var(--text-base)", fontWeight: 700, color: "var(--accent-ok)" }}>
+              −{(((naiveBaseline.mae - comparison.hgb.MAE) / naiveBaseline.mae) * 100).toFixed(1)}% error
+            </div>
+          </div>
         </div>
       </div>
 

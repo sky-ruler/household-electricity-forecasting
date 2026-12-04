@@ -340,7 +340,7 @@ export function FaqsClient({
           })}
         </div>
 
-        <div style={{ display: "flex", gap: "0.4rem" }}>
+        <div className="no-print" style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
           <button
             type="button"
             onClick={expandAll}
@@ -372,6 +372,23 @@ export function FaqsClient({
             }}
           >
             Collapse All
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="mono-tabular"
+            style={{
+              padding: "0.35rem 0.7rem",
+              fontSize: "var(--text-xs)",
+              borderRadius: "var(--radius-sm)",
+              border: "1px solid var(--accent)",
+              backgroundColor: "var(--accent)",
+              color: "#fff",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Print / Save PDF
           </button>
         </div>
       </div>
