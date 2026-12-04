@@ -182,6 +182,7 @@ export function GalleryViva({ gallery, viva }: GalleryVivaProps) {
         <div
           role="dialog"
           aria-modal="true"
+          aria-label={activeItem.title}
           onClick={() => setLightboxIdx(null)}
           style={{
             position: "fixed",
@@ -191,7 +192,7 @@ export function GalleryViva({ gallery, viva }: GalleryVivaProps) {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            padding: "var(--space-6)",
+            padding: "var(--space-4)",
           }}
         >
           <div
@@ -199,23 +200,82 @@ export function GalleryViva({ gallery, viva }: GalleryVivaProps) {
             style={{
               maxWidth: "60rem",
               width: "100%",
+              maxHeight: "92vh",
+              display: "flex",
+              flexDirection: "column",
               backgroundColor: "var(--bg-elevated)",
               border: "1px solid var(--border)",
               borderRadius: "var(--radius-md)",
               padding: "var(--space-4)",
+              overflowY: "auto",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-              <strong style={{ fontFamily: "var(--font-serif)" }}>{activeItem.title}</strong>
-              <span className="mono-tabular" style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-                ArrowLeft / ArrowRight · Esc to close
-              </span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.65rem" }}>
+              <strong style={{ fontFamily: "var(--font-serif)", fontSize: "var(--text-base)" }}>{activeItem.title}</strong>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((i) => (i === null ? null : (i - 1 + gallery.length) % gallery.length))}
+                  aria-label="Previous figure"
+                  className="mono-tabular"
+                  style={{
+                    padding: "0.3rem 0.6rem",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--border)",
+                    backgroundColor: "var(--bg)",
+                    color: "var(--ink)",
+                    cursor: "pointer",
+                    fontSize: "var(--text-xs)",
+                  }}
+                >
+                  ← Prev
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx((i) => (i === null ? null : (i + 1) % gallery.length))}
+                  aria-label="Next figure"
+                  className="mono-tabular"
+                  style={{
+                    padding: "0.3rem 0.6rem",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--border)",
+                    backgroundColor: "var(--bg)",
+                    color: "var(--ink)",
+                    cursor: "pointer",
+                    fontSize: "var(--text-xs)",
+                  }}
+                >
+                  Next →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Close figure preview"
+                  className="mono-tabular"
+                  style={{
+                    padding: "0.3rem 0.75rem",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--accent)",
+                    backgroundColor: "var(--accent)",
+                    color: "#fff",
+                    cursor: "pointer",
+                    fontSize: "var(--text-xs)",
+                    fontWeight: 700,
+                  }}
+                >
+                  Close ×
+                </button>
+              </div>
             </div>
-            <div style={{ backgroundColor: "#F6F3EC", padding: "0.5rem", borderRadius: "var(--radius-sm)" }}>
+            <div style={{ backgroundColor: "#F6F3EC", padding: "0.5rem", borderRadius: "var(--radius-sm)", display: "flex", justifyContent: "center" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeItem.src} alt={activeItem.title} style={{ width: "100%", height: "auto", display: "block" }} />
+              <img
+                src={activeItem.src}
+                alt={activeItem.title}
+                style={{ maxWidth: "100%", maxHeight: "70vh", width: "auto", height: "auto", objectFit: "contain", display: "block" }}
+              />
             </div>
-            <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", margin: "0.5rem 0 0 0" }}>
+            <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)", margin: "0.55rem 0 0 0" }}>
               {activeItem.caption}
             </p>
           </div>
