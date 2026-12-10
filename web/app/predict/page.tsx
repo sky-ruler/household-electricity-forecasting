@@ -92,6 +92,8 @@ export default function PredictPage() {
   const [predKw, setPredKw] = useState<number | null>(null);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [modelName, setModelName] = useState<string>("");
+  const [callCount, setCallCount] = useState(0);
+  const [callLog, setCallLog] = useState<Array<{ id: number; ts: string; pred: number; ms: number }>>([]);
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -110,7 +112,7 @@ export default function PredictPage() {
           setS2(Number(last.features.Sub_metering_2.toFixed(1)));
           setS3(Number(last.features.Sub_metering_3.toFixed(1)));
           setActualKw(last.actual);
-          setPredKw(last.pred);
+          setPredKw(null);
         }
       })
       .catch(() => {});
@@ -127,7 +129,8 @@ export default function PredictPage() {
     setS2(Number(found.features.Sub_metering_2.toFixed(1)));
     setS3(Number(found.features.Sub_metering_3.toFixed(1)));
     setActualKw(found.actual);
-    setPredKw(found.pred);
+    setPredKw(null);
+    setLatencyMs(null);
     setError("");
   };
 
@@ -146,6 +149,11 @@ export default function PredictPage() {
       setPredKw(data.prediction_kw);
       setLatencyMs(data.latency_ms);
       setModelName(data.model);
+      setCallCount((c) => {
+        const next = c + 1;
+        setCallLog((prev) => [{ id: next, ts: dtStr, pred: data.prediction_kw, ms: data.latency_ms }, ...prev].slice(0, 3));
+        return next;
+      });
     } catch {
       setError(
         `Backend unreachable at ${API_BASE}. Start it with: .\\.venv\\Scripts\\python.exe -m uvicorn backend.main:app --port 8000`
@@ -407,10 +415,10 @@ export default function PredictPage() {
         <div className="lg:col-span-5 p-5 rounded-lg border border-[#1E2530] bg-[#12161C] flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between text-xs font-mono text-[#9CA3AF]">
-              <span>MODEL OUTPUT</span>
+              <span>MODEL OUTPUT {callCount > 0 ? `· LIVE CALL #${callCount}` : "· CLICK PREDICT"}</span>
               {latencyMs !== null && (
                 <span className="inline-flex items-center gap-1 text-emerald-400">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {latencyMs.toFixed(1)} ms
+                  <CheckCircle2 className="w-3.5 h-3.5" /> 200 OK · {latencyMs.toFixed(1)} ms
                 </span>
               )}
             </div>
@@ -439,6 +447,18 @@ export default function PredictPage() {
               </div>
             </div>
           </div>
+
+          {callLog.length > 0 && (
+            <div className="space-y-1.5 border-t border-[#1E2530] pt-3">
+              <div className="text-[11px] font-mono text-[#9CA3AF]">RECENT LIVE API CALLS</div>
+              {callLog.map((c) => (
+                <div key={c.id} className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#9CA3AF]">
+                  <span>#{c.id} · {c.ts}</span>
+                  <span className="text-emerald-400">{c.pred.toFixed(4)} kW ({c.ms.toFixed(0)} ms)</span>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="text-[11px] font-mono text-[#6B7280] border-t border-[#1E2530] pt-3">
             {modelName || (tab === "same_hour" ? "Ensemble (HGB+ET+RF+MLP, log1p)" : "HistGradientBoostingRegressor")} · Zero Global_intensity leakage
