@@ -76,7 +76,7 @@ export default function DataPage() {
       {/* Interactive Chronological Timeline */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-[-0.015em]">Chronological Split Timeline (Click a Segment)</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.015em] text-balance">Chronological Split Timeline (Click a Segment)</h2>
           <p className="text-xs text-[#9CA3AF] max-w-[65ch]">
             Split strictly on the raw timeline before any missing-value drop, hourly resampling (≥ 30 valid mins/hour), or scaling.
           </p>

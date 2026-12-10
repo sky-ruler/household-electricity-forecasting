@@ -82,7 +82,7 @@ export default function VivaPage() {
   return (
     <div className="space-y-12">
       <header className="space-y-2 border-b border-[#1E2530] pb-6">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-balance">
           Viva Prep, Limitations & Teacher Checklist
         </h1>
         <p className="text-sm text-[#9CA3AF] max-w-[65ch] text-balance">
