@@ -206,7 +206,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
     const z3 = makeZone(0x10b981, 1.16, -0.68); // Heater/AC (back-right)
 
     const roofAnchor = new THREE.Object3D();
-    roofAnchor.position.set(0, 3.45, 0);
+    roofAnchor.position.set(0, 3.0, 0);
     house.add(roofAnchor);
 
     let isDragging = false;
@@ -255,8 +255,8 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
       obj.getWorldPosition(projVec);
       projVec.project(camera);
       return {
-        x: Math.max(56, Math.min(width - 56, (projVec.x * 0.5 + 0.5) * width)),
-        y: Math.max(24, Math.min(height - 24, (-projVec.y * 0.5 + 0.5) * height)),
+        x: Math.max(64, Math.min(width - 64, (projVec.x * 0.5 + 0.5) * width)),
+        y: Math.max(54, Math.min(height - 48, (-projVec.y * 0.5 + 0.5) * height)),
         visible: projVec.z < 1,
       };
     };
@@ -385,7 +385,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
       </div>
 
       {/* Projected 3D->2D Zone Labels */}
-      <div className="pointer-events-none absolute inset-0 font-mono text-[11px] tabular-nums">
+      <div className="pointer-events-none absolute inset-0 font-mono text-xs tabular-nums">
         {labels.roof.visible && (
           <div
             style={{ left: labels.roof.x, top: labels.roof.y }}

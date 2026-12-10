@@ -311,8 +311,8 @@ export default function PredictPage() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1E2530] pb-5">
         <div className="space-y-1.5">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]">Live Prediction Lab</h1>
-          <p className="text-sm text-[#9CA3AF] max-w-[65ch]">
-            Run live inference against the trained FastAPI models without Global_intensity leakage.
+          <p className="text-sm text-[#9CA3AF] max-w-[65ch] text-pretty">
+            Run live inference against the trained FastAPI models without Global_intensity&nbsp;leakage.
           </p>
         </div>
 

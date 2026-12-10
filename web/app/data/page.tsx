@@ -151,7 +151,7 @@ export default function DataPage() {
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold tracking-[-0.015em]">Why Global_intensity Is Data Leakage</h2>
-          <p className="text-xs text-[#9CA3AF] max-w-[70ch]">
+          <p className="text-sm text-[#9CA3AF] max-w-[65ch]">
             Active power follows Ohm&apos;s / AC power law (P ≈ V × I / 1000). With raw Pearson correlation r = 0.9989, keeping same-timestamp Global_intensity lets any linear model reconstruct the target at 0.9991 R² without learning household behavior.
           </p>
         </div>
