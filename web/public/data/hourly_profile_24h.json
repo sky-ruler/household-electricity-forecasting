@@ -1,0 +1,218 @@
+[
+  {
+    "hour": 0,
+    "Global_active_power": 0.6659,
+    "Voltage": 242.1897,
+    "Global_reactive_power": 0.1121,
+    "Sub_metering_1": 22.7161,
+    "Sub_metering_2": 36.2739,
+    "Sub_metering_3": 165.7908
+  },
+  {
+    "hour": 1,
+    "Global_active_power": 0.5359,
+    "Voltage": 241.4581,
+    "Global_reactive_power": 0.1021,
+    "Sub_metering_1": 15.8933,
+    "Sub_metering_2": 24.668,
+    "Sub_metering_3": 123.4487
+  },
+  {
+    "hour": 2,
+    "Global_active_power": 0.4705,
+    "Voltage": 242.3838,
+    "Global_reactive_power": 0.1011,
+    "Sub_metering_1": 10.2433,
+    "Sub_metering_2": 19.7099,
+    "Sub_metering_3": 98.1266
+  },
+  {
+    "hour": 3,
+    "Global_active_power": 0.4424,
+    "Voltage": 242.3694,
+    "Global_reactive_power": 0.0996,
+    "Sub_metering_1": 3.4167,
+    "Sub_metering_2": 20.2712,
+    "Sub_metering_3": 88.325
+  },
+  {
+    "hour": 4,
+    "Global_active_power": 0.4465,
+    "Voltage": 242.0215,
+    "Global_reactive_power": 0.0959,
+    "Sub_metering_1": 3.003,
+    "Sub_metering_2": 19.3858,
+    "Sub_metering_3": 102.1306
+  },
+  {
+    "hour": 5,
+    "Global_active_power": 0.4577,
+    "Voltage": 241.6894,
+    "Global_reactive_power": 0.0938,
+    "Sub_metering_1": 1.3054,
+    "Sub_metering_2": 18.0559,
+    "Sub_metering_3": 118.4341
+  },
+  {
+    "hour": 6,
+    "Global_active_power": 0.8111,
+    "Voltage": 241.6103,
+    "Global_reactive_power": 0.0995,
+    "Sub_metering_1": 2.7974,
+    "Sub_metering_2": 19.0369,
+    "Sub_metering_3": 238.5639
+  },
+  {
+    "hour": 7,
+    "Global_active_power": 1.4817,
+    "Voltage": 239.6286,
+    "Global_reactive_power": 0.1057,
+    "Sub_metering_1": 15.1267,
+    "Sub_metering_2": 30.8862,
+    "Sub_metering_3": 608.3353
+  },
+  {
+    "hour": 8,
+    "Global_active_power": 1.4626,
+    "Voltage": 239.1798,
+    "Global_reactive_power": 0.106,
+    "Sub_metering_1": 89.5434,
+    "Sub_metering_2": 63.1904,
+    "Sub_metering_3": 729.4995
+  },
+  {
+    "hour": 9,
+    "Global_active_power": 1.3125,
+    "Voltage": 239.0235,
+    "Global_reactive_power": 0.1017,
+    "Sub_metering_1": 85.6959,
+    "Sub_metering_2": 66.4646,
+    "Sub_metering_3": 722.984
+  },
+  {
+    "hour": 10,
+    "Global_active_power": 1.2333,
+    "Voltage": 238.7956,
+    "Global_reactive_power": 0.1122,
+    "Sub_metering_1": 66.1397,
+    "Sub_metering_2": 95.996,
+    "Sub_metering_3": 649.9381
+  },
+  {
+    "hour": 11,
+    "Global_active_power": 1.2161,
+    "Voltage": 238.937,
+    "Global_reactive_power": 0.1256,
+    "Sub_metering_1": 92.7006,
+    "Sub_metering_2": 127.1617,
+    "Sub_metering_3": 566.6357
+  },
+  {
+    "hour": 12,
+    "Global_active_power": 1.1767,
+    "Voltage": 239.699,
+    "Global_reactive_power": 0.1401,
+    "Sub_metering_1": 92.5214,
+    "Sub_metering_2": 132.4048,
+    "Sub_metering_3": 504.0728
+  },
+  {
+    "hour": 13,
+    "Global_active_power": 1.12,
+    "Voltage": 240.2734,
+    "Global_reactive_power": 0.1311,
+    "Sub_metering_1": 77.3174,
+    "Sub_metering_2": 155.3842,
+    "Sub_metering_3": 463.1697
+  },
+  {
+    "hour": 14,
+    "Global_active_power": 1.0634,
+    "Voltage": 241.1155,
+    "Global_reactive_power": 0.1258,
+    "Sub_metering_1": 89.4546,
+    "Sub_metering_2": 154.4307,
+    "Sub_metering_3": 415.664
+  },
+  {
+    "hour": 15,
+    "Global_active_power": 0.9648,
+    "Voltage": 241.675,
+    "Global_reactive_power": 0.129,
+    "Sub_metering_1": 91.2692,
+    "Sub_metering_2": 130.4217,
+    "Sub_metering_3": 337.8265
+  },
+  {
+    "hour": 16,
+    "Global_active_power": 0.9266,
+    "Voltage": 241.4482,
+    "Global_reactive_power": 0.1277,
+    "Sub_metering_1": 58.1307,
+    "Sub_metering_2": 119.4132,
+    "Sub_metering_3": 303.4012
+  },
+  {
+    "hour": 17,
+    "Global_active_power": 1.034,
+    "Voltage": 240.0066,
+    "Global_reactive_power": 0.1294,
+    "Sub_metering_1": 43.8245,
+    "Sub_metering_2": 111.1256,
+    "Sub_metering_3": 304.337
+  },
+  {
+    "hour": 18,
+    "Global_active_power": 1.3138,
+    "Voltage": 238.8965,
+    "Global_reactive_power": 0.14,
+    "Sub_metering_1": 81.5888,
+    "Sub_metering_2": 106.3174,
+    "Sub_metering_3": 333.3473
+  },
+  {
+    "hour": 19,
+    "Global_active_power": 1.7501,
+    "Voltage": 238.2656,
+    "Global_reactive_power": 0.1823,
+    "Sub_metering_1": 172.1604,
+    "Sub_metering_2": 125.7022,
+    "Sub_metering_3": 392.6424
+  },
+  {
+    "hour": 20,
+    "Global_active_power": 1.9115,
+    "Voltage": 238.6914,
+    "Global_reactive_power": 0.1633,
+    "Sub_metering_1": 166.3035,
+    "Sub_metering_2": 127.5194,
+    "Sub_metering_3": 481.5244
+  },
+  {
+    "hour": 21,
+    "Global_active_power": 1.9185,
+    "Voltage": 238.8482,
+    "Global_reactive_power": 0.1357,
+    "Sub_metering_1": 169.6886,
+    "Sub_metering_2": 124.9055,
+    "Sub_metering_3": 438.9572
+  },
+  {
+    "hour": 22,
+    "Global_active_power": 1.4378,
+    "Voltage": 240.6813,
+    "Global_reactive_power": 0.1265,
+    "Sub_metering_1": 140.4687,
+    "Sub_metering_2": 83.1313,
+    "Sub_metering_3": 321.3423
+  },
+  {
+    "hour": 23,
+    "Global_active_power": 0.9189,
+    "Voltage": 242.8358,
+    "Global_reactive_power": 0.1185,
+    "Sub_metering_1": 62.9592,
+    "Sub_metering_2": 58.2179,
+    "Sub_metering_3": 227.8647
+  }
+]
