@@ -16,3 +16,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 *.zip
+
+# Local tool / deploy caches
+.impeccable/
+.vercel/

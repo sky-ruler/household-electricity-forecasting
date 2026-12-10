@@ -45,7 +45,8 @@ On the full `2,049,280` valid rows, Pearson correlation with `Global_active_powe
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | Same-Hour WITH `Global_intensity` (LEAKY - Linear) | 8 | 0.0212 | 0.0133 | **0.9991** | **0.9991** |
 | Same-Hour WITH `Global_intensity` (LEAKY - HGB) | 8 | 0.0213 | 0.0124 | **0.9991** | **0.9991** |
-| Same-Hour WITHOUT `Global_intensity` (Honest Same-Hour - HGB) | 7 | 0.2853 | 0.1994 | 0.8395 | 0.8393 |
+| Same-Hour WITHOUT `Global_intensity` (Baseline 7-feat HGB) | 7 | 0.2853 | 0.1994 | 0.8395 | 0.8393 |
+| Same-Hour WITHOUT `Global_intensity` (Upgraded 30-feat Ensemble) | 30 | 0.2454 | 0.1522 | **0.8813** | **0.8806** |
 | 1h-Ahead Forecasting (PRIMARY HONEST - HGB) | 23 | 0.4441 | 0.3058 | 0.6087 | 0.6067 |
 
-**Key Viva Proof:** Including same-hour `Global_intensity` gives a suspiciously "perfect" $R^2 = 0.9991$ (`RMSE = 0.021 kW`), because the model is simply computing $P = V \times I / 1000$. Removing `Global_intensity` drops same-hour $R^2$ to `0.8395`, and honest 1-hour-ahead forecasting achieves `RMSE = 0.4441 kW` ($R^2 = 0.6087$).
+**Key Viva Proof:** Including same-hour `Global_intensity` gives a suspiciously "perfect" $R^2 = 0.9991$ (`RMSE = 0.021 kW`), because the model is simply computing $P = V \times I / 1000$. Removing `Global_intensity` yields $R^2 = 0.8395$ with 7 features and **`0.8813`** with the 30-feature Any-Day/Time ensemble, while honest 1-hour-ahead forecasting achieves `RMSE = 0.4441 kW` ($R^2 = 0.6087$).

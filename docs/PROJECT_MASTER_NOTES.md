@@ -75,7 +75,8 @@
 - **Leakage Comparison (`outputs/tables/06_leakage_comparison.csv`):**
   - Same-hour WITH `Global_intensity` (Linear): `RMSE = 0.021206`, `R2 = 0.999113`
   - Same-hour WITH `Global_intensity` (HGB): `RMSE = 0.021335`, `R2 = 0.999103`
-  - Same-hour WITHOUT `Global_intensity` (HGB): `RMSE = 0.285321`, `R2 = 0.839500`
+  - Same-hour WITHOUT `Global_intensity` (Baseline 7-feat HGB): `RMSE = 0.285321`, `R2 = 0.839500`
+  - Same-hour WITHOUT `Global_intensity` (Upgraded 30-feat Ensemble): `RMSE = 0.245350`, `R2 = 0.881320`
   - 1h-Ahead Forecasting (Primary Honest HGB): `RMSE = 0.444121`, `R2 = 0.608668`
 
 ---

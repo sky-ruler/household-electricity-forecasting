@@ -172,5 +172,6 @@ A running log of every subtle finding, data quirk, missing-value pattern, and ha
 
 ### Leakage Experiment Gap
 - Same-hour WITH `Global_intensity`: `R2 = 0.999113` (Linear) / `0.999103` (HGB), `RMSE = 0.0212 kW` / `0.0213 kW`.
-- Same-hour WITHOUT `Global_intensity`: `R2 = 0.839500`, `RMSE = 0.2853 kW`.
+- Same-hour WITHOUT `Global_intensity` (Baseline 7-feat HGB): `R2 = 0.839500`, `RMSE = 0.2853 kW`.
+- Same-hour WITHOUT `Global_intensity` (Upgraded 30-feat Ensemble): `R2 = 0.881320`, `RMSE = 0.2454 kW`.
 - Honest 1h-ahead forecasting: `R2 = 0.608668`, `RMSE = 0.4441 kW`.

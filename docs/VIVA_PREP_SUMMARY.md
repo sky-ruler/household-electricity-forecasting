@@ -31,7 +31,7 @@
 
 ## 4. Data Leakage & Physics Formula Proof
 **Q6: Why did you exclude `Global_intensity` from your main forecasting model?**  
-- **Answer:** By electrical physics, $P \approx V \times I / 1000$. On the full dataset, `Global_intensity` has a **`0.998889`** Pearson correlation with `Global_active_power`. In our secondary leakage experiment (`06_leakage_comparison.csv`), including same-hour `Global_intensity` gave a fake `R² = 0.9991` (`RMSE = 0.0212 kW`), whereas removing it dropped same-hour `R²` to `0.8395`, and honest 1h-ahead forecasting scored `RMSE = 0.4441 kW` (`R² = 0.6087`).
+- **Answer:** By electrical physics, $P \approx V \times I / 1000$. On the full dataset, `Global_intensity` has a **`0.998889`** Pearson correlation with `Global_active_power`. In our secondary leakage experiment (`06_leakage_comparison.csv`), including same-hour `Global_intensity` gave a fake `R² = 0.9991` (`RMSE = 0.0212 kW`), whereas removing it gave `R² = 0.8395` with the 7-feature baseline and **`R² = 0.8813` (`RMSE = 0.2454 kW`)** with our 30-feature Any-Day/Time ensemble, while honest 1h-ahead forecasting scored `RMSE = 0.4441 kW` (`R² = 0.6087`).
 
 ---
 

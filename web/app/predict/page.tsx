@@ -16,6 +16,44 @@ interface SameHourSummary {
   samples: SameHourSample[];
 }
 
+function parseTimestamp(dtStr: string): {
+  valid: boolean;
+  hour: number;
+  dayOfWeek: number;
+  month: number;
+  dayOfYear: number;
+  isWeekend: number;
+} {
+  const m = dtStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!m) {
+    return { valid: false, hour: 12, dayOfWeek: 0, month: 1, dayOfYear: 1, isWeekend: 0 };
+  }
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const hour = Number(m[4]);
+  const minute = Number(m[5]);
+  const second = Number(m[6] ?? "0");
+
+  const utc = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (
+    utc.getUTCFullYear() !== year ||
+    utc.getUTCMonth() !== month - 1 ||
+    utc.getUTCDate() !== day ||
+    utc.getUTCHours() !== hour ||
+    utc.getUTCMinutes() !== minute
+  ) {
+    return { valid: false, hour: 12, dayOfWeek: 0, month: 1, dayOfYear: 1, isWeekend: 0 };
+  }
+
+  const dayOfWeek = (utc.getUTCDay() + 6) % 7; // Python Mon=0..Sun=6
+  const startOfYearUtc = Date.UTC(year, 0, 0);
+  const dayOfYear = Math.round((Date.UTC(year, month - 1, day) - startOfYearUtc) / 86_400_000);
+  const isWeekend = dayOfWeek >= 5 ? 1 : 0;
+
+  return { valid: true, hour, dayOfWeek, month, dayOfYear, isWeekend };
+}
+
 function build30Features(
   dtStr: string,
   voltage: number,
@@ -23,18 +61,11 @@ function build30Features(
   s1: number,
   s2: number,
   s3: number
-): Record<string, number> {
-  const iso = dtStr.includes("T") ? dtStr : dtStr.replace(" ", "T");
-  const dt = new Date(iso);
-  const valid = !Number.isNaN(dt.getTime());
-  const hour = valid ? dt.getHours() : 12;
-  const jsDay = valid ? dt.getDay() : 0; // Sun=0..Sat=6
-  const dayOfWeek = (jsDay + 6) % 7; // Python Mon=0..Sun=6
-  const month = valid ? dt.getMonth() + 1 : 1;
-  const startOfYear = valid ? new Date(dt.getFullYear(), 0, 0) : new Date(2010, 0, 0);
-  const dayOfYear = valid ? Math.floor((dt.getTime() - startOfYear.getTime()) / 86_400_000) : 1;
-  const isWeekend = dayOfWeek >= 5 ? 1 : 0;
+): Record<string, number> | null {
+  const parsed = parseTimestamp(dtStr);
+  if (!parsed.valid) return null;
 
+  const { hour, dayOfWeek, month, dayOfYear, isWeekend } = parsed;
   const subTotal = s1 + s2 + s3;
   return {
     Global_reactive_power: reactive,
@@ -70,21 +101,35 @@ function build30Features(
   };
 }
 
+const AHEAD_EDIT_KEYS = [
+  "lag_1h",
+  "lag_2h",
+  "lag_24h",
+  "lag_168h",
+  "rolling_mean_3h",
+  "rolling_mean_24h",
+  "Voltage_t",
+  "Sub_metering_1_t",
+  "Sub_metering_3_t",
+] as const;
+
 export default function PredictPage() {
   const [tab, setTab] = useState<"same_hour" | "1h_ahead">("same_hour");
   const [samples, setSamples] = useState<SameHourSample[]>([]);
   const [selectedTs, setSelectedTs] = useState<string>("");
 
-  // 6 simple base inputs for Any-Day/Time
+  // 6 simple base inputs for Any-Day/Time (stored as clean strings while typing)
   const [dtStr, setDtStr] = useState("2010-11-26 20:00");
-  const [voltage, setVoltage] = useState(239.0);
-  const [reactive, setReactive] = useState(0.08);
-  const [s1, setS1] = useState(0);
-  const [s2, setS2] = useState(0);
-  const [s3, setS3] = useState(0);
+  const [voltageStr, setVoltageStr] = useState("239.0");
+  const [reactiveStr, setReactiveStr] = useState("0.08");
+  const [s1Str, setS1Str] = useState("0");
+  const [s2Str, setS2Str] = useState("0");
+  const [s3Str, setS3Str] = useState("0");
+  const [sameHourActual, setSameHourActual] = useState<number | null>(null);
 
   // 1h-ahead sample state
   const [aheadFeatures, setAheadFeatures] = useState<Record<string, number> | null>(null);
+  const [aheadInputs, setAheadInputs] = useState<Record<string, string>>({});
   const [aheadActual, setAheadActual] = useState<number | null>(null);
   const [aheadTs, setAheadTs] = useState<string>("");
 
@@ -93,7 +138,7 @@ export default function PredictPage() {
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [modelName, setModelName] = useState<string>("");
   const [callCount, setCallCount] = useState(0);
-  const [callLog, setCallLog] = useState<Array<{ id: number; ts: string; pred: number; ms: number }>>([]);
+  const [callLog, setCallLog] = useState<Array<{ id: number; mode: string; ts: string; pred: number; ms: number }>>([]);
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -106,11 +151,12 @@ export default function PredictPage() {
           const last = d.samples[d.samples.length - 1];
           setSelectedTs(last.datetime);
           setDtStr(last.datetime.slice(0, 16));
-          setVoltage(Number(last.features.Voltage.toFixed(2)));
-          setReactive(Number(last.features.Global_reactive_power.toFixed(4)));
-          setS1(Number(last.features.Sub_metering_1.toFixed(1)));
-          setS2(Number(last.features.Sub_metering_2.toFixed(1)));
-          setS3(Number(last.features.Sub_metering_3.toFixed(1)));
+          setVoltageStr(last.features.Voltage.toFixed(2));
+          setReactiveStr(last.features.Global_reactive_power.toFixed(4));
+          setS1Str(last.features.Sub_metering_1.toFixed(1));
+          setS2Str(last.features.Sub_metering_2.toFixed(1));
+          setS3Str(last.features.Sub_metering_3.toFixed(1));
+          setSameHourActual(last.actual);
           setActualKw(last.actual);
           setPredKw(null);
         }
@@ -118,16 +164,25 @@ export default function PredictPage() {
       .catch(() => {});
   }, []);
 
+  const recordCall = (mode: string, ts: string, pred: number, ms: number) => {
+    setCallCount((c) => {
+      const next = c + 1;
+      setCallLog((prev) => [{ id: next, mode, ts, pred, ms }, ...prev].slice(0, 4));
+      return next;
+    });
+  };
+
   const handleSelectSample = (ts: string) => {
     setSelectedTs(ts);
     const found = samples.find((s) => s.datetime === ts);
     if (!found) return;
     setDtStr(found.datetime.slice(0, 16));
-    setVoltage(Number(found.features.Voltage.toFixed(2)));
-    setReactive(Number(found.features.Global_reactive_power.toFixed(4)));
-    setS1(Number(found.features.Sub_metering_1.toFixed(1)));
-    setS2(Number(found.features.Sub_metering_2.toFixed(1)));
-    setS3(Number(found.features.Sub_metering_3.toFixed(1)));
+    setVoltageStr(found.features.Voltage.toFixed(2));
+    setReactiveStr(found.features.Global_reactive_power.toFixed(4));
+    setS1Str(found.features.Sub_metering_1.toFixed(1));
+    setS2Str(found.features.Sub_metering_2.toFixed(1));
+    setS3Str(found.features.Sub_metering_3.toFixed(1));
+    setSameHourActual(found.actual);
     setActualKw(found.actual);
     setPredKw(null);
     setLatencyMs(null);
@@ -135,10 +190,24 @@ export default function PredictPage() {
   };
 
   const runSameHourPredict = async () => {
-    setLoading(true);
     setError("");
+    const voltage = Number(voltageStr);
+    const reactive = Number(reactiveStr);
+    const s1 = Number(s1Str);
+    const s2 = Number(s2Str);
+    const s3 = Number(s3Str);
+    if (![voltage, reactive, s1, s2, s3].every(Number.isFinite)) {
+      setError("Enter valid finite numbers for Voltage, Reactive Power, and Sub-meters.");
+      return;
+    }
+    const features = build30Features(dtStr, voltage, reactive, s1, s2, s3);
+    if (!features) {
+      setError("Invalid Date & Time. Use format YYYY-MM-DD HH:MM (e.g. 2010-11-26 20:00).");
+      return;
+    }
+
+    setLoading(true);
     try {
-      const features = build30Features(dtStr, voltage, reactive, s1, s2, s3);
       const res = await fetch(`${API_BASE}/predict-same-hour`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -149,11 +218,8 @@ export default function PredictPage() {
       setPredKw(data.prediction_kw);
       setLatencyMs(data.latency_ms);
       setModelName(data.model);
-      setCallCount((c) => {
-        const next = c + 1;
-        setCallLog((prev) => [{ id: next, ts: dtStr, pred: data.prediction_kw, ms: data.latency_ms }, ...prev].slice(0, 3));
-        return next;
-      });
+      setActualKw(sameHourActual);
+      recordCall("Any-Day", dtStr, data.prediction_kw, data.latency_ms);
     } catch {
       setError(
         `Backend unreachable at ${API_BASE}. Start it with: .\\.venv\\Scripts\\python.exe -m uvicorn backend.main:app --port 8000`
@@ -166,6 +232,8 @@ export default function PredictPage() {
   const loadAheadSample = async () => {
     setLoading(true);
     setError("");
+    setPredKw(null);
+    setLatencyMs(null);
     try {
       const res = await fetch(`${API_BASE}/sample`);
       if (!res.ok) throw new Error(`API error ${res.status}`);
@@ -173,7 +241,11 @@ export default function PredictPage() {
       setAheadTs(data.target_datetime);
       setAheadActual(data.actual_kw);
       setAheadFeatures(data.features);
-      setPredKw(data.cached_hgb_pred_kw);
+      const initStrs: Record<string, string> = {};
+      AHEAD_EDIT_KEYS.forEach((k) => {
+        initStrs[k] = Number(data.features[k] ?? 0).toFixed(3);
+      });
+      setAheadInputs(initStrs);
       setActualKw(data.actual_kw);
       setModelName("HistGradientBoostingRegressor (23 features)");
     } catch {
@@ -187,13 +259,23 @@ export default function PredictPage() {
 
   const runAheadPredict = async () => {
     if (!aheadFeatures) return;
+    const merged: Record<string, number> = { ...aheadFeatures };
+    for (const k of AHEAD_EDIT_KEYS) {
+      const parsed = Number(aheadInputs[k]);
+      if (!Number.isFinite(parsed)) {
+        setError(`Enter a valid finite number for ${k}.`);
+        return;
+      }
+      merged[k] = parsed;
+    }
+
     setLoading(true);
     setError("");
     try {
       const res = await fetch(`${API_BASE}/predict`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ features: aheadFeatures }),
+        body: JSON.stringify({ features: merged }),
       });
       if (!res.ok) throw new Error(`API error ${res.status}`);
       const data = await res.json();
@@ -201,10 +283,26 @@ export default function PredictPage() {
       setLatencyMs(data.latency_ms);
       setModelName(data.model);
       setActualKw(aheadActual);
+      recordCall("1h-Ahead", aheadTs.slice(0, 16), data.prediction_kw, data.latency_ms);
     } catch {
       setError(`Backend unreachable at ${API_BASE}.`);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const switchTab = (next: "same_hour" | "1h_ahead") => {
+    if (next === tab) return;
+    setTab(next);
+    setError("");
+    setPredKw(null);
+    setLatencyMs(null);
+    if (next === "same_hour") {
+      setActualKw(sameHourActual);
+      setModelName("");
+    } else {
+      setActualKw(aheadActual);
+      if (!aheadFeatures) void loadAheadSample();
     }
   };
 
@@ -220,10 +318,7 @@ export default function PredictPage() {
 
         <div className="inline-flex rounded-md border border-[#1E2530] bg-[#12161C] p-1 text-xs font-medium">
           <button
-            onClick={() => {
-              setTab("same_hour");
-              setError("");
-            }}
+            onClick={() => switchTab("same_hour")}
             className={`px-3 py-1.5 rounded transition-colors ${
               tab === "same_hour" ? "bg-amber-500 text-black" : "text-[#9CA3AF] hover:text-white"
             }`}
@@ -231,11 +326,7 @@ export default function PredictPage() {
             Any-Day/Time (88.13% R²)
           </button>
           <button
-            onClick={() => {
-              setTab("1h_ahead");
-              setError("");
-              if (!aheadFeatures) void loadAheadSample();
-            }}
+            onClick={() => switchTab("1h_ahead")}
             className={`px-3 py-1.5 rounded transition-colors ${
               tab === "1h_ahead" ? "bg-amber-500 text-black" : "text-[#9CA3AF] hover:text-white"
             }`}
@@ -283,7 +374,9 @@ export default function PredictPage() {
                     value={dtStr}
                     onChange={(e) => {
                       setDtStr(e.target.value);
+                      setSameHourActual(null);
                       setActualKw(null);
+                      setPredKw(null);
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -293,10 +386,12 @@ export default function PredictPage() {
                   <input
                     type="number"
                     step="0.1"
-                    value={voltage}
+                    value={voltageStr}
                     onChange={(e) => {
-                      setVoltage(Number(e.target.value));
+                      setVoltageStr(e.target.value);
+                      setSameHourActual(null);
                       setActualKw(null);
+                      setPredKw(null);
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -306,10 +401,12 @@ export default function PredictPage() {
                   <input
                     type="number"
                     step="0.01"
-                    value={reactive}
+                    value={reactiveStr}
                     onChange={(e) => {
-                      setReactive(Number(e.target.value));
+                      setReactiveStr(e.target.value);
+                      setSameHourActual(null);
                       setActualKw(null);
+                      setPredKw(null);
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -319,10 +416,12 @@ export default function PredictPage() {
                   <input
                     type="number"
                     step="1"
-                    value={s1}
+                    value={s1Str}
                     onChange={(e) => {
-                      setS1(Number(e.target.value));
+                      setS1Str(e.target.value);
+                      setSameHourActual(null);
                       setActualKw(null);
+                      setPredKw(null);
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -332,10 +431,12 @@ export default function PredictPage() {
                   <input
                     type="number"
                     step="1"
-                    value={s2}
+                    value={s2Str}
                     onChange={(e) => {
-                      setS2(Number(e.target.value));
+                      setS2Str(e.target.value);
+                      setSameHourActual(null);
                       setActualKw(null);
+                      setPredKw(null);
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -345,10 +446,12 @@ export default function PredictPage() {
                   <input
                     type="number"
                     step="1"
-                    value={s3}
+                    value={s3Str}
                     onChange={(e) => {
-                      setS3(Number(e.target.value));
+                      setS3Str(e.target.value);
+                      setSameHourActual(null);
                       setActualKw(null);
+                      setPredKw(null);
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -378,25 +481,26 @@ export default function PredictPage() {
 
               {aheadFeatures ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  {["lag_1h", "lag_2h", "lag_24h", "lag_168h", "rolling_mean_3h", "rolling_mean_24h", "Voltage_t", "Sub_metering_1_t", "Sub_metering_3_t"].map(
-                    (key) => (
-                      <label key={key} className="space-y-1">
-                        <span className="text-[#9CA3AF] font-mono">{key}</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={Number((aheadFeatures[key] ?? 0).toFixed(3))}
-                          onChange={(e) =>
-                            setAheadFeatures({ ...aheadFeatures, [key]: Number(e.target.value) })
-                          }
-                          className="w-full px-2.5 py-1.5 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
-                        />
-                      </label>
-                    )
-                  )}
+                  {AHEAD_EDIT_KEYS.map((key) => (
+                    <label key={key} className="space-y-1">
+                      <span className="text-[#9CA3AF] font-mono">{key}</span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={aheadInputs[key] ?? ""}
+                        onChange={(e) => {
+                          setAheadInputs({ ...aheadInputs, [key]: e.target.value });
+                          setAheadActual(null);
+                          setActualKw(null);
+                          setPredKw(null);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
+                      />
+                    </label>
+                  ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#9CA3AF]">Start the FastAPI backend to load a 1h-ahead test sample.</p>
+                <p className="text-xs text-[#9CA3AF]">Click Reload Test Sample to load 23 lag features from the API.</p>
               )}
 
               <button
@@ -453,7 +557,7 @@ export default function PredictPage() {
               <div className="text-[11px] font-mono text-[#9CA3AF]">RECENT LIVE API CALLS</div>
               {callLog.map((c) => (
                 <div key={c.id} className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#9CA3AF]">
-                  <span>#{c.id} · {c.ts}</span>
+                  <span>#{c.id} · {c.mode} · {c.ts}</span>
                   <span className="text-emerald-400">{c.pred.toFixed(4)} kW ({c.ms.toFixed(0)} ms)</span>
                 </div>
               ))}

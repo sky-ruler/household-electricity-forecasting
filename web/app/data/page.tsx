@@ -92,7 +92,11 @@ export default function DataPage() {
               }`}
             >
               <span>TRAIN · 70%</span>
-              <span className="hidden sm:inline tabular-nums">1,452,681 mins</span>
+              <span className="hidden sm:inline tabular-nums">
+                {splits.find((s) => s.split === "train")
+                  ? `${splits.find((s) => s.split === "train")!.raw_rows.toLocaleString()} mins`
+                  : "—"}
+              </span>
             </button>
             <button
               onClick={() => setSelectedSplit("val")}

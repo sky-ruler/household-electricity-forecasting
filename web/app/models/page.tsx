@@ -91,11 +91,11 @@ const PLOTS = [
 ];
 
 const SHORT_NAMES: Record<string, string> = {
-  "HistGradientBoosting (winner)": "HGB (1h)",
-  "RandomForest (100 trees, depth=18, leaf=10)": "RandomForest",
-  "DecisionTree (depth=8, leaf=50)": "DecisionTree",
+  "HistGradientBoosting (winner)": "HGB 1h",
+  "RandomForest (100 trees, depth=18, leaf=10)": "RF",
+  "DecisionTree (depth=8, leaf=50)": "DT",
   "Ridge (alpha=10)": "Ridge",
-  LinearRegression: "LinearReg",
+  LinearRegression: "Linear",
 };
 
 export default function ModelsPage() {
@@ -129,7 +129,7 @@ export default function ModelsPage() {
     if (sameHour) {
       list.push({
         label: "Any-Day/Time Ensemble (30 feats)",
-        shortLabel: "Ensemble (Any-Day)",
+        shortLabel: "Ensemble",
         track: "Same-Hour (No Global_intensity)",
         n_features: sameHour.n_features,
         MAE: sameHour.MAE,

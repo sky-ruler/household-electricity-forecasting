@@ -5,6 +5,7 @@ Reads model, feature order, and test snapshots dynamically from environment vari
 """
 
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -94,15 +95,29 @@ def sample(ts: Optional[str] = Query(default=None, description="Target timestamp
     }
 
 
-@app.post("/predict")
-def predict(req: PredictRequest) -> Dict[str, Any]:
-    missing = [name for name in FEATURE_NAMES if name not in req.features]
+def _validate_and_vectorize(features: Dict[str, float], ordered_names: list[str]) -> np.ndarray:
+    missing = [name for name in ordered_names if name not in features]
     if missing:
         raise HTTPException(status_code=422, detail=f"Missing required features: {missing}")
 
+    values: list[float] = []
+    invalid: list[str] = []
+    for name in ordered_names:
+        val = float(features[name])
+        if not math.isfinite(val):
+            invalid.append(name)
+        values.append(val)
+    if invalid:
+        raise HTTPException(status_code=422, detail=f"Non-finite feature values: {invalid}")
+    return np.array([values], dtype=np.float64)
+
+
+@app.post("/predict")
+def predict(req: PredictRequest) -> Dict[str, Any]:
+    row = _validate_and_vectorize(req.features, FEATURE_NAMES)
+
     t0 = time.perf_counter()
-    row = np.array([[float(req.features[name]) for name in FEATURE_NAMES]], dtype=np.float64)
-    pred_kw = float(MODEL.predict(row)[0])
+    pred_kw = max(0.0, float(MODEL.predict(row)[0]))
     latency_ms = (time.perf_counter() - t0) * 1000.0
 
     return {
@@ -128,13 +143,10 @@ def sample_same_hour(ts: Optional[str] = Query(default=None, description="Timest
 
 @app.post("/predict-same-hour")
 def predict_same_hour(req: PredictRequest) -> Dict[str, Any]:
-    missing = [name for name in SAME_HOUR_FEATURES if name not in req.features]
-    if missing:
-        raise HTTPException(status_code=422, detail=f"Missing required features: {missing}")
+    row = _validate_and_vectorize(req.features, SAME_HOUR_FEATURES)
 
     t0 = time.perf_counter()
-    row = np.array([[float(req.features[name]) for name in SAME_HOUR_FEATURES]], dtype=np.float64)
-    pred_kw = float(SAME_HOUR_MODEL.predict(row)[0])
+    pred_kw = max(0.0, float(SAME_HOUR_MODEL.predict(row)[0]))
     latency_ms = (time.perf_counter() - t0) * 1000.0
 
     return {
