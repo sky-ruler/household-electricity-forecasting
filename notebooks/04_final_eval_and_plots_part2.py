@@ -116,8 +116,14 @@ def main() -> None:
     )
 
     print("\n=== 3. SECONDARY SAME-HOUR LEAKAGE EXPERIMENT ===")
-    sh_trainval = pd.concat([pd.read_csv(TRAIN_SH), pd.read_csv(VAL_SH)], ignore_index=True)
-    sh_test = pd.read_csv(TEST_SH)
+    import sys
+    sys.path.insert(0, str(Path(".").resolve()))
+    from scripts.export_same_hour_model import FEATURES_30, build_ensemble, build_features as build_sh_features
+
+    sh_trainval_raw = pd.concat([pd.read_csv(TRAIN_SH), pd.read_csv(VAL_SH)], ignore_index=True)
+    sh_test_raw = pd.read_csv(TEST_SH)
+    sh_trainval = build_sh_features(sh_trainval_raw)
+    sh_test = build_sh_features(sh_test_raw)
 
     leaky_cols = ["Global_reactive_power", "Voltage", "Global_intensity", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3", "hour_sin", "hour_cos"]
     honest_sh_cols = ["Global_reactive_power", "Voltage", "Sub_metering_1", "Sub_metering_2", "Sub_metering_3", "hour_sin", "hour_cos"]
@@ -126,10 +132,11 @@ def main() -> None:
     for label, cols, est in [
         ("Same-Hour WITH Global_intensity (LEAKY - Linear)", leaky_cols, Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())])),
         ("Same-Hour WITH Global_intensity (LEAKY - HGB)", leaky_cols, HistGradientBoostingRegressor(max_iter=200, max_depth=6, learning_rate=0.05, random_state=42)),
-        ("Same-Hour WITHOUT Global_intensity (Honest Same-Hour - HGB)", honest_sh_cols, HistGradientBoostingRegressor(max_iter=200, max_depth=6, learning_rate=0.05, random_state=42)),
+        ("Same-Hour WITHOUT Global_intensity (Baseline 7-feat HGB)", honest_sh_cols, HistGradientBoostingRegressor(max_iter=200, max_depth=6, learning_rate=0.05, random_state=42)),
+        ("Same-Hour WITHOUT Global_intensity (Upgraded 30-feat Ensemble)", FEATURES_30, build_ensemble()),
     ]:
         est.fit(sh_trainval[cols].to_numpy(), sh_trainval["Global_active_power"].to_numpy())
-        p_sh = est.predict(sh_test[cols].to_numpy())
+        p_sh = np.clip(est.predict(sh_test[cols].to_numpy()), 0.0, None)
         m = compute_metrics(sh_test["Global_active_power"].to_numpy(), p_sh, len(cols))
         leak_rows.append({"experiment": label, "n_features": len(cols), "test_rows": len(sh_test), **m})
 

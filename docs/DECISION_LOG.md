@@ -46,3 +46,9 @@
 - **Group:** G.N-9
 - **Decision:** Consolidate the full end-to-end pipeline into `notebooks/Project_9_Household_Electricity_Prediction.ipynb` with `RANDOM_STATE = 42` and execute it top-to-bottom via `jupyter nbconvert --execute` on the `mlc-p9` kernel.
 - **Rationale:** Satisfies Rule #15 (reproducible notebook running top to bottom from a clean start) and the teacher's reproducible-code requirement while preserving all modular scripts (`notebooks/00–04*.py`).
+
+## Decision #8
+- **Date:** 2026-12-10
+- **Group:** G.N-9
+- **Decision:** Upgrade the Honest Same-Hour (Any Day/Time, without `Global_intensity`) model in `scripts/export_same_hour_model.py` and `notebooks/04_final_eval_and_plots_part2.py` to a 30-feature 4-model `VotingRegressor` ensemble (`HistGradientBoosting` 50% + `ExtraTrees` 20% + `RandomForest` 20% + `MLP` 10%) wrapped with `TransformedTargetRegressor` (`log1p` / `expm1`).
+- **Rationale:** Validated across 5-fold `TimeSeriesSplit` CV on `train+val` (OOF $R^2 = 0.8761$ vs `0.8044` baseline), then evaluated once on `test_same_hour.csv` (with compact `compress=3` `.joblib` export at `14.6 MB`): $R^2 = 0.881320$, Adjusted $R^2 = 0.880600$, RMSE $= 0.245350$ kW, MAE $= 0.152235$ kW, with `81.77%` of predictions within $\pm 0.25$ kW and `93.90%` within $\pm 0.50$ kW — exceeding the 80% target without physical-formula leakage.

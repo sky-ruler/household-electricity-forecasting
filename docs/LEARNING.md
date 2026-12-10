@@ -98,3 +98,13 @@ Plain-language explanations and viva talking points for core machine learning co
 - **Plain-Language Explanation:** Running cells out of order in Jupyter can hide bugs if variables from deleted cells stay in memory. **Top-to-bottom execution from a clean start** (using `jupyter nbconvert --execute`) restarts Python from scratch and runs cell 1 through the last cell in order, with a fixed `RANDOM_STATE = 42`.
 - **In Our Project:** `notebooks/Project_9_Household_Electricity_Prediction.ipynb` runs cleanly from start to finish on our `mlc-p9` kernel (`1,331,595` bytes with embedded outputs and all 6 plots).
 - **Viva Talking Point:** *"We verified our notebook by executing it top-to-bottom in a fresh kernel via `nbconvert` with fixed random seeds (`RANDOM_STATE = 42`), guaranteeing anyone can reproduce our exact numbers."*
+
+---
+
+## Stage 8: Cross-Validation, Target Transforms & Ensembling (Any-Day/Time Upgrade)
+
+- **TimeSeriesSplit (Chronological Cross-Validation)** — *Depth: Medium.* Splitting training+validation data into multiple past-trains-future folds so every fold respects time order and never leaks future rows into the past.
+- **Out-of-Fold (OOF) Predictions** — *Depth: Light.* Collecting predictions on each validation fold from models that never saw that fold during training, so ensemble weights can be checked honestly.
+- **log1p / expm1 Target Transform (`TransformedTargetRegressor`)** — *Depth: Medium.* Power usage is right-skewed (mostly low, occasional big spikes); training on $\log(1 + y)$ stabilizes variance and improves $R^2$ when inverted back with $e^{\hat{y}} - 1$.
+- **VotingRegressor Ensemble (`HistGradientBoosting` + `ExtraTrees` + `RandomForest` + `MLP`)** — *Depth: Medium.* Combining diverse model families (boosted trees, randomized trees, neural network) reduces individual model errors and beats every single model alone.
+- **Viva Talking Point:** *"We tuned our 30-feature Any-Day/Time ensemble using 5-fold `TimeSeriesSplit` on `train+val` only (OOF $R^2 = 0.8761$), then tested it once on the held-out test set to reach $R^2 = 0.8814$ with zero `Global_intensity` leakage."*
