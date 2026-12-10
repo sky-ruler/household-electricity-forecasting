@@ -152,7 +152,7 @@ export default function VivaPage() {
 
                   {isOpen && (
                     <div className="mt-3 pt-3 border-t border-[#1E2530] space-y-2.5">
-                      <p className="text-sm text-[#D1D5DB] leading-relaxed max-w-[68ch] text-pretty">{item.a}</p>
+                      <p className="text-sm text-[#D1D5DB] leading-relaxed max-w-[56ch] text-pretty">{item.a}</p>
                       <Link
                         href={item.link}
                         className="inline-block text-xs font-mono text-emerald-400 hover:underline"
