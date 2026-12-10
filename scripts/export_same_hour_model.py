@@ -26,11 +26,9 @@ ROOT = Path(".")
 PROC_DIR = ROOT / "data" / "processed"
 MODEL_DIR = ROOT / "backend" / "models"
 BACKEND_DATA_DIR = ROOT / "backend" / "data"
-WEB_DATA_DIR = ROOT / "web" / "public" / "data"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 BACKEND_DATA_DIR.mkdir(parents=True, exist_ok=True)
-WEB_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 FEATURES_30 = [
     "Global_reactive_power",
@@ -211,7 +209,7 @@ def main() -> None:
         "samples": samples,
     }
 
-    (WEB_DATA_DIR / "same_hour_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (BACKEND_DATA_DIR / "same_hour_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (BACKEND_DATA_DIR / "same_hour_samples.json").write_text(json.dumps(samples, indent=2), encoding="utf-8")
     print("Exported hgb_same_hour_model.joblib, same_hour_summary.json, and same_hour_samples.json")
 

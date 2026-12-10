@@ -17,8 +17,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 HGB_MODEL_PATH = Path(os.getenv("HGB_MODEL_PATH", "backend/models/hgb_model.joblib"))
-FORECAST_JSON_PATH = Path(os.getenv("FORECAST_JSON_PATH", "web/public/data/forecast_test.json"))
-FEATURES_JSON_PATH = Path(os.getenv("FEATURES_JSON_PATH", "web/public/data/features.json"))
+FORECAST_JSON_PATH = Path(os.getenv("FORECAST_JSON_PATH", "backend/data/forecast_test.json"))
+FEATURES_JSON_PATH = Path(os.getenv("FEATURES_JSON_PATH", "backend/data/features.json"))
 HGB_SAME_HOUR_MODEL_PATH = Path(os.getenv("HGB_SAME_HOUR_MODEL_PATH", "backend/models/hgb_same_hour_model.joblib"))
 SAME_HOUR_SAMPLES_PATH = Path(os.getenv("SAME_HOUR_SAMPLES_PATH", "backend/data/same_hour_samples.json"))
 MODEL_VERSION = os.getenv("MODEL_VERSION", "1.0.0")

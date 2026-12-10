@@ -12,12 +12,11 @@
 .\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute --inplace notebooks/Project_9_Household_Electricity_Prediction.ipynb --ExecutePreprocessor.kernel_name=mlc-p9
 ```
 
-## 2. Export Web JSON Artifacts & Trained Models
+## 2. Export Data Artifacts & Trained Models
 ```powershell
-.\.venv\Scripts\python.exe scripts/export_web_artifacts.py
 .\.venv\Scripts\python.exe scripts/export_same_hour_model.py
 ```
-Outputs `13` JSON files + `same_hour_summary.json` in `web/public/data/`, copies `6` figures to `web/public/figures/`, and saves `backend/models/hgb_model.joblib` and `backend/models/hgb_same_hour_model.joblib`.
+Exports `backend/data/same_hour_summary.json`, `backend/data/same_hour_samples.json`, and `backend/models/hgb_same_hour_model.joblib`.
 
 ## 3. Start the FastAPI Inference Backend (Port `8000`)
 ```powershell
@@ -29,16 +28,5 @@ Outputs `13` JSON files + `same_hour_summary.json` in `web/public/data/`, copies
 - `GET /sample-same-hour?ts=...` → 30 ordered features & actual kW for an Any-Day/Time test timestamp
 - `POST /predict-same-hour` → live 30-feature Any-Day/Time ensemble prediction (`prediction_kw`, `latency_ms`)
 
-## 4. Run & Build the Next.js Showcase App (Port `3000`)
-```powershell
-cd web
-npx tsx scripts/verify-metrics.ts
-npm run lint
-npm run build
-npm run start
-```
-Open `http://localhost:3000/` (full 8-section interactive instrument; press `P` for Present Mode, `/` for Viva Q&A search) or `http://localhost:3000/viva`.
-
-## 5. Deployment Notes (Vercel + Render)
-- **Frontend (`web/` on Vercel):** Set Root Directory to `web`, Framework Preset `Next.js`, and environment variable `NEXT_PUBLIC_API_URL` to your deployed Render backend URL.
-- **Backend (`backend/` on Render):** Build command `pip install -r backend/requirements.txt`; Start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`; set `CORS_ALLOW_ORIGINS` to your Vercel domain.
+## 4. Deployment Notes (Backend on Render)
+- **Backend (`backend/` on Render):** Build command `pip install -r backend/requirements.txt`; Start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`; set `CORS_ALLOW_ORIGINS` as needed.
