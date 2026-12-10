@@ -209,11 +209,11 @@ export default function PredictPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Live Prediction Lab</h1>
-          <p className="text-sm text-[#9CA3AF]">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1E2530] pb-5">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]">Live Prediction Lab</h1>
+          <p className="text-sm text-[#9CA3AF] max-w-[65ch]">
             Run live inference against the trained FastAPI models without Global_intensity leakage.
           </p>
         </div>

@@ -66,23 +66,14 @@ export default function HomePage() {
   return (
     <div className="space-y-12">
       {/* Hero Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 space-y-5">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-[#1E2530] bg-[#12161C] text-xs font-mono text-amber-400">
-            <span>UCI DATASET ID 235</span>
-            <span className="text-[#4B5563]">·</span>
-            <span>GROUP G.N-9</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-6 space-y-6">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.12]">
             Household Electricity Consumption Prediction
           </h1>
 
-          <p className="text-sm sm:text-base text-[#9CA3AF] leading-relaxed">
-            Leakage-free machine learning on <span className="text-[#F3F4F6] font-mono">2,075,259</span> 1-minute meter
-            readings (2006–2010). Predicts <span className="text-[#F3F4F6] font-mono">Global_active_power</span> (kW)
-            across two honest tracks: an <span className="text-emerald-400 font-medium">88.13% R² Any-Day/Time</span>{" "}
-            ensemble and a <span className="text-amber-400 font-medium">60.87% R² 1-Hour-Ahead</span> forecaster.
+          <p className="text-sm sm:text-base text-[#9CA3AF] leading-relaxed max-w-[65ch]">
+            Leakage-free machine learning on UCI Dataset ID 235 (<span className="text-[#F3F4F6] font-mono tabular-nums">2,075,259</span> 1-minute readings, 2006–2010). Predicts <span className="text-[#F3F4F6] font-mono">Global_active_power</span> across two honest tracks: an <span className="text-emerald-400 font-medium">88.13% R² Any-Day/Time</span> ensemble and a <span className="text-amber-400 font-medium">60.87% R² 1-Hour-Ahead</span> forecaster.
           </p>
 
           {/* 4 Real KPI Cards */}
@@ -177,7 +168,7 @@ export default function HomePage() {
       </section>
 
       {/* 4 Key Project Pillars */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-[#1E2530]">
         <Link href="/data" className="p-4 rounded-lg border border-[#1E2530] bg-[#12161C] hover:border-[#2B3444] transition-colors space-y-2">
           <Clock className="w-4 h-4 text-amber-400" />
           <h2 className="text-sm font-semibold">1. Chronological Split</h2>
