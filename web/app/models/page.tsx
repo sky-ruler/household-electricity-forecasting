@@ -245,9 +245,9 @@ export default function ModelsPage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold tracking-[-0.015em]">3D Model Metric Landscape</h2>
+            <h2 className="text-lg font-semibold tracking-[-0.015em]">3D Model Comparison Stage</h2>
             <p className="text-xs text-[#9CA3AF]">
-              Drag to orbit · Emerald = R² (higher better) · Amber = RMSE (lower better) · Cyan = MAE (lower better).
+              Switch between R², RMSE, and MAE tabs in the 3D viewport · drag to tilt or click any tower to inspect exact test metrics.
             </p>
           </div>
         </div>

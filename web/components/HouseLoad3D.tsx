@@ -17,8 +17,8 @@ interface LabelPos {
   visible: boolean;
 }
 
-const DEFAULT_YAW = 0.52;
-const DEFAULT_PITCH = 0.04;
+const DEFAULT_YAW = 0.48;
+const DEFAULT_PITCH = 0.05;
 
 export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -57,162 +57,158 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
     }
 
     let width = container.clientWidth || 460;
-    let height = container.clientHeight || 380;
+    let height = container.clientHeight || 390;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
-    camera.position.set(5.9, 4.1, 5.9);
+    camera.position.set(5.4, 4.5, 5.8);
     camera.lookAt(0, 1.05, 0);
 
-    const grid = new THREE.GridHelper(9, 18, 0x263040, 0x161c24);
+    // Real 3D studio lighting so roof, slab, meter, and rooms have crisp shading & visibility
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(5, 9, 6);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+    rimLight.position.set(-5, 4, -5);
+    scene.add(rimLight);
+
+    const grid = new THREE.GridHelper(9, 18, 0x2b3444, 0x161c24);
     grid.position.y = -0.02;
     scene.add(grid);
 
     const house = new THREE.Group();
     scene.add(house);
 
-    // Foundation slab with subtle bevel rim
-    const slabGeo = new THREE.BoxGeometry(4.0, 0.12, 3.0);
+    // Foundation slab
+    const slabGeo = new THREE.BoxGeometry(4.2, 0.14, 3.1);
     const slab = new THREE.Mesh(
       slabGeo,
-      new THREE.MeshBasicMaterial({ color: 0x151a22, transparent: true, opacity: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0x1f2733, roughness: 0.7, metalness: 0.1 })
     );
-    slab.position.y = 0.06;
-    slab.add(new THREE.LineSegments(new THREE.EdgesGeometry(slabGeo), new THREE.LineBasicMaterial({ color: 0x374151 })));
+    slab.position.y = 0.07;
+    slab.add(new THREE.LineSegments(new THREE.EdgesGeometry(slabGeo), new THREE.LineBasicMaterial({ color: 0x4b5563 })));
     house.add(slab);
 
-    // Main architectural house frame
-    const frameGeo = new THREE.BoxGeometry(3.6, 1.9, 2.65);
+    // Main architectural wireframe shell
+    const frameGeo = new THREE.BoxGeometry(3.75, 1.9, 2.7);
     const frameWire = new THREE.LineSegments(
       new THREE.EdgesGeometry(frameGeo),
-      new THREE.LineBasicMaterial({ color: 0x6b7280, transparent: true, opacity: 0.68 })
+      new THREE.LineBasicMaterial({ color: 0x9ca3af, transparent: true, opacity: 0.72 })
     );
-    frameWire.position.y = 1.07;
+    frameWire.position.y = 1.09;
     house.add(frameWire);
 
-    // Architectural doorway + front window cutouts for instant house readability
+    // Door & window accents on front facade
     const doorWire = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.48, 0.95, 0.05)),
-      new THREE.LineBasicMaterial({ color: 0x9ca3af, transparent: true, opacity: 0.65 })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.48, 0.95, 0.04)),
+      new THREE.LineBasicMaterial({ color: 0xd1d5db, transparent: true, opacity: 0.75 })
     );
-    doorWire.position.set(-0.65, 0.6, 1.33);
+    doorWire.position.set(-0.68, 0.62, 1.36);
     house.add(doorWire);
 
     const winWire = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.75, 0.55, 0.05)),
-      new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.45 })
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.75, 0.55, 0.04)),
+      new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.65 })
     );
-    winWire.position.set(0.65, 1.15, 1.33);
+    winWire.position.set(0.68, 1.18, 1.36);
     house.add(winWire);
 
-    // Room dividers
-    [-0.6, 0.6].forEach((px) => {
-      const divWire = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.02, 1.8, 2.45)),
-        new THREE.LineBasicMaterial({ color: 0x2b3444, transparent: true, opacity: 0.6 })
-      );
-      divWire.position.set(px, 1.02, 0);
-      house.add(divWire);
-    });
-
-    // Pitched architectural roof + ridge glow + solar panel grid wireframe
-    const roofGeo = new THREE.ConeGeometry(2.8, 1.3, 4);
+    // Translucent roof with crisp edges
+    const roofGeo = new THREE.ConeGeometry(2.9, 1.28, 4);
     roofGeo.rotateY(Math.PI / 4);
     const roofMesh = new THREE.Mesh(
       roofGeo,
-      new THREE.MeshBasicMaterial({ color: 0x11161f, transparent: true, opacity: 0.25 })
+      new THREE.MeshStandardMaterial({
+        color: 0x1e2530,
+        transparent: true,
+        opacity: 0.45,
+        roughness: 0.5,
+      })
     );
-    roofMesh.position.y = 2.67;
-    roofMesh.scale.set(1.02, 1.0, 0.79);
+    roofMesh.position.y = 2.68;
+    roofMesh.scale.set(1.03, 1.0, 0.79);
     roofMesh.add(
       new THREE.LineSegments(
         new THREE.EdgesGeometry(roofGeo),
-        new THREE.LineBasicMaterial({ color: 0x9ca3af, transparent: true, opacity: 0.78 })
+        new THREE.LineBasicMaterial({ color: 0xd1d5db, transparent: true, opacity: 0.85 })
       )
     );
     house.add(roofMesh);
 
-    // Exterior Smart Meter + glowing status ring on right wall
-    const meterPos = new THREE.Vector3(1.88, 1.05, 0.62);
-    const meterGeo = new THREE.BoxGeometry(0.16, 0.48, 0.38);
+    // Exterior Smart Meter
+    const meterPos = new THREE.Vector3(1.96, 1.05, 0.65);
+    const meterGeo = new THREE.BoxGeometry(0.18, 0.52, 0.4);
     const meterMesh = new THREE.Mesh(
       meterGeo,
-      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 })
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.35, roughness: 0.3 })
     );
     meterMesh.position.copy(meterPos);
-    meterMesh.add(
-      new THREE.LineSegments(
-        new THREE.EdgesGeometry(meterGeo),
-        new THREE.LineBasicMaterial({ color: 0xf59e0b })
-      )
-    );
+    meterMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(meterGeo), new THREE.LineBasicMaterial({ color: 0xfef3c7 })));
     house.add(meterMesh);
 
     const meterAnchor = new THREE.Object3D();
-    meterAnchor.position.set(2.05, 1.38, 0.62);
+    meterAnchor.position.set(2.2, 1.5, 0.72);
     house.add(meterAnchor);
 
-    // Helper for the 3 glowing internal sub-meter zones + power feed conduits + pulse beads
-    const makeZone = (color: number, x: number, zPulseOffset: number) => {
-      const geo = new THREE.BoxGeometry(0.84, 1.0, 2.05);
-      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28 });
+    // 3 lit internal sub-meter cores + power conduits + animated pulse beads
+    const makeZone = (color: number, x: number, zLabelOffset: number) => {
+      const geo = new THREE.BoxGeometry(0.88, 1.0, 2.05);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.25,
+        roughness: 0.3,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 0.82,
+      });
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, 0.62, 0);
+      mesh.position.set(x, 0.64, 0);
       mesh.add(
         new THREE.LineSegments(
           new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 })
+          new THREE.LineBasicMaterial({ color: 0xf9fafb, transparent: true, opacity: 0.55 })
         )
       );
       house.add(mesh);
 
-      // Glowing cap ring on top of each load column
-      const capGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.88, 0.04, 2.09));
-      const cap = new THREE.LineSegments(
-        capGeo,
-        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 })
-      );
-      house.add(cap);
-
-      // Power feed conduit path from exterior Smart Meter -> zone base
       const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(meterPos.x - 0.08, meterPos.y - 0.15, meterPos.z),
-        new THREE.Vector3(1.6, 0.22, meterPos.z),
-        new THREE.Vector3(x, 0.22, zPulseOffset),
+        new THREE.Vector3(meterPos.x - 0.08, meterPos.y - 0.14, meterPos.z),
+        new THREE.Vector3(1.68, 0.24, meterPos.z),
+        new THREE.Vector3(x, 0.24, zLabelOffset * 0.4),
       ]);
-      const conduitGeo = new THREE.TubeGeometry(curve, 18, 0.018, 6, false);
       const conduit = new THREE.Mesh(
-        conduitGeo,
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45 })
+        new THREE.TubeGeometry(curve, 18, 0.022, 6, false),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 })
       );
       house.add(conduit);
 
-      // Animated energy pulse bead traveling along conduit
       const pulse = new THREE.Mesh(
-        new THREE.SphereGeometry(0.052, 10, 10),
-        new THREE.MeshBasicMaterial({ color })
+        new THREE.SphereGeometry(0.06, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
       );
       house.add(pulse);
 
+      // Spread anchor Z slightly so the 3 room labels separate cleanly
       const anchor = new THREE.Object3D();
-      anchor.position.set(x, 1.5, zPulseOffset * 0.4);
+      anchor.position.set(x, 1.55, zLabelOffset);
       house.add(anchor);
 
-      return { mesh, mat, cap, curve, pulse, anchor };
+      return { mesh, mat, curve, pulse, anchor };
     };
 
-    const z1 = makeZone(0xf59e0b, -1.1, -0.35); // Sub_metering_1: Kitchen
-    const z2 = makeZone(0x06b6d4, 0.0, 0.0);    // Sub_metering_2: Laundry
-    const z3 = makeZone(0x10b981, 1.1, 0.35);   // Sub_metering_3: Heater/AC
+    const z1 = makeZone(0xf59e0b, -1.16, 0.72);  // Kitchen (front-left)
+    const z2 = makeZone(0x06b6d4, 0.0, 0.0);    // Laundry (center)
+    const z3 = makeZone(0x10b981, 1.16, -0.68); // Heater/AC (back-right)
 
     const roofAnchor = new THREE.Object3D();
     roofAnchor.position.set(0, 3.45, 0);
     house.add(roofAnchor);
 
-    // Orbit state (starts stationary at clean 3/4 view so observation is effortless)
     let isDragging = false;
     let prevX = 0;
     let prevY = 0;
@@ -243,7 +239,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
     const ro = new ResizeObserver(() => {
       if (!container) return;
       width = container.clientWidth || 460;
-      height = container.clientHeight || 380;
+      height = container.clientHeight || 390;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -255,7 +251,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
       obj.getWorldPosition(projVec);
       projVec.project(camera);
       return {
-        x: Math.max(54, Math.min(width - 54, (projVec.x * 0.5 + 0.5) * width)),
+        x: Math.max(56, Math.min(width - 56, (projVec.x * 0.5 + 0.5) * width)),
         y: Math.max(24, Math.min(height - 24, (-projVec.y * 0.5 + 0.5) * height)),
         visible: projVec.z < 1,
       };
@@ -281,21 +277,15 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
       house.updateMatrixWorld();
 
       const t = targetsRef.current;
-      const h1 = THREE.MathUtils.clamp(0.28 + (t.sub1 / 120) * 1.38, 0.28, 1.66);
-      const h2 = THREE.MathUtils.clamp(0.28 + (t.sub2 / 120) * 1.38, 0.28, 1.66);
-      const h3 = THREE.MathUtils.clamp(0.28 + (t.sub3 / 600) * 1.38, 0.28, 1.66);
+      const h1 = THREE.MathUtils.clamp(0.32 + (t.sub1 / 120) * 1.35, 0.32, 1.67);
+      const h2 = THREE.MathUtils.clamp(0.32 + (t.sub2 / 120) * 1.35, 0.32, 1.67);
+      const h3 = THREE.MathUtils.clamp(0.32 + (t.sub3 / 600) * 1.35, 0.32, 1.67);
 
-      const updateZone = (
-        z: typeof z1,
-        targetH: number,
-        loadNorm: number,
-        phaseOffset: number
-      ) => {
+      const updateZone = (z: typeof z1, targetH: number, loadNorm: number, phaseOffset: number) => {
         z.mesh.scale.y = THREE.MathUtils.lerp(z.mesh.scale.y, targetH, 0.12);
-        z.mesh.position.y = 0.12 + z.mesh.scale.y * 0.5;
-        z.cap.position.set(z.mesh.position.x, 0.12 + z.mesh.scale.y, 0);
-        z.mat.opacity = THREE.MathUtils.lerp(z.mat.opacity, 0.2 + (targetH / 1.66) * 0.45, 0.12);
-        z.anchor.position.y = 0.36 + z.mesh.scale.y;
+        z.mesh.position.y = 0.14 + z.mesh.scale.y * 0.5;
+        z.mat.emissiveIntensity = THREE.MathUtils.lerp(z.mat.emissiveIntensity, 0.15 + loadNorm * 0.45, 0.12);
+        z.anchor.position.y = 0.42 + z.mesh.scale.y;
 
         const speed = 0.25 + loadNorm * 0.65;
         const u = (clockT * speed + phaseOffset) % 1;
@@ -362,7 +352,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
         title="Drag in any direction to inspect 3D smart-home sub-meters"
       />
 
-      {/* Top-right Orbit Controls (Paused by default for easy reading) */}
+      {/* Top-right Orbit Controls */}
       <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 font-mono text-[10px]">
         <button
           type="button"
@@ -383,7 +373,6 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
             resetFlagRef.current = true;
           }}
           className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#0B0D10]/90 border border-[#2B3444] text-[#9CA3AF] hover:text-[#F3F4F6]"
-          title="Reset camera angle"
         >
           <RotateCcw className="w-3 h-3" /> Reset
         </button>
@@ -402,7 +391,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
         {labels.meter.visible && (
           <div
             style={{ left: labels.meter.x, top: labels.meter.y }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/85 border border-amber-500/35 text-amber-200 whitespace-nowrap"
+            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/90 border border-amber-500/35 text-amber-200 whitespace-nowrap"
           >
             Main Meter
           </div>
@@ -410,7 +399,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
         {labels.s1.visible && (
           <div
             style={{ left: labels.s1.x, top: labels.s1.y }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/90 border border-amber-500/45 text-amber-300 whitespace-nowrap"
+            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/92 border border-amber-500/50 text-amber-300 whitespace-nowrap"
           >
             S1 Kitchen · {sub1.toFixed(0)} Wh
           </div>
@@ -418,7 +407,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
         {labels.s2.visible && (
           <div
             style={{ left: labels.s2.x, top: labels.s2.y }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/90 border border-cyan-500/45 text-cyan-300 whitespace-nowrap"
+            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/92 border border-cyan-500/50 text-cyan-300 whitespace-nowrap"
           >
             S2 Laundry · {sub2.toFixed(0)} Wh
           </div>
@@ -426,7 +415,7 @@ export function HouseLoad3D({ sub1, sub2, sub3, activePower }: HouseLoad3DProps)
         {labels.s3.visible && (
           <div
             style={{ left: labels.s3.x, top: labels.s3.y }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/90 border border-emerald-500/45 text-emerald-300 whitespace-nowrap"
+            className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0D10]/92 border border-emerald-500/50 text-emerald-300 whitespace-nowrap"
           >
             S3 Heater/AC · {sub3.toFixed(0)} Wh
           </div>
