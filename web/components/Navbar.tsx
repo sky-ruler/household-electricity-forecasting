@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Zap } from "lucide-react";
+import { LogoMark } from "@/components/LogoMark";
 
 const LINKS = [
   { href: "/", label: "Overview" },
@@ -18,11 +18,14 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#1E2530] bg-[#0B0D10]/90 backdrop-blur">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-          <span className="w-7 h-7 rounded border border-amber-500/40 bg-amber-500/10 flex items-center justify-center text-amber-400">
-            <Zap className="w-4 h-4" />
-          </span>
-          <span>G.N-9 · Power ML</span>
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <LogoMark className="w-7 h-7 transition-transform duration-200 group-hover:scale-105" />
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-sm font-semibold tracking-tight text-[#F3F4F6]">
+              G.N-9
+            </span>
+            <span className="text-xs font-mono text-amber-400">Power ML</span>
+          </div>
         </Link>
 
         <nav className="flex items-center gap-1 overflow-x-auto">
