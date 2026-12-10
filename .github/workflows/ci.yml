@@ -17,7 +17,7 @@ jobs:
       - name: Install backend & test dependencies
         run: pip install -r backend/requirements.txt pytest httpx
       - name: Run API & leakage tests
-        run: pytest -v tests/
+        run: python -m pytest -v tests/
 
   frontend-checks:
     runs-on: ubuntu-latest

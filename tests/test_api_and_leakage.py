@@ -1,9 +1,16 @@
 """Automated API, input validation, and leakage-guardrail tests for Project 9."""
 
 import math
-from fastapi.testclient import TestClient
+from pathlib import Path
+import sys
 
-from backend.main import FEATURE_NAMES, SAME_HOUR_FEATURES, PredictDayRequest, _build_day_matrix, app
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from backend.main import FEATURE_NAMES, SAME_HOUR_FEATURES, PredictDayRequest, _build_day_matrix, app  # noqa: E402
 
 client = TestClient(app)
 
