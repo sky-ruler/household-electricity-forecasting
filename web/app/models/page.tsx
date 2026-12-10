@@ -254,7 +254,7 @@ export default function ModelsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <div className="lg:col-span-7">
-            <ModelCompare3D items={items3D} selectedIndex={selected3D} />
+            <ModelCompare3D items={items3D} selectedIndex={selected3D} onSelect={setSelected3D} />
           </div>
 
           <div className="lg:col-span-5 p-5 rounded-xl border border-[#1E2530] bg-[#12161C] flex flex-col justify-between space-y-4">
