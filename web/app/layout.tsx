@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: "Project 9 — Household Electricity Prediction | Group G.N-9",
   description:
     "Leakage-free household electricity consumption prediction (UCI ID 235) with live FastAPI inference, 88.13% Any-Day/Time ensemble, and 1h-ahead forecasting.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
