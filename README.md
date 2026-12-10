@@ -52,6 +52,6 @@ Pages:
 - `/viva` — Searchable Viva Q&A, recorded limitations, and Teacher Checklist
 
 ## 5. Live Deployments & Hosting Notes (Vercel)
-- **Live Frontend:** https://web-ten-pi-48.vercel.app (`web/` on Vercel)
-- **Live FastAPI Backend:** https://backend-seven-tau-kfx9vv3cek.vercel.app (`backend/` on Vercel; `NEXT_PUBLIC_API_URL` set in `web` production env)
+- **Live Frontend:** https://household-electricity-mlc-project.vercel.app (Vercel project `household-electricity-forecasting`, Root Directory `web/`, auto-deployed from `main`)
+- **Live FastAPI Backend:** https://household-electricity-forecasting-a.vercel.app (Vercel project `household-electricity-forecasting-api`, Root Directory `backend/`, auto-deployed from `main`; configured as `NEXT_PUBLIC_API_URL`)
 - **Render Alternative (`render.yaml`):** Build command `pip install -r backend/requirements.txt`; Start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`; set `CORS_ALLOW_ORIGINS` to your frontend domain.
