@@ -4,6 +4,7 @@ Group G.N-9 — Project 9 (UCI ID 235)
 Reads model, feature order, and test snapshots dynamically from environment variables and exported JSONs.
 """
 
+from datetime import datetime
 import json
 import math
 import os
@@ -59,6 +60,15 @@ class PredictRequest(BaseModel):
     features: Dict[str, float]
 
 
+class PredictDayRequest(BaseModel):
+    date: str
+    voltage: float
+    global_reactive_power: float
+    sub_metering_1: float
+    sub_metering_2: float
+    sub_metering_3: float
+
+
 @app.get("/")
 def root() -> Dict[str, Any]:
     return {
@@ -66,7 +76,7 @@ def root() -> Dict[str, Any]:
         "status": "ok",
         "model": MODEL_NAME,
         "docs": "/docs",
-        "endpoints": ["/health", "/sample", "/predict", "/sample-same-hour", "/predict-same-hour"],
+        "endpoints": ["/health", "/sample", "/predict", "/sample-same-hour", "/predict-same-hour", "/predict-day"],
     }
 
 
@@ -153,6 +163,100 @@ def predict_same_hour(req: PredictRequest) -> Dict[str, Any]:
 
     return {
         "prediction_kw": pred_kw,
+        "latency_ms": round(latency_ms, 3),
+        "model": type(SAME_HOUR_MODEL).__name__,
+    }
+
+
+def _build_day_matrix(req: PredictDayRequest) -> tuple[str, np.ndarray]:
+    try:
+        parsed_date = datetime.strptime(req.date.strip(), "%Y-%m-%d")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Invalid date format or calendar date; expected YYYY-MM-DD") from exc
+
+    sensors = {
+        "voltage": float(req.voltage),
+        "global_reactive_power": float(req.global_reactive_power),
+        "sub_metering_1": float(req.sub_metering_1),
+        "sub_metering_2": float(req.sub_metering_2),
+        "sub_metering_3": float(req.sub_metering_3),
+    }
+    invalid = [k for k, v in sensors.items() if not math.isfinite(v)]
+    if invalid:
+        raise HTTPException(status_code=422, detail=f"Non-finite sensor values: {invalid}")
+    if sensors["voltage"] <= 0:
+        raise HTTPException(status_code=422, detail="Voltage must be positive (> 0)")
+    neg = [k for k in ("global_reactive_power", "sub_metering_1", "sub_metering_2", "sub_metering_3") if sensors[k] < 0]
+    if neg:
+        raise HTTPException(status_code=422, detail=f"Negative sensor values are invalid: {neg}")
+
+    s1 = sensors["sub_metering_1"]
+    s2 = sensors["sub_metering_2"]
+    s3 = sensors["sub_metering_3"]
+    sub_total = s1 + s2 + s3
+    day_of_week = parsed_date.weekday()
+    month = parsed_date.month
+    day_of_year = parsed_date.timetuple().tm_yday
+    is_weekend = 1.0 if day_of_week >= 5 else 0.0
+
+    rows = []
+    for hour in range(24):
+        feat_map = {
+            "Global_reactive_power": sensors["global_reactive_power"],
+            "Voltage": sensors["voltage"],
+            "Sub_metering_1": s1,
+            "Sub_metering_2": s2,
+            "Sub_metering_3": s3,
+            "sub_total": sub_total,
+            "sub_1_ratio": s1 / (sub_total + 1.0),
+            "sub_2_ratio": s2 / (sub_total + 1.0),
+            "sub_3_ratio": s3 / (sub_total + 1.0),
+            "sub_1_active": 1.0 if s1 > 0 else 0.0,
+            "sub_2_active": 1.0 if s2 > 0 else 0.0,
+            "sub_3_active": 1.0 if s3 > 0 else 0.0,
+            "reactive_per_volt": sensors["global_reactive_power"] / (sensors["voltage"] + 1e-6),
+            "log_sub_total": math.log1p(sub_total),
+            "log_sub_1": math.log1p(s1),
+            "log_sub_2": math.log1p(s2),
+            "log_sub_3": math.log1p(s3),
+            "hour": float(hour),
+            "day_of_week": float(day_of_week),
+            "month": float(month),
+            "day_of_year": float(day_of_year),
+            "is_weekend": is_weekend,
+            "hour_sin": math.sin(2.0 * math.pi * hour / 24.0),
+            "hour_cos": math.cos(2.0 * math.pi * hour / 24.0),
+            "dow_sin": math.sin(2.0 * math.pi * day_of_week / 7.0),
+            "dow_cos": math.cos(2.0 * math.pi * day_of_week / 7.0),
+            "month_sin": math.sin(2.0 * math.pi * month / 12.0),
+            "month_cos": math.cos(2.0 * math.pi * month / 12.0),
+            "doy_sin": math.sin(2.0 * math.pi * day_of_year / 365.25),
+            "doy_cos": math.cos(2.0 * math.pi * day_of_year / 365.25),
+        }
+        rows.append([feat_map[name] for name in SAME_HOUR_FEATURES])
+
+    return parsed_date.strftime("%Y-%m-%d"), np.array(rows, dtype=np.float64)
+
+
+@app.post("/predict-day")
+def predict_day(req: PredictDayRequest) -> Dict[str, Any]:
+    date_iso, matrix = _build_day_matrix(req)
+
+    t0 = time.perf_counter()
+    preds = SAME_HOUR_MODEL.predict(matrix)
+    latency_ms = (time.perf_counter() - t0) * 1000.0
+
+    hours = [{"hour": h, "prediction_kw": max(0.0, float(preds[h]))} for h in range(24)]
+    peak = max(hours, key=lambda x: x["prediction_kw"])
+    low = min(hours, key=lambda x: x["prediction_kw"])
+
+    return {
+        "date": date_iso,
+        "hours": hours,
+        "peak_hour": peak["hour"],
+        "peak_kw": peak["prediction_kw"],
+        "low_hour": low["hour"],
+        "low_kw": low["prediction_kw"],
         "latency_ms": round(latency_ms, 3),
         "model": type(SAME_HOUR_MODEL).__name__,
     }

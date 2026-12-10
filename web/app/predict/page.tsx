@@ -16,6 +16,27 @@ interface SameHourSummary {
   samples: SameHourSample[];
 }
 
+interface DayHourPred {
+  hour: number;
+  prediction_kw: number;
+}
+
+interface DayCurve {
+  date: string;
+  activeHour: number;
+  hours: DayHourPred[];
+  peak_hour: number;
+  peak_kw: number;
+  low_hour: number;
+  low_kw: number;
+}
+
+const SCENARIO_PRESETS = [
+  { label: "Winter Dinner Peak", dt: "2009-12-20 19:00", voltage: "238.5", reactive: "0.18", s1: "38", s2: "0", s3: "18" },
+  { label: "Weekend Laundry", dt: "2010-03-07 10:00", voltage: "241.0", reactive: "0.14", s1: "0", s2: "42", s3: "12" },
+  { label: "Summer Night", dt: "2010-08-05 03:00", voltage: "242.5", reactive: "0.06", s1: "0", s2: "0", s3: "0" },
+] as const;
+
 function parseTimestamp(dtStr: string): {
   valid: boolean;
   hour: number;
@@ -139,6 +160,7 @@ export default function PredictPage() {
   const [modelName, setModelName] = useState<string>("");
   const [callCount, setCallCount] = useState(0);
   const [callLog, setCallLog] = useState<Array<{ id: number; mode: string; ts: string; pred: number; ms: number }>>([]);
+  const [dayCurve, setDayCurve] = useState<DayCurve | null>(null);
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
@@ -186,7 +208,31 @@ export default function PredictPage() {
     setActualKw(found.actual);
     setPredKw(null);
     setLatencyMs(null);
+    setDayCurve(null);
     setError("");
+  };
+
+  const applyPreset = (preset: (typeof SCENARIO_PRESETS)[number]) => {
+    setSelectedTs("");
+    setDtStr(preset.dt);
+    setVoltageStr(preset.voltage);
+    setReactiveStr(preset.reactive);
+    setS1Str(preset.s1);
+    setS2Str(preset.s2);
+    setS3Str(preset.s3);
+    setSameHourActual(null);
+    setActualKw(null);
+    setPredKw(null);
+    setLatencyMs(null);
+    setDayCurve(null);
+    setError("");
+  };
+
+  const clearSameHourOutput = () => {
+    setSameHourActual(null);
+    setActualKw(null);
+    setPredKw(null);
+    setDayCurve(null);
   };
 
   const runSameHourPredict = async () => {
@@ -200,26 +246,59 @@ export default function PredictPage() {
       setError("Enter valid finite numbers for Voltage, Reactive Power, and Sub-meters.");
       return;
     }
+    if (voltage <= 0 || reactive < 0 || s1 < 0 || s2 < 0 || s3 < 0) {
+      setError("Voltage must be positive (> 0) and reactive power / sub-meters must be >= 0.");
+      return;
+    }
+    const parsedTime = parseTimestamp(dtStr);
     const features = build30Features(dtStr, voltage, reactive, s1, s2, s3);
-    if (!features) {
+    if (!features || !parsedTime.valid) {
       setError("Invalid Date & Time. Use format YYYY-MM-DD HH:MM (e.g. 2010-11-26 20:00).");
       return;
     }
+    const dateOnly = dtStr.trim().slice(0, 10);
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/predict-same-hour`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ features }),
-      });
-      if (!res.ok) throw new Error(`API error ${res.status}`);
-      const data = await res.json();
+      const [singleRes, dayRes] = await Promise.all([
+        fetch(`${API_BASE}/predict-same-hour`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ features }),
+        }),
+        fetch(`${API_BASE}/predict-day`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            date: dateOnly,
+            voltage,
+            global_reactive_power: reactive,
+            sub_metering_1: s1,
+            sub_metering_2: s2,
+            sub_metering_3: s3,
+          }),
+        }),
+      ]);
+      if (!singleRes.ok) throw new Error(`API error ${singleRes.status}`);
+      const data = await singleRes.json();
       setPredKw(data.prediction_kw);
       setLatencyMs(data.latency_ms);
       setModelName(data.model);
       setActualKw(sameHourActual);
       recordCall("Any-Day", dtStr, data.prediction_kw, data.latency_ms);
+
+      if (dayRes.ok) {
+        const dayJson = await dayRes.json();
+        setDayCurve({
+          date: dayJson.date,
+          activeHour: parsedTime.hour,
+          hours: dayJson.hours,
+          peak_hour: dayJson.peak_hour,
+          peak_kw: dayJson.peak_kw,
+          low_hour: dayJson.low_hour,
+          low_kw: dayJson.low_kw,
+        });
+      }
     } catch {
       setError(
         `Backend unreachable at ${API_BASE}. Start it with: .\\.venv\\Scripts\\python.exe -m uvicorn backend.main:app --port 8000`
@@ -302,6 +381,7 @@ export default function PredictPage() {
       setModelName("");
     } else {
       setActualKw(aheadActual);
+      setDayCurve(null);
       if (!aheadFeatures) void loadAheadSample();
     }
   };
@@ -366,6 +446,20 @@ export default function PredictPage() {
                 )}
               </div>
 
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono text-[#9CA3AF]">Presets:</span>
+                {SCENARIO_PRESETS.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => applyPreset(p)}
+                    className="min-h-[28px] px-2.5 py-1 rounded border border-[#2B3444] bg-[#0B0D10] text-xs font-mono text-[#D1D5DB] hover:border-amber-500/60 hover:text-amber-300 transition-colors"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
                   <span className="text-[#9CA3AF] font-mono">Date & Time (YYYY-MM-DD HH:MM)</span>
@@ -374,9 +468,7 @@ export default function PredictPage() {
                     value={dtStr}
                     onChange={(e) => {
                       setDtStr(e.target.value);
-                      setSameHourActual(null);
-                      setActualKw(null);
-                      setPredKw(null);
+                      clearSameHourOutput();
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -389,9 +481,7 @@ export default function PredictPage() {
                     value={voltageStr}
                     onChange={(e) => {
                       setVoltageStr(e.target.value);
-                      setSameHourActual(null);
-                      setActualKw(null);
-                      setPredKw(null);
+                      clearSameHourOutput();
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -404,9 +494,7 @@ export default function PredictPage() {
                     value={reactiveStr}
                     onChange={(e) => {
                       setReactiveStr(e.target.value);
-                      setSameHourActual(null);
-                      setActualKw(null);
-                      setPredKw(null);
+                      clearSameHourOutput();
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -419,9 +507,7 @@ export default function PredictPage() {
                     value={s1Str}
                     onChange={(e) => {
                       setS1Str(e.target.value);
-                      setSameHourActual(null);
-                      setActualKw(null);
-                      setPredKw(null);
+                      clearSameHourOutput();
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -434,9 +520,7 @@ export default function PredictPage() {
                     value={s2Str}
                     onChange={(e) => {
                       setS2Str(e.target.value);
-                      setSameHourActual(null);
-                      setActualKw(null);
-                      setPredKw(null);
+                      clearSameHourOutput();
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -449,9 +533,7 @@ export default function PredictPage() {
                     value={s3Str}
                     onChange={(e) => {
                       setS3Str(e.target.value);
-                      setSameHourActual(null);
-                      setActualKw(null);
-                      setPredKw(null);
+                      clearSameHourOutput();
                     }}
                     className="w-full px-3 py-2 rounded border border-[#2B3444] bg-[#0B0D10] font-mono"
                   />
@@ -527,11 +609,16 @@ export default function PredictPage() {
               )}
             </div>
 
-            <div className="border-t border-b border-[#1E2530] py-4">
+            <div className="border-t border-b border-[#1E2530] py-4 space-y-1">
               <div className="text-xs font-mono text-[#9CA3AF]">Predicted Global_active_power</div>
-              <div className="text-4xl font-mono font-semibold text-amber-400 tabular-nums mt-1">
+              <div className="text-4xl font-mono font-semibold text-amber-400 tabular-nums">
                 {predKw !== null ? predKw.toFixed(4) : "—"} <span className="text-base text-[#9CA3AF]">kW</span>
               </div>
+              {tab === "same_hour" && predKw !== null && (
+                <div className="text-xs font-mono text-[#9CA3AF] tabular-nums">
+                  Test band (±0.25 kW): {Math.max(0, predKw - 0.25).toFixed(2)} – {(predKw + 0.25).toFixed(2)} kW (81.77% hit rate)
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-xs font-mono tabular-nums">
@@ -569,6 +656,133 @@ export default function PredictPage() {
           </div>
         </div>
       </div>
+
+      {/* Live 24-Hour Day Profile Curve */}
+      {tab === "same_hour" && dayCurve && (() => {
+        const w = 720;
+        const h = 210;
+        const padL = 48;
+        const padR = 20;
+        const padT = 18;
+        const padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxKw = Math.max(2.5, ...dayCurve.hours.map((pt) => pt.prediction_kw)) * 1.12;
+        const toX = (hr: number) => padL + (hr / 23) * plotW;
+        const toY = (kw: number) => padT + plotH - (kw / maxKw) * plotH;
+        const linePath = dayCurve.hours
+          .map((pt, idx) => `${idx === 0 ? "M" : "L"}${toX(pt.hour).toFixed(1)},${toY(pt.prediction_kw).toFixed(1)}`)
+          .join(" ");
+        const areaPath = `${linePath} L${toX(23).toFixed(1)},${(padT + plotH).toFixed(1)} L${toX(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+        const activePt = dayCurve.hours.find((pt) => pt.hour === dayCurve.activeHour);
+        const yTicks = [0, maxKw * 0.5, maxKw];
+
+        return (
+          <section className="p-5 rounded-lg border border-[#1E2530] bg-[#12161C] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">
+                24-Hour Day Load Curve — {dayCurve.date} (Live Ensemble Sweep)
+              </h2>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums">
+                <span className="text-amber-400">
+                  Peak: {String(dayCurve.peak_hour).padStart(2, "0")}:00 ({dayCurve.peak_kw.toFixed(2)} kW)
+                </span>
+                <span className="text-cyan-400">
+                  Low: {String(dayCurve.low_hour).padStart(2, "0")}:00 ({dayCurve.low_kw.toFixed(2)} kW)
+                </span>
+              </div>
+            </div>
+
+            <svg
+              viewBox={`0 0 ${w} ${h}`}
+              className="w-full h-auto"
+              role="img"
+              aria-label={`24-hour predicted household load curve for ${dayCurve.date}`}
+            >
+              <defs>
+                <linearGradient id="dayCurveFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              {yTicks.map((tick, idx) => {
+                const yy = toY(tick);
+                return (
+                  <g key={idx}>
+                    <line x1={padL} y1={yy} x2={w - padR} y2={yy} stroke="#1E2530" strokeWidth="1" />
+                    <text
+                      x={padL - 8}
+                      y={yy + 4}
+                      textAnchor="end"
+                      fill="#9CA3AF"
+                      fontSize="12"
+                      fontFamily="monospace"
+                    >
+                      {tick.toFixed(1)}
+                    </text>
+                  </g>
+                );
+              })}
+
+              <text
+                x={12}
+                y={padT + plotH / 2}
+                textAnchor="middle"
+                fill="#9CA3AF"
+                fontSize="12"
+                fontFamily="monospace"
+                transform={`rotate(-90 12 ${padT + plotH / 2})`}
+              >
+                kW
+              </text>
+
+              {[0, 4, 8, 12, 16, 20, 23].map((hr) => (
+                <text
+                  key={hr}
+                  x={toX(hr)}
+                  y={h - 10}
+                  textAnchor="middle"
+                  fill="#9CA3AF"
+                  fontSize="12"
+                  fontFamily="monospace"
+                >
+                  {String(hr).padStart(2, "0")}:00
+                </text>
+              ))}
+
+              <path d={areaPath} fill="url(#dayCurveFill)" />
+              <path d={linePath} fill="none" stroke="#F59E0B" strokeWidth="2.2" />
+
+              {activePt && (
+                <g>
+                  <line
+                    x1={toX(activePt.hour)}
+                    y1={padT}
+                    x2={toX(activePt.hour)}
+                    y2={padT + plotH}
+                    stroke="#10B981"
+                    strokeDasharray="4 3"
+                    strokeWidth="1.5"
+                  />
+                  <circle
+                    cx={toX(activePt.hour)}
+                    cy={toY(activePt.prediction_kw)}
+                    r="4.5"
+                    fill="#10B981"
+                    stroke="#0B0D10"
+                    strokeWidth="1.5"
+                  />
+                </g>
+              )}
+            </svg>
+
+            <p className="text-xs text-[#9CA3AF] max-w-[65ch]">
+              Shows how the 30-feature ensemble predicts hourly Global_active_power across all 24 hours of {dayCurve.date} (in kW) with your current voltage and sub-metering inputs held steady; the dashed green line marks the selected hour.
+            </p>
+          </section>
+        );
+      })()}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowRight, Activity, ShieldCheck, Layers, Clock } from "lucide-react";
+import { BackendWarmup } from "@/components/BackendWarmup";
 
 const HouseLoad3D = dynamic(
   () => import("@/components/HouseLoad3D").then((m) => m.HouseLoad3D),
@@ -65,6 +66,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-12">
+      <BackendWarmup />
       {/* Hero Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-6">

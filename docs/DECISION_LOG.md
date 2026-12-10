@@ -52,3 +52,9 @@
 - **Group:** G.N-9
 - **Decision:** Upgrade the Honest Same-Hour (Any Day/Time, without `Global_intensity`) model in `scripts/export_same_hour_model.py` and `notebooks/04_final_eval_and_plots_part2.py` to a 30-feature 4-model `VotingRegressor` ensemble (`HistGradientBoosting` 50% + `ExtraTrees` 20% + `RandomForest` 20% + `MLP` 10%) wrapped with `TransformedTargetRegressor` (`log1p` / `expm1`).
 - **Rationale:** Validated across 5-fold `TimeSeriesSplit` CV on `train+val` (OOF $R^2 = 0.8761$ vs `0.8044` baseline), then evaluated once on `test_same_hour.csv` (with compact `compress=3` `.joblib` export at `14.6 MB`): $R^2 = 0.881320$, Adjusted $R^2 = 0.880600$, RMSE $= 0.245350$ kW, MAE $= 0.152235$ kW, with `81.77%` of predictions within $\pm 0.25$ kW and `93.90%` within $\pm 0.50$ kW — exceeding the 80% target without physical-formula leakage.
+
+## Decision #9
+- **Date:** 2026-12-10
+- **Group:** G.N-9
+- **Decision:** Consolidate production deployments onto the two Git-connected Vercel projects (`household-electricity-forecasting` and `household-electricity-forecasting-api`), add `POST /predict-day` vectorized 24-hour inference + silent `/` API warm-up + Scenario Presets, establish automated `pytest` + GitHub Actions CI guardrails, and finalize `docs/FINAL_REPORT.md`.
+- **Rationale:** Eliminates duplicate CLI-linked Vercel projects, prevents live demo cold-start lag, guarantees zero leakage regression in CI, and completes all items on `docs/TEACHER_CHECKLIST.md`.
