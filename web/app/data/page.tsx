@@ -77,7 +77,7 @@ export default function DataPage() {
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold tracking-[-0.015em]">Chronological Split Timeline (Click a Segment)</h2>
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="text-xs text-[#9CA3AF] max-w-[65ch]">
             Split strictly on the raw timeline before any missing-value drop, hourly resampling (≥ 30 valid mins/hour), or scaling.
           </p>
         </div>
@@ -117,26 +117,26 @@ export default function DataPage() {
           </div>
 
           {activeSplit && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 text-xs font-mono tabular-nums">
-              <div className="p-3 rounded-lg bg-[#0B0D10] border border-[#1E2530]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-[#1E2530] text-xs font-mono tabular-nums">
+              <div>
                 <span className="text-[#9CA3AF] block">Window ({activeSplit.split.toUpperCase()})</span>
-                <span className="text-[#F3F4F6] text-[11px] mt-0.5 block">
+                <span className="text-[#F3F4F6] mt-0.5 block">
                   {activeSplit.raw_start.slice(0, 10)} → {activeSplit.raw_end.slice(0, 10)}
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-[#0B0D10] border border-[#1E2530]">
+              <div>
                 <span className="text-[#9CA3AF] block">Dropped &apos;?&apos; Mins</span>
                 <span className="text-base font-semibold text-amber-400">
                   {activeSplit.dropped_missing_mins.toLocaleString()}
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-[#0B0D10] border border-[#1E2530]">
+              <div>
                 <span className="text-[#9CA3AF] block">Outage / &lt;30m Hours</span>
                 <span className="text-base font-semibold">
                   {activeSplit.incomplete_or_outage_hours.toLocaleString()}
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-[#0B0D10] border border-[#1E2530]">
+              <div>
                 <span className="text-[#9CA3AF] block">Usable Hours (1h / Same)</span>
                 <span className="text-base font-semibold text-emerald-400">
                   {activeSplit.final_1h_ahead_rows.toLocaleString()} / {activeSplit.same_hour_rows.toLocaleString()}
@@ -198,12 +198,12 @@ export default function DataPage() {
               </label>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[#0B0D10] border border-[#1E2530] space-y-1">
-              <div className="text-[11px] font-mono text-[#9CA3AF]">P ≈ (V × I) / 1000</div>
+            <div className="border-t border-[#1E2530] pt-3 space-y-1">
+              <div className="text-xs font-mono text-[#9CA3AF]">P ≈ (V × I) / 1000</div>
               <div className="text-2xl font-mono font-semibold text-red-400 tabular-nums">
                 {simPowerKw.toFixed(3)} kW
               </div>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-xs text-[#9CA3AF]">
                 This arithmetic identity is why LinearRegression scores R² = 0.999113 when Global_intensity is included.
               </p>
             </div>

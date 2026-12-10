@@ -527,21 +527,21 @@ export default function PredictPage() {
               )}
             </div>
 
-            <div className="p-4 rounded-lg border border-[#1E2530] bg-[#0B0D10]">
+            <div className="border-t border-b border-[#1E2530] py-4">
               <div className="text-xs font-mono text-[#9CA3AF]">Predicted Global_active_power</div>
               <div className="text-4xl font-mono font-semibold text-amber-400 tabular-nums mt-1">
                 {predKw !== null ? predKw.toFixed(4) : "—"} <span className="text-base text-[#9CA3AF]">kW</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs font-mono tabular-nums">
-              <div className="p-3 rounded border border-[#1E2530] bg-[#0B0D10]">
+            <div className="grid grid-cols-2 gap-4 text-xs font-mono tabular-nums">
+              <div>
                 <div className="text-[#9CA3AF]">Actual (Test)</div>
                 <div className="text-lg font-semibold mt-0.5">
                   {actualKw !== null ? `${actualKw.toFixed(4)} kW` : "Custom input"}
                 </div>
               </div>
-              <div className="p-3 rounded border border-[#1E2530] bg-[#0B0D10]">
+              <div>
                 <div className="text-[#9CA3AF]">Absolute Error</div>
                 <div className="text-lg font-semibold mt-0.5">
                   {actualKw !== null && predKw !== null
@@ -554,9 +554,9 @@ export default function PredictPage() {
 
           {callLog.length > 0 && (
             <div className="space-y-1.5 border-t border-[#1E2530] pt-3">
-              <div className="text-[11px] font-mono text-[#9CA3AF]">RECENT LIVE API CALLS</div>
+              <div className="text-xs font-mono text-[#9CA3AF]">RECENT LIVE API CALLS</div>
               {callLog.map((c) => (
-                <div key={c.id} className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#9CA3AF]">
+                <div key={c.id} className="flex items-center justify-between text-xs font-mono tabular-nums text-[#9CA3AF]">
                   <span>#{c.id} · {c.mode} · {c.ts}</span>
                   <span className="text-emerald-400">{c.pred.toFixed(4)} kW ({c.ms.toFixed(0)} ms)</span>
                 </div>
@@ -564,7 +564,7 @@ export default function PredictPage() {
             </div>
           )}
 
-          <div className="text-[11px] font-mono text-[#6B7280] border-t border-[#1E2530] pt-3">
+          <div className="text-xs font-mono text-[#9CA3AF] border-t border-[#1E2530] pt-3">
             {modelName || (tab === "same_hour" ? "Ensemble (HGB+ET+RF+MLP, log1p)" : "HistGradientBoostingRegressor")} · Zero Global_intensity leakage
           </div>
         </div>

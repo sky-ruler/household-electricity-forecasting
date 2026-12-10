@@ -114,6 +114,15 @@ export default function ModelsPage() {
     fetch("/data/same_hour_summary.json").then((r) => r.json()).then(setSameHour).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomOpen]);
+
   const compareList = useMemo(() => {
     const list: Array<{
       label: string;
@@ -195,7 +204,7 @@ export default function ModelsPage() {
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]">
           Models, 3D Comparison & 6 Required Plots
         </h1>
-        <p className="text-sm text-[#9CA3AF] max-w-[70ch]">
+        <p className="text-sm text-[#9CA3AF] max-w-[65ch]">
           Every model evaluated on held-out test data across all 5 required metrics (MAE, MSE, RMSE, R², Adjusted R²).
         </p>
       </header>
@@ -246,8 +255,8 @@ export default function ModelsPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold tracking-[-0.015em]">3D Model Comparison Stage</h2>
-            <p className="text-xs text-[#9CA3AF]">
-              Switch between R², RMSE, and MAE tabs in the 3D viewport · drag to tilt or click any tower to inspect exact test metrics.
+            <p className="text-xs text-[#9CA3AF] max-w-[65ch]">
+              Switch between R², RMSE, and MAE tabs in the 3D viewport · drag to tilt or click any tower to inspect test metrics.
             </p>
           </div>
         </div>
@@ -283,20 +292,20 @@ export default function ModelsPage() {
                   <div className="text-xs font-mono text-amber-400">{activeModel.track}</div>
                   <div className="text-sm font-semibold mt-0.5">{activeModel.label}</div>
                 </div>
-                <div className="grid grid-cols-2 gap-2.5 text-xs font-mono tabular-nums">
-                  <div className="p-2.5 rounded bg-[#0B0D10] border border-[#1E2530]">
+                <div className="grid grid-cols-2 gap-4 text-xs font-mono tabular-nums pt-1">
+                  <div>
                     <span className="text-[#9CA3AF] block">R²</span>
                     <span className="text-base font-semibold text-emerald-400">{activeModel.R2.toFixed(6)}</span>
                   </div>
-                  <div className="p-2.5 rounded bg-[#0B0D10] border border-[#1E2530]">
+                  <div>
                     <span className="text-[#9CA3AF] block">Adjusted R²</span>
                     <span className="text-base font-semibold">{activeModel.Adjusted_R2.toFixed(6)}</span>
                   </div>
-                  <div className="p-2.5 rounded bg-[#0B0D10] border border-[#1E2530]">
+                  <div>
                     <span className="text-[#9CA3AF] block">RMSE</span>
                     <span className="text-base font-semibold text-amber-400">{activeModel.RMSE.toFixed(6)} kW</span>
                   </div>
-                  <div className="p-2.5 rounded bg-[#0B0D10] border border-[#1E2530]">
+                  <div>
                     <span className="text-[#9CA3AF] block">MAE</span>
                     <span className="text-base font-semibold text-cyan-400">{activeModel.MAE.toFixed(6)} kW</span>
                   </div>
@@ -324,7 +333,7 @@ export default function ModelsPage() {
               <div key={step.key} className="p-4 rounded-xl border border-[#1E2530] bg-[#12161C] space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-amber-400 font-semibold">{step.label}</span>
-                  <span className="text-[#6B7280]">{step.feats} feats</span>
+                  <span className="text-[#9CA3AF]">{step.feats} feats</span>
                 </div>
                 <div className="text-xl font-mono font-semibold tabular-nums">
                   {adj ? adj.toFixed(4) : "—"} <span className="text-xs font-normal text-[#9CA3AF]">Adj R²</span>
@@ -332,7 +341,7 @@ export default function ModelsPage() {
                 <div className="h-1.5 rounded bg-[#0B0D10] overflow-hidden">
                   <div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, adj * 100)}%` }} />
                 </div>
-                <div className="text-[11px] font-mono text-[#9CA3AF] tabular-nums">
+                <div className="text-xs font-mono text-[#9CA3AF] tabular-nums">
                   Best Val RMSE: {rmse ? `${rmse.toFixed(4)} kW` : "—"}
                 </div>
               </div>
@@ -349,7 +358,7 @@ export default function ModelsPage() {
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold">{currentPlot.title}</h3>
-                <p className="text-[11px] font-mono text-[#9CA3AF]">{currentPlot.axis}</p>
+                <p className="text-xs font-mono text-[#9CA3AF]">{currentPlot.axis}</p>
               </div>
               <button
                 onClick={() => setZoomOpen(true)}
@@ -386,7 +395,7 @@ export default function ModelsPage() {
                 <div className={`text-xs font-semibold ${activePlot === idx ? "text-amber-400" : "text-[#F3F4F6]"}`}>
                   {p.title}
                 </div>
-                <div className="text-[11px] text-[#9CA3AF] mt-1 line-clamp-2">{p.caption}</div>
+                <div className="text-xs text-[#9CA3AF] mt-1 line-clamp-2">{p.caption}</div>
               </button>
             ))}
           </div>
@@ -481,6 +490,9 @@ export default function ModelsPage() {
 
       {zoomOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={currentPlot.title}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setZoomOpen(false)}
         >
@@ -491,7 +503,7 @@ export default function ModelsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold">{currentPlot.title}</h3>
-                <p className="text-[11px] font-mono text-[#9CA3AF]">{currentPlot.axis}</p>
+                <p className="text-xs font-mono text-[#9CA3AF]">{currentPlot.axis}</p>
               </div>
               <button onClick={() => setZoomOpen(false)} className="p-1.5 rounded hover:bg-[#1E2530]" aria-label="Close">
                 <X className="w-4 h-4" />

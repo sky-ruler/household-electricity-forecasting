@@ -79,25 +79,25 @@ export default function HomePage() {
           {/* 4 Real KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div className="p-3 rounded-lg border border-[#1E2530] bg-[#12161C]">
-              <div className="text-[11px] font-mono text-[#9CA3AF]">ANY-DAY R²</div>
+              <div className="text-xs font-mono text-[#9CA3AF]">ANY-DAY R²</div>
               <div className="text-xl font-mono font-semibold text-emerald-400 tabular-nums">
                 {summary ? `${(summary.R2 * 100).toFixed(2)}%` : "88.13%"}
               </div>
             </div>
             <div className="p-3 rounded-lg border border-[#1E2530] bg-[#12161C]">
-              <div className="text-[11px] font-mono text-[#9CA3AF]">TEST RMSE</div>
+              <div className="text-xs font-mono text-[#9CA3AF]">TEST RMSE</div>
               <div className="text-xl font-mono font-semibold tabular-nums">
                 {summary ? `${summary.RMSE.toFixed(3)}` : "0.245"} <span className="text-xs text-[#9CA3AF]">kW</span>
               </div>
             </div>
             <div className="p-3 rounded-lg border border-[#1E2530] bg-[#12161C]">
-              <div className="text-[11px] font-mono text-[#9CA3AF]">WITHIN ±0.25 kW</div>
+              <div className="text-xs font-mono text-[#9CA3AF]">WITHIN ±0.25 kW</div>
               <div className="text-xl font-mono font-semibold text-amber-400 tabular-nums">
                 {summary ? `${summary.within_025kw_pct.toFixed(1)}%` : "81.8%"}
               </div>
             </div>
             <div className="p-3 rounded-lg border border-[#1E2530] bg-[#12161C]">
-              <div className="text-[11px] font-mono text-[#9CA3AF]">WITHIN ±0.50 kW</div>
+              <div className="text-xs font-mono text-[#9CA3AF]">WITHIN ±0.50 kW</div>
               <div className="text-xl font-mono font-semibold tabular-nums">
                 {summary ? `${summary.within_050kw_pct.toFixed(1)}%` : "93.9%"}
               </div>
@@ -145,9 +145,9 @@ export default function HomePage() {
               className="w-full accent-amber-500 cursor-pointer"
               aria-label="Hour of day"
             />
-            <div className="grid grid-cols-4 gap-2 text-[11px] font-mono tabular-nums pt-1">
+            <div className="grid grid-cols-4 gap-2 text-xs font-mono tabular-nums pt-1">
               <div>
-                <span className="text-[#6B7280] block">Active</span>
+                <span className="text-[#9CA3AF] block">Active</span>
                 <span className="text-[#F3F4F6]">{current.Global_active_power.toFixed(2)} kW</span>
               </div>
               <div>

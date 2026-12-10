@@ -85,8 +85,8 @@ export default function VivaPage() {
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em]">
           Viva Prep, Limitations & Teacher Checklist
         </h1>
-        <p className="text-sm text-[#9CA3AF] max-w-[70ch]">
-          Plain-English defense for every methodological choice, honest limitations, and verified teacher requirements.
+        <p className="text-sm text-[#9CA3AF] max-w-[65ch] text-balance">
+          Plain-English explanations for every design choice, honest limitations, and teacher requirements.
         </p>
       </header>
 
@@ -94,12 +94,13 @@ export default function VivaPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4 space-y-4">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search viva questions..."
+              aria-label="Search viva questions"
               className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#2B3444] bg-[#12161C] text-xs"
             />
           </div>
@@ -133,11 +134,13 @@ export default function VivaPage() {
               return (
                 <div key={item.q} className="p-4 sm:p-5">
                   <button
+                    type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     className="w-full flex items-start justify-between gap-4 text-left"
                   >
                     <div className="space-y-1">
-                      <span className="text-[11px] font-mono text-amber-400">{item.topic}</span>
+                      <span className="text-xs font-mono text-amber-400">{item.topic}</span>
                       <h2 className="text-sm font-semibold text-[#F3F4F6]">{item.q}</h2>
                     </div>
                     <ChevronDown

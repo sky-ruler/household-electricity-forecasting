@@ -193,6 +193,10 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
     dom.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("blur", onUp);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ro = new ResizeObserver(() => {
       if (!container) return;
@@ -224,7 +228,7 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
         rotY = DEFAULT_YAW;
         rotX = DEFAULT_PITCH;
         resetFlagRef.current = false;
-      } else if (autoRotateRef.current && !isDragging) {
+      } else if (autoRotateRef.current && !isDragging && !reducedMotion) {
         rotY += 0.002;
       }
 
@@ -280,6 +284,8 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
       dom.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("blur", onUp);
       renderer.dispose();
       if (dom.parentNode === container) container.removeChild(dom);
     };
@@ -297,21 +303,21 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
     <div className="relative w-full h-[370px] sm:h-[400px] rounded-xl border border-[#1E2530] bg-[#0F1318] overflow-hidden">
       <div
         ref={mountRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
+        className="w-full h-full touch-none cursor-grab active:cursor-grabbing"
         title="Drag to inspect 3D model towers"
       />
 
       {/* Top-left Metric Switcher (1 metric at a time = zero bar occlusion!) */}
-      <div className="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1 font-mono text-[10px]">
+      <div className="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1 font-mono text-[11px]">
         {(["R2", "RMSE", "MAE"] as ActiveMetric[]).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMetric(m)}
-            className={`px-2 py-1 rounded border transition-colors ${
+            className={`min-h-[28px] px-2.5 py-1 rounded border transition-colors ${
               metric === m
                 ? METRIC_META[m].accent
-                : "bg-[#0B0D10]/90 border-[#2B3444] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                : "bg-[#0B0D10]/90 border-[#2B3444] text-[#D1D5DB] hover:text-[#F3F4F6]"
             }`}
           >
             {METRIC_META[m].label}
@@ -320,17 +326,17 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
       </div>
 
       {/* Top-right Orbit Controls */}
-      <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 font-mono text-[10px]">
+      <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 font-mono text-[11px]">
         <button
           type="button"
           onClick={() => setAutoRotate((v) => !v)}
-          className={`inline-flex items-center gap-1 px-2 py-1 rounded border transition-colors ${
+          className={`inline-flex items-center gap-1.5 min-h-[28px] px-2.5 py-1 rounded border transition-colors ${
             autoRotate
               ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
               : "bg-[#0B0D10]/90 border-[#2B3444] text-[#D1D5DB] hover:border-amber-500/50"
           }`}
         >
-          {autoRotate ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+          {autoRotate ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           {autoRotate ? "Pause" : "Orbit"}
         </button>
         <button
@@ -339,14 +345,14 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
             setAutoRotate(false);
             resetFlagRef.current = true;
           }}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#0B0D10]/90 border border-[#2B3444] text-[#9CA3AF] hover:text-[#F3F4F6]"
+          className="inline-flex items-center gap-1.5 min-h-[28px] px-2.5 py-1 rounded bg-[#0B0D10]/90 border border-[#2B3444] text-[#D1D5DB] hover:text-[#F3F4F6]"
         >
-          <RotateCcw className="w-3 h-3" /> Reset
+          <RotateCcw className="w-3.5 h-3.5" /> Reset
         </button>
       </div>
 
       {/* Clear Top Value & Bottom Clickable Model Labels */}
-      <div className="pointer-events-none absolute inset-0 font-mono text-[10px] tabular-nums">
+      <div className="pointer-events-none absolute inset-0 font-mono text-[11px] tabular-nums">
         {items.map((item, idx) => {
           const top = topLabels[idx];
           const base = baseLabels[idx];
@@ -363,10 +369,10 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
               {top?.visible && (
                 <div
                   style={{ left: top.x, top: top.y }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border whitespace-nowrap ${
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded border whitespace-nowrap ${
                     isSel
                       ? "bg-[#0B0D10] border-[#F3F4F6] text-[#F3F4F6] font-semibold"
-                      : "bg-[#0B0D10]/85 border-[#2B3444] text-[#D1D5DB]"
+                      : "bg-[#0B0D10]/88 border-[#2B3444] text-[#D1D5DB]"
                   }`}
                 >
                   {valText}
@@ -377,10 +383,10 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
                   type="button"
                   onClick={() => onSelect?.(idx)}
                   style={{ left: base.x, top: base.y }}
-                  className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded border whitespace-nowrap transition-colors ${
+                  className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 min-h-[26px] px-2.5 py-0.5 rounded border whitespace-nowrap transition-colors ${
                     isSel
                       ? "bg-amber-500 text-black border-amber-400 font-semibold"
-                      : "bg-[#0B0D10]/90 text-[#D1D5DB] border-[#2B3444] hover:border-amber-500/60"
+                      : "bg-[#0B0D10]/92 text-[#D1D5DB] border-[#2B3444] hover:border-amber-500/60"
                   }`}
                 >
                   {item.shortLabel}
@@ -391,8 +397,8 @@ export function ModelCompare3D({ items, selectedIndex, onSelect }: ModelCompare3
         })}
       </div>
 
-      <div className="pointer-events-none absolute bottom-2 left-3 text-[10px] font-mono text-[#9CA3AF]">
-        {METRIC_META[metric].hint} · CLICK ANY TOWER LABEL TO INSPECT
+      <div className="pointer-events-none absolute bottom-2 left-3 text-xs font-mono text-[#9CA3AF]">
+        {METRIC_META[metric].hint} · Click any tower label
       </div>
     </div>
   );

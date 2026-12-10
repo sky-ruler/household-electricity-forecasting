@@ -49,7 +49,7 @@ app = FastAPI(title="MLC Project 9 Inference API", version=MODEL_VERSION)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -77,6 +77,8 @@ def health() -> Dict[str, Any]:
         "model": MODEL_NAME,
         "version": MODEL_VERSION,
         "num_features": len(FEATURE_NAMES),
+        "same_hour_model": type(SAME_HOUR_MODEL).__name__,
+        "same_hour_features": len(SAME_HOUR_FEATURES),
     }
 
 

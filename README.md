@@ -51,6 +51,7 @@ Pages:
 - `/models` — Held-out test metrics, filterable `120`-run validation benchmark, and click-to-zoom gallery of all `6` plots
 - `/viva` — Searchable Viva Q&A, recorded limitations, and Teacher Checklist
 
-## 5. Deployment Notes (Vercel + Render)
-- **Backend (`backend/` on Render):** Build command `pip install -r backend/requirements.txt`; Start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`; set `CORS_ALLOW_ORIGINS` to your frontend domain.
-- **Frontend (`web/` on Vercel):** Set Root Directory to `web`, Framework Preset `Next.js`, and `NEXT_PUBLIC_API_URL` to your deployed Render backend URL.
+## 5. Live Deployments & Hosting Notes (Vercel)
+- **Live Frontend:** https://web-ten-pi-48.vercel.app (`web/` on Vercel)
+- **Live FastAPI Backend:** https://backend-seven-tau-kfx9vv3cek.vercel.app (`backend/` on Vercel; `NEXT_PUBLIC_API_URL` set in `web` production env)
+- **Render Alternative (`render.yaml`):** Build command `pip install -r backend/requirements.txt`; Start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`; set `CORS_ALLOW_ORIGINS` to your frontend domain.
